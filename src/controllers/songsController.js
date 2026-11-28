@@ -128,8 +128,16 @@ export function createSongsController(catalog, editor, videos) {
         videos.describe(song),
         videos.isFfmpegAvailable(),
       ]);
+      // Chemin absolu du dossier (bouton « copier ») : niveau écriture seulement, il révèle
+      // l'organisation des disques du PC serveur.
+      const role = res.locals.role;
+      const folderPath =
+        role === 'write' || role === 'admin' ? catalog.resolveSongFolder(song) : null;
       res.json({
-        data: { song, details: { ...details, video, replayGain: song.replayGain, ffmpeg } },
+        data: {
+          song,
+          details: { ...details, video, replayGain: song.replayGain, ffmpeg, folderPath },
+        },
       });
     },
 
@@ -245,6 +253,37 @@ export function createSongsController(catalog, editor, videos) {
             ...(error.params ? { params: error.params } : {}),
           },
         });
+      }
+    },
+
+    /**
+     * POST /api/songs/:id/migrate-format — passage au format 1.1.0 (UTF-8 sans BOM).
+     * Corps : `{ expectedModifiedAt, dryRun? }`. Réponse : `{ data: { changes: [{ before, after }],
+     * from, song, backup } }` ; `dryRun: true` liste seulement les lignes d'en-tête modifiées.
+     * Erreur 422 FORMAT_RELATIVE pour un fichier en mode relatif.
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     */
+    async migrateFormat(req, res) {
+      if (!ensureReady(res)) return;
+      const { expectedModifiedAt, dryRun } = req.body ?? {};
+      if (
+        typeof expectedModifiedAt !== 'number' ||
+        (dryRun !== undefined && typeof dryRun !== 'boolean')
+      ) {
+        res
+          .status(400)
+          .json({ error: { code: 'INVALID_REQUEST', message: 'Invalid request body' } });
+        return;
+      }
+      try {
+        res.json({
+          data: await editor.migrateFormat(req.params.id, { expectedModifiedAt, dryRun }),
+        });
+      } catch (error) {
+        if (!(error instanceof SongEditError)) throw error;
+        res.status(error.status).json({ error: { code: error.code, message: error.message } });
       }
     },
 

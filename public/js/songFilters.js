@@ -10,8 +10,9 @@
  */
 
 /** @typedef {import('./api.js').Song} Song */
+/** @typedef {import('./api.js').SongWarning} SongWarning */
 
-/** @typedef {'artist' | 'title' | 'year-desc' | 'year-asc' | 'added' | 'recent'} SortKey */
+/** @typedef {'artist' | 'title' | 'year-desc' | 'year-asc' | 'added' | 'recent' | 'played'} SortKey */
 
 /** @typedef {'language' | 'decade' | 'genre' | 'edition' | 'tag' | 'playlist' | 'warning'} FacetKey */
 
@@ -56,6 +57,7 @@ export const SORT_KEYS = Object.freeze([
   'year-asc',
   'added',
   'recent',
+  'played',
 ]);
 
 /** @returns {FilterCriteria} Critères vides (nouvel objet à chaque appel). */
@@ -117,6 +119,19 @@ export function warningType(warning) {
   const param = /** @type {Record<string, string>} */ (WARNING_TYPE_PARAMS)[warning.code];
   const value = param ? warning.params?.[param] : undefined;
   return value === undefined ? warning.code : `${warning.code}:${value}`;
+}
+
+/**
+ * Clé de traduction du message d'un avertissement. « Format antérieur à 1.1 » sans #VERSION
+ * a son propre texte (« ancien format »).
+ * @param {SongWarning} warning
+ * @returns {string}
+ */
+export function warningMessageKey(warning) {
+  if (warning.code === 'FORMAT_OUTDATED' && !warning.params?.version) {
+    return 'warnings.FORMAT_LEGACY';
+  }
+  return `warnings.${warning.code}`;
 }
 
 /**
@@ -280,6 +295,12 @@ export function sortSongs(songs, sort, locale) {
     // Ajoutées : création du dossier ; modifiées : dernière écriture du .txt.
     added: (a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0) || byArtist(a, b) || byTitle(a, b),
     recent: (a, b) => b.modifiedAt - a.modifiedAt || byArtist(a, b),
+    // Les plus chantées : passages dans UltraStar Deluxe (Ultrastar.db), puis meilleur score.
+    played: (a, b) =>
+      (b.timesPlayed ?? 0) - (a.timesPlayed ?? 0) ||
+      (b.bestScore ?? 0) - (a.bestScore ?? 0) ||
+      byArtist(a, b) ||
+      byTitle(a, b),
   };
   return [...songs].sort(comparators[sort] ?? comparators.artist);
 }

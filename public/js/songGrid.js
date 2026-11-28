@@ -6,6 +6,7 @@
  */
 import { coverUrl } from './api.js';
 import { t } from './i18n.js';
+import { warningMessageKey } from './songFilters.js';
 
 /** Nombre de cartes ajoutées à chaque page. */
 const PAGE_SIZE = 96;
@@ -24,7 +25,7 @@ const VIDEO_ICON = '/img/vendor/ultrastar-manager/video.png';
  * @returns {string}
  */
 function warningText(warning) {
-  const key = `warnings.${warning.code}`;
+  const key = warningMessageKey(warning);
   const text = t(key, warning.params);
   return text === key ? warning.message : text;
 }

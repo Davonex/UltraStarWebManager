@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseUsdxSongDirs } from '../parsers/usdxConfig.js';
 
 /** @typedef {'read' | 'write' | 'admin'} Role */
 
@@ -31,8 +32,12 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
  * @property {string | null} songDir
  * @property {string | null} playlistDir
  * @property {string | null} categoryCoversDir Dossier `covers` d'UltraStar (images des catégories).
+ * @property {string | null} ultrastarDir  Dossier d'installation d'UltraStar Deluxe (ULTRASTAR_DIR).
+ * @property {string | null} usdxDatabase  Ultrastar.db (scores, chansons les plus chantées).
+ * @property {string | null} usdxErrorLog  Error.log (problèmes vus par UltraStar Deluxe).
  * @property {string} backupDir  Sauvegardes datées des fichiers modifiés (défaut : ./backups).
  * @property {string} settingsFile  Préférences (modèles de nommage…), défaut ./settings.json.
+ * @property {string | null} discogsToken  Jeton personnel Discogs (DISCOGS_TOKEN), null = Discogs désactivé.
  * @property {string} ffmpegPath  ffmpeg (« ffmpeg » si dans le PATH) ; ffprobe à côté.
  * @property {Readonly<Record<Role, string | null>>} accessKeys  Clé de chaque niveau d'accès.
  * @property {readonly string[]} allowedHosts  Noms d'hôte supplémentaires autorisés (en-tête Host).
@@ -47,6 +52,23 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
  */
 export function isLoopbackHost(host) {
   return LOOPBACK_HOSTS.has(host.replace(/^\[|\]$/g, '').toLowerCase());
+}
+
+/**
+ * Premier dossier de chansons déclaré dans le config.ini d'UltraStar Deluxe (null s'il est
+ * absent ou illisible).
+ * @param {string | null} ultrastarDir
+ * @returns {string | null}
+ */
+function usdxSongDir(ultrastarDir) {
+  if (!ultrastarDir) return null;
+  try {
+    return (
+      parseUsdxSongDirs(readFileSync(path.join(ultrastarDir, 'config.ini'), 'utf8'))[0] ?? null
+    );
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -84,14 +106,25 @@ export function loadConfig(env = process.env) {
   const sessionDays = Number(env.SESSION_DAYS ?? 30);
   if (!(sessionDays > 0)) throw new Error(`Invalid SESSION_DAYS: ${env.SESSION_DAYS}`);
 
+  // Dossier d'UltraStar Deluxe : en déduit les pochettes de catégories, la base des scores,
+  // le journal et, si SONG_DIR / PLAYLIST_DIR ne sont pas donnés, les dossiers des chansons
+  // (SongDir1 de config.ini) et des playlists. Les variables explicites restent prioritaires.
+  const ultrastarDir = env.ULTRASTAR_DIR || null;
+  const inUltrastar = (/** @type {string} */ name) =>
+    ultrastarDir ? path.join(ultrastarDir, name) : null;
+
   return Object.freeze({
     port,
     host,
-    songDir: env.SONG_DIR || null,
-    playlistDir: env.PLAYLIST_DIR || null,
-    categoryCoversDir: env.CATEGORY_COVERS_DIR || null,
+    songDir: env.SONG_DIR || usdxSongDir(ultrastarDir),
+    playlistDir: env.PLAYLIST_DIR || inUltrastar('playlists'),
+    categoryCoversDir: env.CATEGORY_COVERS_DIR || inUltrastar('covers'),
+    ultrastarDir,
+    usdxDatabase: inUltrastar('Ultrastar.db'),
+    usdxErrorLog: inUltrastar('Error.log'),
     backupDir: path.resolve(PROJECT_ROOT, env.BACKUP_DIR || 'backups'),
     ffmpegPath: env.FFMPEG_PATH || 'ffmpeg',
+    discogsToken: env.DISCOGS_TOKEN?.trim() || null,
     settingsFile: path.resolve(PROJECT_ROOT, env.SETTINGS_FILE || 'settings.json'),
     accessKeys: Object.freeze(accessKeys),
     allowedHosts: Object.freeze(

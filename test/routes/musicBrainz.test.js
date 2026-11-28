@@ -90,7 +90,11 @@ describe('MusicBrainz — routes', () => {
       assert.match(text, /#LANGUAGE:French\r\n/);
       const updated = app.song('Zen');
       assert.equal(updated?.year, 1995);
-      assert.ok(!updated?.warnings.some((w) => w.code === 'MISSING_HEADER'));
+      assert.ok(
+        !updated?.warnings.some(
+          (w) => w.code === 'MISSING_HEADER' && w.params?.header !== 'EDITION',
+        ),
+      );
     } finally {
       await app.close();
     }

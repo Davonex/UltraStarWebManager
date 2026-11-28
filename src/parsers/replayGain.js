@@ -228,11 +228,29 @@ export function parseApeReplayGain(items) {
 
 /** Tag ID3 que l'écrivain ne sait pas modifier sans risque. */
 export class UnsupportedTagError extends Error {
-  /** @param {string} reason */
-  constructor(reason) {
+  /**
+   * @param {string} reason  Détail technique (journal).
+   * @param {'VERSION' | 'UNSYNC' | 'FOOTER' | 'DAMAGED'} kind  Cause, pour un message clair.
+   */
+  constructor(reason, kind) {
     super(`Unsupported ID3 tag: ${reason}`);
     this.name = 'UnsupportedTagError';
+    this.kind = kind;
   }
+}
+
+/**
+ * Conteneur réel d'un fichier « .mp3 », d'après ses premiers octets après le tag ID3v2.
+ * Certains fichiers sont des WAV renommés (en-tête RIFF) : écrire un tag ID3 en tête les
+ * abîmerait, ils sont donc refusés.
+ * @param {Uint8Array} head  Début du fichier (au moins le tag ID3v2 et 12 octets).
+ * @returns {'mpeg' | 'wav'}  'mpeg' : MP3 normal (ou contenu non reconnu, laissé à ffmpeg).
+ */
+export function audioContainer(head) {
+  const start = Math.min(id3TagSize(head), head.length);
+  const tag = String.fromCharCode(...head.subarray(start, start + 4));
+  const kind = String.fromCharCode(...head.subarray(start + 8, start + 12));
+  return tag === 'RIFF' && kind === 'WAVE' ? 'wav' : 'mpeg';
 }
 
 /**
@@ -284,9 +302,10 @@ function txxxFrame(version, description, value) {
 export function buildId3WithReplayGain(oldTag, values) {
   const version = oldTag ? oldTag[3] : 3;
   const flags = oldTag ? oldTag[5] : 0;
-  if (version !== 3 && version !== 4) throw new UnsupportedTagError(`version 2.${version}`);
-  if (flags & 0x80) throw new UnsupportedTagError('unsynchronisation');
-  if (flags & 0x10) throw new UnsupportedTagError('footer');
+  if (version !== 3 && version !== 4)
+    throw new UnsupportedTagError(`version 2.${version}`, 'VERSION');
+  if (flags & 0x80) throw new UnsupportedTagError('unsynchronisation', 'UNSYNC');
+  if (flags & 0x10) throw new UnsupportedTagError('footer', 'FOOTER');
 
   /** @type {Uint8Array[]} */
   const kept = [];
@@ -310,7 +329,13 @@ export function buildId3WithReplayGain(oldTag, values) {
           ? synchsafe(oldTag, offset + 4)
           : new DataView(oldTag.buffer, oldTag.byteOffset).getUint32(offset + 4);
       const frameEnd = offset + 10 + size;
-      if (size <= 0 || frameEnd > end) throw new UnsupportedTagError('damaged frame');
+      if (size < 0 || frameEnd > end) throw new UnsupportedTagError('damaged frame', 'DAMAGED');
+      if (size === 0) {
+        // Cadre vide (interdit par la norme, mais inoffensif, ex. PRIV de certains logiciels) :
+        // il n'a aucun contenu, il est simplement retiré.
+        offset = frameEnd;
+        continue;
+      }
       const frame = oldTag.subarray(offset, frameEnd);
       const replaced =
         id === 'TXXX' && keys.has((readTxxx(frame.subarray(10))?.[0] ?? '').toLowerCase());

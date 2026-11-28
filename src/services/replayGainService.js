@@ -10,6 +10,7 @@ import { open, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   APE_FOOTER_SIZE,
+  audioContainer,
   buildId3WithReplayGain,
   formatGain,
   ID3_HEADER_SIZE,
@@ -99,6 +100,27 @@ export async function readReplayGain(file) {
 }
 
 /**
+ * Conteneur réel d'un fichier audio « .mp3 » : 'wav' pour un WAV renommé (voir audioContainer).
+ * @param {string} file
+ * @returns {Promise<'mpeg' | 'wav' | null>}  null : fichier illisible. Jamais d'exception.
+ */
+export async function readAudioContainer(file) {
+  let handle;
+  try {
+    handle = await open(file, 'r');
+    const header = new Uint8Array(ID3_HEADER_SIZE);
+    await handle.read(header, 0, ID3_HEADER_SIZE, 0);
+    const head = new Uint8Array(Math.min(id3TagSize(header), MAX_TAG_BYTES) + 16);
+    await handle.read(head, 0, head.length, 0);
+    return audioContainer(head);
+  } catch {
+    return null;
+  } finally {
+    await handle?.close();
+  }
+}
+
+/**
  * Calcul et écriture du ReplayGain d'un MP3 (niveau écriture).
  *
  * 1. `measure` : ffmpeg mesure le gain et la crête de la piste ; rien n'est écrit ;
@@ -153,6 +175,7 @@ export function createReplayGainTool({
       throw new SongEditError('SONG_CHANGED', 'The audio file changed since the simulation', 409);
     }
     if (await readReplayGain(file)) return null; // déjà fait entre-temps (autre .txt, autre outil)
+    await checkContainer(file);
     let measured;
     try {
       measured = await ffmpeg.analyzeReplayGain(file);
@@ -195,6 +218,17 @@ export function createReplayGainTool({
   });
 
   /**
+   * Refuse un faux MP3 (WAV renommé) : un tag ID3 écrit en tête l'abîmerait.
+   * @param {string} file
+   * @throws {SongEditError}  REPLAYGAIN_NOT_MPEG
+   */
+  async function checkContainer(file) {
+    if ((await readAudioContainer(file)) === 'wav') {
+      throw new SongEditError('REPLAYGAIN_NOT_MPEG', 'This .mp3 file is a WAV file', 422);
+    }
+  }
+
+  /**
    * Fichier MP3 de la chanson (dans SONG_DIR), ou erreur.
    * @param {string} id
    */
@@ -227,6 +261,9 @@ export function createReplayGainTool({
     if (Math.abs(info.mtimeMs - expectedAudioModifiedAt) > 1) {
       throw new SongEditError('SONG_CHANGED', 'The audio file changed since it was measured', 409);
     }
+    if (audioContainer(data) === 'wav') {
+      throw new SongEditError('REPLAYGAIN_NOT_MPEG', 'This .mp3 file is a WAV file', 422);
+    }
     const oldSize = id3TagSize(data.subarray(0, ID3_HEADER_SIZE));
     let tag;
     try {
@@ -236,7 +273,8 @@ export function createReplayGainTool({
       });
     } catch (error) {
       if (!(error instanceof UnsupportedTagError)) throw error;
-      throw new SongEditError('REPLAYGAIN_TAG_UNSUPPORTED', error.message, 422);
+      // Code par cause (ex. REPLAYGAIN_TAG_VERSION) : message clair et conseil côté interface.
+      throw new SongEditError(`REPLAYGAIN_TAG_${error.kind}`, error.message, 422);
     }
     // Nouveau tag + données audio d'origine, inchangées.
     const updated = Buffer.concat([tag, data.subarray(oldSize)]);
@@ -260,6 +298,7 @@ export function createReplayGainTool({
      */
     async measure(id) {
       const { file } = audioOf(id);
+      await checkContainer(file);
       if (!(await ffmpeg.isAvailable())) {
         throw new SongEditError('FFMPEG_NOT_AVAILABLE', 'ffmpeg is not available', 503);
       }

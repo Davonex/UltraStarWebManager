@@ -39,7 +39,8 @@
     "videos": "Videos",
     "videosHint": "Play song videos (muted) with the preview",
     "playlist": "Playlists",
-    "allWarnings": "All warnings"
+    "allWarnings": "All warnings",
+    "sortPlayed": "Most sung"
   },
   "songs": {
     "shown": {
@@ -62,7 +63,7 @@
     "CATALOG_LOADING": "Song catalog is loading…",
     "SONG_NOT_FOUND": "Song not found",
     "COVER_NOT_FOUND": "Cover not found",
-    "AUDIO_NOT_FOUND": "Audio file not found",
+    "AUDIO_NOT_FOUND": "This song has no audio file.",
     "AUTH_REQUIRED": "Please sign in",
     "FORBIDDEN_ROLE": "Your access level does not allow this action",
     "INVALID_KEY": "Invalid access key",
@@ -95,7 +96,6 @@
     "AUDIO_EXTRACTION_FAILED": "The MP3 could not be created: nothing was changed.",
     "REPLAYGAIN_FAILED": "The ReplayGain could not be measured.",
     "REPLAYGAIN_NOT_MP3": "ReplayGain can only be written to MP3 files.",
-    "REPLAYGAIN_TAG_UNSUPPORTED": "This MP3 has an ID3 tag that cannot be changed safely: nothing was written.",
     "FILE_LOCKED": "The file is used by another program or is read-only (player, UltraStar, synchronisation, antivirus…): nothing was changed. Close it and try again.",
     "INVALID_SETTINGS": "Invalid preferences.",
     "FOLDER_CHANGED": "The folder changed since the simulation: the list was computed again, check it and try again.",
@@ -106,7 +106,28 @@
     "VALUE_REQUIRED": "This field cannot be empty.",
     "PLAYLIST_WRITE_FAILED": "The playlist could not be updated.",
     "INVALID_NUMBER": "Invalid number for {header}.",
-    "MEDLEY_ORDER": "The medley must end after it starts."
+    "MEDLEY_ORDER": "The medley must end after it starts.",
+    "REPLAYGAIN_TAG_VERSION": "This MP3 has an old ID3 v2.2 tag, which the tool cannot edit. Nothing was written. Save its tags again as ID3 v2.3 (Mp3tag, TagScanner…), then try again.",
+    "REPLAYGAIN_TAG_UNSYNC": "This MP3's ID3 tag uses \"unsynchronisation\", which the tool cannot edit. Nothing was written. Save its tags again as ID3 v2.3 (Mp3tag, TagScanner…), then try again.",
+    "REPLAYGAIN_TAG_FOOTER": "This MP3's ID3 tag has a footer, which the tool cannot edit. Nothing was written. Save its tags again as ID3 v2.3 (Mp3tag, TagScanner…), then try again.",
+    "REPLAYGAIN_TAG_DAMAGED": "This MP3's ID3 tag looks damaged (a field goes past the end of the tag). Nothing was written. Save its tags again with a tag editor (Mp3tag, TagScanner…), then try again.",
+    "REPLAYGAIN_NOT_MPEG": "This .mp3 file is actually a WAV (RIFF content): writing ReplayGain would damage it. Nothing was written. Convert it to a real MP3 (e.g. ffmpeg, Audacity), then try again.",
+    "AUDIO_ALREADY_MP3": "The music is already an MP3.",
+    "AUDIO_TARGET_EXISTS": "{file} already exists in the folder: nothing was converted.",
+    "AUDIO_CONVERSION_FAILED": "The MP3 conversion failed: nothing was changed.",
+    "FILE_NOT_IN_FOLDER": "{file} is not in the song folder.",
+    "INVALID_FILE": "This file does not fit this field (type or name invalid).",
+    "FORMAT_RELATIVE": "Relative mode (#RELATIVE:yes): not converted",
+    "DISCOGS_NOT_CONFIGURED": "Discogs needs a personal token: add DISCOGS_TOKEN=… to the .env file (discogs.com › Settings › Developers), then restart the server.",
+    "DISCOGS_UNAUTHORIZED": "Discogs refused the token: check DISCOGS_TOKEN in the .env file.",
+    "DISCOGS_UNAVAILABLE": "Discogs is unreachable (internet connection?).",
+    "DISCOGS_BUSY": "Discogs is busy: try again in a moment.",
+    "DISCOGS_NOT_FOUND": "Not found on Discogs.",
+    "COVER_URL_REFUSED": "Only Discogs or Cover Art Archive images can be downloaded.",
+    "COVER_DOWNLOAD_FAILED": "The cover could not be downloaded (internet connection?).",
+    "COVER_NOT_IMAGE": "The downloaded file is not a JPEG or PNG image.",
+    "COVER_TOO_LARGE": "The cover image is too large (15 MB maximum).",
+    "PLAYLIST_NOT_CONFIGURED": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR)."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",
@@ -131,7 +152,10 @@
     "NAMING_BACKGROUND": "Background file name: {file} → {expected}",
     "NAMING_BACKGROUND_IS_COVER": "The background is the same image as the cover ({file}) and the folder has no other image: the #BACKGROUND entry will be removed",
     "NAMING_VOCALS": "Vocals file name: {file} → {expected}",
-    "NAMING_INSTRUMENTAL": "Instrumental file name: {file} → {expected}"
+    "NAMING_INSTRUMENTAL": "Instrumental file name: {file} → {expected}",
+    "AUDIO_NOT_MP3": "Music in {format} format ({file}): MP3 recommended (compatibility, ReplayGain)",
+    "FORMAT_OUTDATED": "Format {version} older than 1.1.0: can be upgraded here or in Bulk corrections",
+    "FORMAT_LEGACY": "Old format (no #VERSION): can be upgraded to 1.1.0 here or in Bulk corrections"
   },
   "player": {
     "playSong": "Play preview of {title}",
@@ -224,7 +248,22 @@
     "singer2": "Singer 2 (P2)",
     "namingTitle": "Names do not follow the rules",
     "artist": "Artist",
-    "songTitle": "Title"
+    "songTitle": "Title",
+    "ultrastar": "UltraStar Deluxe",
+    "timesPlayed": "Times sung",
+    "noScore": "No score yet",
+    "score": "{score} pts · {difficulty}",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "formatVersion": "Format version",
+    "formatLegacy": "old format (no #VERSION)",
+    "formatLegacyShort": "none",
+    "copyFolder": "Copy the full folder path",
+    "copied": "Copied",
+    "copyFailed": "Copy failed"
   },
   "edit": {
     "placeholder": "Add… (Enter)",
@@ -238,7 +277,10 @@
     "yearPlaceholder": "YYYY",
     "identityHint": "Also applied to the other .txt files of the folder (solo, duet…) and to the playlists that list the song. Scores already saved in UltraStar stay under the old name.",
     "identityPropagated": "Also updated: {txt} other .txt file(s), {playlists} playlist(s).",
-    "identityFailed": "Not updated (check them): {files}."
+    "identityFailed": "Not updated (check them): {files}.",
+    "noFile": "(none: remove the header)",
+    "missingFile": "{file} (not found) — choose a file",
+    "noFileFound": "No file of this type in the folder: copy it to the song folder first."
   },
   "encoding": {
     "convert": "Convert to UTF-8",
@@ -358,6 +400,113 @@
       "summary": "Batch done: {written} ReplayGain written, {errors} error(s), {skipped} already done.",
       "stopped": "Batch stopped: {written} ReplayGain written, {errors} error(s), {skipped} not processed or already done.",
       "noBackup": "Backup of the MP3 files disabled in the preferences: only the ID3 tag is rewritten, no copy."
+    },
+    "format": {
+      "tab": "Format 1.1.0",
+      "title": "Upgrade to format 1.1.0",
+      "hint": "Adds #VERSION:1.1.0 and #AUDIO (#MP3 is kept for older apps), renames deprecated headers (#AUTHOR, #DUETSINGERP1/2, #PREVIEW), removes #ENCODING, saves in UTF-8 without BOM. Notes are unchanged. Note: UltraStar World Party refuses 1.1.0 files.",
+      "reading": "Reading files…",
+      "none": "Every song file is already in format 1.1.0.",
+      "found": {
+        "one": "{count} file to upgrade.",
+        "other": "{count} files to upgrade."
+      },
+      "blocked": {
+        "one": "{count} file cannot be converted.",
+        "other": "{count} files cannot be converted."
+      },
+      "apply": {
+        "one": "Upgrade {count} file",
+        "other": "Upgrade {count} files"
+      },
+      "version": "Version",
+      "changes": "Changes",
+      "changeCount": {
+        "one": "{count} change",
+        "other": "{count} changes"
+      },
+      "encoding": "Encoding {from} → UTF-8 without BOM"
+    },
+    "applying": "Applying…",
+    "playlists": {
+      "tab": "Playlists",
+      "title": "Repair playlists",
+      "hint": "Playlist lines that match no song (renamed or removed). For each line, choose the suggested song, another song, removal, or nothing. Each changed playlist is backed up first.",
+      "alert": "Playlist lines without a song: repair",
+      "alertCount": {
+        "one": "{count} playlist line without a song: repair",
+        "other": "{count} playlist lines without a song: repair"
+      },
+      "notConfigured": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR).",
+      "none": "Every playlist line matches a song.",
+      "found": {
+        "one": "{count} line without a song in {playlists} playlist(s).",
+        "other": "{count} lines without a song in {playlists} playlist(s)."
+      },
+      "playlist": {
+        "one": "{name} — {count} line",
+        "other": "{name} — {count} lines"
+      },
+      "choice": "Choice for {song}",
+      "replaceBy": "→ {song} ({score} %)",
+      "other": "Another song…",
+      "remove": "Remove from the playlist",
+      "keep": "Change nothing",
+      "search": "Search: Artist : Title",
+      "unknownSong": "not in the library",
+      "noSuggestion": "no similar song in the library",
+      "fixSong": "Fix the song instead",
+      "fixSongHint": "Gives the song the playlist spelling ({song}): the line matches again without changing this playlist. Backup first; other playlists follow.",
+      "songFixed": "Song renamed to “{song}”.",
+      "apply": {
+        "one": "Apply {count} change",
+        "other": "Apply {count} changes"
+      },
+      "done": "Done: {replaced} line(s) fixed, {removed} removed.",
+      "fromLog": "also reported by UltraStar Deluxe",
+      "rejectedTitle": {
+        "one": "Refused by UltraStar Deluxe ({count})",
+        "other": "Refused by UltraStar Deluxe ({count})"
+      },
+      "rejectedHint": "UltraStar Deluxe could not load these songs during its last session ({date}), although they are in the library: the problem is in the song (audio file, header…). Open it to see its warnings, then restart UltraStar Deluxe.",
+      "spelling": "spelt differently",
+      "duplicate": "already in the playlist with the right spelling",
+      "fixSpelling": "→ Fix the spelling: {song}",
+      "allSync": "Create / update the playlist of all songs (all.upl)",
+      "allCreate": {
+        "one": "all.upl will be created with {count} song.",
+        "other": "all.upl will be created with {count} songs."
+      },
+      "allUpdate": "all.upl: +{added} −{removed}.",
+      "allUpToDate": "all.upl is up to date.",
+      "allConfirm": "Confirm",
+      "allDone": "{file} updated."
+    },
+    "mp3": {
+      "tab": "Not MP3",
+      "title": "Convert the music to MP3",
+      "hint": "Music in M4A, OGG, FLAC, WAV… (or WAV renamed .mp3) is converted to MP3 (needs ffmpeg), then #AUDIO / #MP3 of every .txt using it is updated; the original is backed up then removed. Background processing: you can close this window.",
+      "none": "No music to convert (or the “Music not in MP3” warning is turned off in the preferences).",
+      "found": {
+        "one": "{count} music file to convert.",
+        "other": "{count} music files to convert."
+      },
+      "format": "Format",
+      "target": "MP3 produced",
+      "shared": {
+        "one": "used by {count} .txt",
+        "other": "used by {count} .txt (duet…): converted once"
+      },
+      "apply": {
+        "one": "Convert {count} file",
+        "other": "Convert {count} files"
+      },
+      "current": "Song {index}/{total}: {song}",
+      "stop": "Stop after the current song",
+      "stopping": "Stopping after the current song…",
+      "summary": "Batch done: {created} converted, {errors} error(s).",
+      "stopped": "Batch stopped: {created} converted, {errors} error(s), {skipped} not processed.",
+      "noBackup": "Backup of the originals is turned off in the preferences: the original music files will be deleted after conversion."
     }
   },
   "video": {
@@ -379,11 +528,11 @@
   },
   "musicbrainz": {
     "title": "MusicBrainz",
-    "intro": "Look up the exact spelling of the artist and title, the year, language and genre of this song on MusicBrainz, then choose what to keep.",
-    "searching": "Searching MusicBrainz…",
+    "intro": "Look up the exact spelling of the artist and title, the year, language and genre of this song on MusicBrainz or Discogs, then choose what to keep.",
+    "searching": "Searching {source}…",
     "choose": "Choose the matching recording:",
     "loading": "Reading the details…",
-    "noResult": "Nothing found on MusicBrainz for this artist and title.",
+    "noResult": "Nothing found on {source} for this artist and title.",
     "score": "match {score} %",
     "source": "Source:",
     "current": "Current",
@@ -396,9 +545,13 @@
     },
     "otherResult": "Other result",
     "cancel": "Cancel",
-    "saved": "MusicBrainz values saved. Backup: {backup}",
+    "saved": "Values saved. Backup: {backup}",
     "retry": "Try again",
-    "same": "same"
+    "same": "same",
+    "cover": "Cover",
+    "coverProposed": "Use this cover",
+    "coverBackup": "Previous cover backed up: {backup}",
+    "noCover": "no cover"
   },
   "playlists": {
     "title": "Playlists",
@@ -442,7 +595,9 @@
     "VIDEO_TOO_LARGE": "Video larger than 1080p",
     "VIDEO_IS_AUDIO": "Same file for music and video",
     "REPLAYGAIN_MISSING": "No ReplayGain",
-    "NAMING": "File naming"
+    "NAMING": "File naming",
+    "AUDIO_NOT_MP3": "Music not in MP3",
+    "FORMAT_OUTDATED": "Format older than 1.1"
   },
   "preferences": {
     "title": "Preferences",
@@ -484,14 +639,22 @@
       "txt": "Song .txt files (headers, encoding, rename, MP3 created…)",
       "playlists": "Playlists .upl",
       "videoConversion": "Video conversion to MP4 H.264 (original video)",
+      "audioConversion": "Audio conversion to MP3 (original file)",
       "replayGain": "MP3 ReplayGain (MP3 before its tag is written)"
     },
     "backupHints": {
       "videoConversion": "Off: the original video is deleted after conversion.",
-      "replayGain": "Off: only the ID3 tag changes, the audio data is copied unchanged."
+      "replayGain": "Off: only the ID3 tag changes, the audio data is copied unchanged.",
+      "audioConversion": "Off: the original audio file is deleted after conversion."
     },
     "namingMenu": "Naming rules",
-    "backupsMenu": "Backups"
+    "backupsMenu": "Backups",
+    "warningsMenu": "Warnings",
+    "warningsIntro": "Choose which warnings are detected and shown (details window, Warnings filter, ⚠ counter). A disabled warning is no longer looked for in the library.",
+    "warning": "Warning",
+    "detect": "Detect",
+    "missingFile": "File not found (audio, video, cover, background…)",
+    "duplicateHeader": "Duplicate header (#TITLE, #MP3…)"
   },
   "rename": {
     "open": "Rename to the naming rules",
@@ -593,5 +756,112 @@
     "MEDLEYENDBEAT": "Beat where the medley ends (whole number), after its start. Empty = remove.",
     "START": "Seconds: the music starts here. Empty = remove.",
     "END": "Milliseconds: the song stops here. Empty = remove."
+  },
+  "audioConvert": {
+    "convert": "Convert to MP3",
+    "hint": "Encodes the music to MP3 (VBR quality 2, ~190 kbps) with ffmpeg. A few seconds; nothing is done until you confirm.",
+    "plan": {
+      "one": "{from} will be converted to {to}; #MP3 / #AUDIO will be updated in {count} .txt file.",
+      "other": "{from} will be converted to {to}; #MP3 / #AUDIO will be updated in {count} .txt files (solo, duet…)."
+    },
+    "planReplace": "{from} is actually a WAV: it will be replaced by a real MP3 with the same name (.txt unchanged).",
+    "backup": "The original will be copied to the backups.",
+    "noBackup": "Backup disabled in the preferences: the original will not be kept.",
+    "start": "Convert",
+    "done": "Music converted to MP3: {file}. Original backed up: {backup}",
+    "doneNoBackup": "Music converted to MP3: {file}. Original not backed up (preferences)."
+  },
+  "usdxLog": {
+    "title": "UltraStar Deluxe log",
+    "open": "UltraStar Deluxe log",
+    "session": "UltraStar Deluxe {version} · session of {date}",
+    "hint": "Messages written by UltraStar Deluxe (in English). The log is rewritten each time UltraStar Deluxe starts.",
+    "problems": {
+      "one": "Warnings and errors ({count})",
+      "other": "Warnings and errors ({count})"
+    },
+    "empty": "No warnings or errors in the last session.",
+    "unavailable": "Error.log not found in ULTRASTAR_DIR.",
+    "openSong": "Open song",
+    "level": {
+      "WARN": "Warning",
+      "ERROR": "Error",
+      "CRITICAL": "Critical"
+    },
+    "unmatched": {
+      "one": "Scores without a matching song ({count})",
+      "other": "Scores without a matching song ({count})"
+    },
+    "unmatchedHint": "UltraStar Deluxe identifies a song by its artist and title: renaming them detaches its history in Ultrastar.db.",
+    "plays": {
+      "one": "sung {count} time",
+      "other": "sung {count} times"
+    },
+    "statsUnavailable": {
+      "NOT_FOUND": "Ultrastar.db not found in ULTRASTAR_DIR.",
+      "SQLITE_UNAVAILABLE": "Scores need Node.js 22.13 or later (node:sqlite module).",
+      "UNREADABLE": "Ultrastar.db could not be read."
+    }
+  },
+  "formatMigration": {
+    "show": "Show the conversion",
+    "hint": "Upgrades this file to format 1.1.0 (#MP3 kept); nothing is written before confirmation, dated backup first. UltraStar World Party refuses 1.1.0 files.",
+    "preview": "Changes to the file:",
+    "apply": "Convert to 1.1.0",
+    "done": "File converted to format 1.1.0. Backup: {backup}"
+  },
+  "lookup": {
+    "title": "MusicBrainz · Discogs",
+    "source": "Source",
+    "about": {
+      "musicbrainz": "MusicBrainz: language of the lyrics; the year may be that of a later compilation.",
+      "discogs": "Discogs: year of first release, styles and genres; no language."
+    }
+  },
+  "playlistEditor": {
+    "title": "Edit the playlist",
+    "name": "Name",
+    "filter": "Lines shown",
+    "all": "All lines",
+    "problems": "Lines with a problem",
+    "search": "Search",
+    "summary": "{lines} lines — {spelling} spelt differently, {missing} not found.",
+    "status": {
+      "spelling": "spelling",
+      "missing": "not found"
+    },
+    "statusHint": {
+      "ok": "UltraStar Deluxe finds this song",
+      "spelling": "The song exists but accents or spaces differ: UltraStar Deluxe does not find it",
+      "missing": "No song with this artist and title in the library"
+    },
+    "line": "Line {index}",
+    "invalidLine": "Expected “Artist : Title”",
+    "fix": "Fix",
+    "fixHint": "Use the song spelling: {song} (the line is removed if the playlist already has it)",
+    "fixAll": {
+      "one": "Fix {count} spelling",
+      "other": "Fix {count} spellings"
+    },
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove the line",
+    "more": {
+      "one": "Show {count} more line",
+      "other": "Show {count} more lines"
+    },
+    "addPlaceholder": "Artist : Title",
+    "addLabel": "Song to add",
+    "add": "Add",
+    "check": "Check the changes",
+    "save": "Save",
+    "pending": "Changes: +{added} −{removed}{extra}. Save?",
+    "moved": "order changed",
+    "renamed": "renamed",
+    "nothing": "No change.",
+    "noName": "The playlist needs a name.",
+    "saved": "Playlist saved. Backup: {backup}",
+    "open": "Edit the playlist",
+    "choose": "Edit a playlist…"
   }
 }

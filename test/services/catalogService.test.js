@@ -68,10 +68,10 @@ describe('catalogService', () => {
     });
     // Fichiers audio d'exemple vides (pas de ReplayGain) ; pochette sans « [CO] »
     assert.deepEqual(
-      zen.warnings.map((w) => w.code),
-      ['NAMING_COVER', 'REPLAYGAIN_MISSING'],
+      zen.warnings.map((w) => `${w.code}${w.params?.header ? `:${w.params.header}` : ''}`),
+      ['MISSING_HEADER:EDITION', 'NAMING_COVER', 'REPLAYGAIN_MISSING'],
     );
-    assert.deepEqual(zen.warnings[0].params, {
+    assert.deepEqual(zen.warnings.find((w) => w.code === 'NAMING_COVER')?.params, {
       file: 'Zazie - Zen.jpg',
       expected: 'Zazie - Zen [CO].jpg',
     });
@@ -301,6 +301,56 @@ describe('catalogService — ReplayGain', () => {
       assert.equal(flagged('Avec'), false);
       assert.equal(get('Avec')?.replayGain?.trackGain, -6.5);
       assert.equal(flagged('M4A'), false);
+    } finally {
+      await library.cleanup();
+    }
+  });
+});
+
+describe('catalogService — audio pas en MP3 et avertissements désactivés', () => {
+  it('OGG et faux MP3 (WAV) signalés ; vidéo qui sert de musique non ; types désactivés retirés', async () => {
+    const txt = (/** @type {string} */ title, /** @type {string} */ audio, video = '') =>
+      `#TITLE:${title}\n#ARTIST:A\n#MP3:${audio}\n${video ? `#VIDEO:${video}\n` : ''}#BPM:300\n: 0 1 0 la\nE\n`;
+    const library = await createSongLibrary({
+      'lib/ogg/a.txt': txt('Ogg', 'a.ogg'),
+      'lib/ogg/a.ogg': 'OGG',
+      'lib/wav/a.txt': txt('Wav', 'a.mp3'),
+      'lib/wav/a.mp3': Buffer.from('RIFF\x00\x00\x00\x00WAVEfmt ', 'latin1'),
+      'lib/clip/a.txt': txt('Clip', 'clip.mp4', 'clip.mp4'),
+      'lib/clip/clip.mp4': 'MP4',
+    });
+    try {
+      /** @type {Record<string, boolean>} */
+      let settings = {};
+      const catalog = createCatalog({
+        songDir: path.join(library.root, 'lib'),
+        logger: silentLogger,
+        getWarnings: () => settings,
+      });
+      await catalog.load();
+      /** @param {string} title */
+      const codes = (title) =>
+        catalog
+          .getSongs()
+          .find((s) => s.title === title)
+          ?.warnings.map((w) => w.code) ?? [];
+      const ogg = catalog.getSongs().find((s) => s.title === 'Ogg');
+      assert.deepEqual(ogg?.warnings.find((w) => w.code === 'AUDIO_NOT_MP3')?.params, {
+        file: 'a.ogg',
+        format: 'OGG',
+      });
+      // Faux MP3 : AUDIO_NOT_MP3 (WAV) remplace « pas de ReplayGain »
+      assert.ok(codes('Wav').includes('AUDIO_NOT_MP3'));
+      assert.ok(!codes('Wav').includes('REPLAYGAIN_MISSING'));
+      assert.ok(!codes('Clip').includes('AUDIO_NOT_MP3'));
+      assert.ok(codes('Ogg').some((c) => c === 'MISSING_HEADER'));
+
+      settings = { AUDIO_NOT_MP3: false, 'MISSING_HEADER:YEAR': false };
+      await catalog.load();
+      assert.ok(!codes('Ogg').includes('AUDIO_NOT_MP3'));
+      const ogg2 = catalog.getSongs().find((s) => s.title === 'Ogg');
+      assert.ok(!ogg2?.warnings.some((w) => w.params?.header === 'YEAR'));
+      assert.ok(ogg2?.warnings.some((w) => w.params?.header === 'LANGUAGE'));
     } finally {
       await library.cleanup();
     }

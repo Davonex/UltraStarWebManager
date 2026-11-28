@@ -65,9 +65,13 @@ describe('musicBrainzService', () => {
     });
     assert.equal(suggestion.year, 1995);
     assert.deepEqual(
-      fetch.calls.map((c) => c.url.pathname.split('/').slice(3, 4)[0]),
+      fetch.calls.slice(0, 3).map((c) => c.url.pathname.split('/').slice(3, 4)[0]),
       ['recording', 'release-group', 'artist'],
     );
+    // Puis la pochette de l'album dans le Cover Art Archive.
+    assert.equal(fetch.calls[3].url.host, 'coverartarchive.org');
+    assert.equal(fetch.calls[3].url.pathname, `/release-group/${RELEASE_GROUP_ID}`);
+    assert.equal(suggestion.cover, null, 'réponse sans image de face');
     assert.equal(fetch.calls[0].url.searchParams.get('inc'), 'releases genres artist-credits');
   });
 

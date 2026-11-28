@@ -13,7 +13,11 @@ const CATALOG_UNAVAILABLE = Object.freeze({
   message: 'Song catalog is not available',
 });
 
+import { isValidPlaylistEntry } from '../parsers/ultrastarPlaylist.js';
 import { SongEditError } from '../services/songEditService.js';
+
+/** Nombre maximal de lignes d'une playlist enregistrée par l'éditeur. */
+const MAX_ENTRIES = 20_000;
 
 /**
  * @param {import('../services/catalogService.js').Catalog} catalog
@@ -91,5 +95,101 @@ export function createPlaylistsController(catalog, playlists) {
      * @param {import('express').Response} res
      */
     removeSong: (req, res) => changeSong('remove', req, res),
+
+    /**
+     * POST /api/playlists/all — crée ou met à jour la playlist de toutes les chansons
+     * (all.upl). Corps : `{ dryRun? }`. Réponse : `{ data: { file, created, added, removed,
+     * moved, renamed, backup } }`.
+     *
+     * @param {import('express').Request} req
+     * @param {import('express').Response} res
+     */
+    async syncAll(req, res) {
+      if (catalog.getStatus().state !== 'ready') {
+        res.status(503).json({ error: CATALOG_LOADING });
+        return;
+      }
+      const { dryRun } = req.body ?? {};
+      if (dryRun !== undefined && typeof dryRun !== 'boolean') {
+        res
+          .status(400)
+          .json({ error: { code: 'INVALID_REQUEST', message: 'Expected { dryRun? }' } });
+        return;
+      }
+      try {
+        res.json({ data: await playlists.syncAllPlaylist({ dryRun }) });
+      } catch (error) {
+        if (!(error instanceof SongEditError)) throw error;
+        res.status(error.status).json({ error: { code: error.code, message: error.message } });
+      }
+    },
+
+    /**
+     * GET /api/playlists/:file/entries — éditeur : toutes les lignes avec leur état
+     * (`ok`, `spelling`, `missing`). Réponse : `{ data: { file, name, modifiedAt, entries } }`.
+     *
+     * @param {import('express').Request<{ file: string }>} req
+     * @param {import('express').Response} res
+     */
+    async getEntries(req, res) {
+      if (catalog.getStatus().state !== 'ready') {
+        res.status(503).json({ error: CATALOG_LOADING });
+        return;
+      }
+      try {
+        res.json({ data: await playlists.getEntries(req.params.file) });
+      } catch (error) {
+        if (!(error instanceof SongEditError)) throw error;
+        res.status(error.status).json({ error: { code: error.code, message: error.message } });
+      }
+    },
+
+    /**
+     * PUT /api/playlists/:file/entries — éditeur : réécrit le nom et les lignes.
+     * Corps : `{ expectedModifiedAt, name, entries: [{ artist, title }], dryRun? }`.
+     * Réponse : `{ data: { added, removed, moved, renamed, backup } }`.
+     *
+     * @param {import('express').Request<{ file: string }>} req
+     * @param {import('express').Response} res
+     */
+    async saveEntries(req, res) {
+      if (catalog.getStatus().state !== 'ready') {
+        res.status(503).json({ error: CATALOG_LOADING });
+        return;
+      }
+      const { expectedModifiedAt, name, entries, dryRun } = req.body ?? {};
+      const valid =
+        typeof expectedModifiedAt === 'number' &&
+        typeof name === 'string' &&
+        name.trim() !== '' &&
+        name.length <= 200 &&
+        !/[\r\n]/.test(name) &&
+        Array.isArray(entries) &&
+        entries.length <= MAX_ENTRIES &&
+        entries.every(isValidPlaylistEntry) &&
+        (dryRun === undefined || typeof dryRun === 'boolean');
+      if (!valid) {
+        res.status(400).json({
+          error: {
+            code: 'INVALID_REQUEST',
+            message: 'Expected { expectedModifiedAt, name, entries: [{ artist, title }] }',
+          },
+        });
+        return;
+      }
+      try {
+        res.json({
+          data: await playlists.saveEntries(req.params.file, {
+            expectedModifiedAt,
+            name,
+            entries,
+            dryRun,
+          }),
+        });
+      } catch (error) {
+        if (!(error instanceof SongEditError)) throw error;
+        res.status(error.status).json({ error: { code: error.code, message: error.message } });
+      }
+    },
   };
 }

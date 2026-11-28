@@ -17,6 +17,7 @@ await settings.load();
 const catalog = createCatalog({
   songDir: config.songDir,
   getNaming: () => settings.get().naming,
+  getWarnings: () => settings.get().warnings,
 });
 const facetImages = createFacetImages({ dir: config.categoryCoversDir });
 await facetImages.load();
@@ -24,7 +25,9 @@ await facetImages.load();
 if (config.songDir) {
   await catalog.load();
 } else {
-  console.warn('SONG_DIR is not set: copy .env.example to .env');
+  console.warn(
+    'SONG_DIR is not set (nor SongDir1 in ULTRASTAR_DIR\\config.ini): copy .env.example to .env',
+  );
 }
 
 const app = createApp(config, { catalog, facetImages, settings });

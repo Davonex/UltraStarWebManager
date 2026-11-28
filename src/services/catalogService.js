@@ -11,6 +11,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { filesForHeader } from '../parsers/mediaFiles.js';
 import { isOversizedVideo, isRecommendedVideo } from '../parsers/mp4Video.js';
 import { checkNaming, DEFAULT_NAMING } from '../parsers/naming.js';
 import {
@@ -19,10 +20,11 @@ import {
   parseUltrastarTxt,
   songWarning,
 } from '../parsers/ultrastarTxt.js';
+import { defaultWarningSettings, filterWarnings } from '../parsers/warningSettings.js';
 import { mapWithConcurrency } from '../utils/concurrency.js';
 import { resolveInside } from '../utils/safePath.js';
 import { fileNameKey, splitList } from '../utils/text.js';
-import { readReplayGain } from './replayGainService.js';
+import { readAudioContainer, readReplayGain } from './replayGainService.js';
 import { probeVideoFile } from './videoProbe.js';
 
 /** Nombre de fichiers lus en parallèle. */
@@ -85,6 +87,8 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  *   medleyEnd: number | null, start: number | null, end: number | null }} timing
  *   Valeurs de synchronisation (GAP en ms, le reste en secondes).
  * @property {{ p1: string | null, p2: string | null }} singers  Noms des chanteurs d'un duo.
+ * @property {Record<'AUDIO' | 'VIDEO' | 'COVER' | 'BACKGROUND', string[]>} fileChoices
+ *   Fichiers du dossier proposés pour chaque en-tête de fichier (bon type, triés).
  */
 
 /**
@@ -336,6 +340,36 @@ export function withVideoInfo(song, video) {
 export const REPLAYGAIN_EXTENSIONS = Object.freeze(['.mp3']);
 
 /**
+ * Musique pas en MP3 (M4A, OGG, FLAC, WAV…, ou faux MP3 : WAV renommé) : avertissement
+ * AUDIO_NOT_MP3 (conversion proposée), qui remplace « pas de ReplayGain » (à faire après).
+ * La vidéo qui sert aussi de musique a son propre avertissement (VIDEO_IS_AUDIO).
+ *
+ * @param {Song} song
+ * @param {'mpeg' | 'wav' | null} container  Contenu réel d'un fichier « .mp3 » (null : inconnu).
+ * @returns {Song}
+ */
+export function withAudioFormat(song, container) {
+  const { audio, video } = song.files;
+  if (!audio || (video && audio.toLowerCase() === video.toLowerCase())) return song;
+  const extension = path.extname(audio).toLowerCase();
+  const format =
+    extension !== '.mp3'
+      ? extension.slice(1).toUpperCase() || '?'
+      : container === 'wav'
+        ? 'WAV'
+        : null;
+  if (!format) return song;
+  const warning = songWarning('AUDIO_NOT_MP3', `Audio file ${audio} is ${format}, not MP3`, {
+    file: audio,
+    format,
+  });
+  return {
+    ...song,
+    warnings: [...song.warnings.filter((w) => w.code !== 'REPLAYGAIN_MISSING'), warning],
+  };
+}
+
+/**
  * Ajoute à une chanson ses tags ReplayGain, avec un avertissement s'ils manquent
  * (seulement pour les formats lus : MP3).
  *
@@ -393,10 +427,17 @@ function compareSongs(a, b) {
  * @param {object} options
  * @param {string | null} options.songDir  Dossier racine des chansons (null = non configuré).
  * @param {Pick<Console, 'info' | 'warn' | 'error'>} [options.logger]
+ * @param {() => Record<string, boolean>} [options.getWarnings]  Avertissements détectés
+ *   (préférences ; par défaut tous).
  * @param {() => import('../parsers/naming.js').NamingRules} [options.getNaming]  Modèles de
  *   nommage en cours (préférences), relus à chaque scan.
  */
-export function createCatalog({ songDir, logger = console, getNaming = () => DEFAULT_NAMING }) {
+export function createCatalog({
+  songDir,
+  logger = console,
+  getNaming = () => DEFAULT_NAMING,
+  getWarnings = defaultWarningSettings,
+}) {
   /** @type {Song[]} */
   let songs = [];
   /** @type {Map<string, Song>} */
@@ -449,9 +490,13 @@ export function createCatalog({ songDir, logger = console, getNaming = () => DEF
         result = withVideoInfo(result, await probeVideoFile(path.join(folder, song.files.video)));
       }
       if (song.files.audio) {
-        result = withReplayGain(result, await readReplayGain(path.join(folder, song.files.audio)));
+        const audioFile = path.join(folder, song.files.audio);
+        result = withReplayGain(result, await readReplayGain(audioFile));
+        const isMp3 = path.extname(audioFile).toLowerCase() === '.mp3';
+        result = withAudioFormat(result, isMp3 ? await readAudioContainer(audioFile) : null);
       }
-      return { song: result };
+      // Avertissements désactivés dans les préférences : retirés.
+      return { song: { ...result, warnings: filterWarnings(result.warnings, getWarnings()) } };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
@@ -553,8 +598,19 @@ export function createCatalog({ songDir, logger = console, getNaming = () => DEF
       const file = folder ? resolveInside(folder, song.txtFile) : null;
       if (!file) return null;
       try {
-        const parsed = parseUltrastarTxt(await readFile(file));
+        const [buffer, entries] = await Promise.all([
+          readFile(file),
+          readdir(/** @type {string} */ (folder), { withFileTypes: true }),
+        ]);
+        const parsed = parseUltrastarTxt(buffer);
         const { meta } = parsed;
+        const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+        const fileChoices = {
+          AUDIO: filesForHeader('AUDIO', names),
+          VIDEO: filesForHeader('VIDEO', names),
+          COVER: filesForHeader('COVER', names),
+          BACKGROUND: filesForHeader('BACKGROUND', names),
+        };
         /** @param {number | null} beat */
         const seconds = (beat) =>
           beat === null || meta.bpm === null ? null : beatToSeconds(beat, meta.bpm, meta.gap);
@@ -577,6 +633,7 @@ export function createCatalog({ songDir, logger = console, getNaming = () => DEF
             p1: parsed.headers.P1 ?? parsed.headers.DUETSINGERP1 ?? null,
             p2: parsed.headers.P2 ?? parsed.headers.DUETSINGERP2 ?? null,
           },
+          fileChoices,
         };
       } catch {
         return null;

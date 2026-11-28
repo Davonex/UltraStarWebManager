@@ -11,6 +11,7 @@
  * @module services/musicBrainzService
  */
 import { APP_VERSION } from '../config/index.js';
+import { coverArtArchiveCover } from '../parsers/coverImage.js';
 import {
   buildRecordingQueries,
   buildSuggestion,
@@ -154,7 +155,17 @@ export function createMusicBrainz({
         id && MBID_PATTERN.test(id) ? get(`${kind}/${id}?inc=genres`).catch(() => null) : null;
       const releaseGroup = await optional(releaseGroupId, 'release-group');
       const artistData = await optional(artist, 'artist');
-      return buildSuggestion(recording, { releaseGroup, artist: artistData });
+      // Pochette de l'album dans le Cover Art Archive (facultatif : souvent absente).
+      const art =
+        releaseGroupId && MBID_PATTERN.test(releaseGroupId)
+          ? await get(`https://coverartarchive.org/release-group/${releaseGroupId}`).catch(
+              () => null,
+            )
+          : null;
+      return {
+        ...buildSuggestion(recording, { releaseGroup, artist: artistData }),
+        cover: coverArtArchiveCover(art),
+      };
     },
   };
 }

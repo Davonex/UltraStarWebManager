@@ -1,6 +1,8 @@
 # UltraStarWebManager
 
-A web manager for an **UltraStar** karaoke song library — browse, filter, preview and (soon) fix
+_Version française : [README-fr.md](README-fr.md)_
+
+A web manager for an **UltraStar** karaoke song library — browse, filter, preview and fix
 your songs from any browser on your PC or local network.
 
 Node.js + Express 5 on the server, Bootstrap 5 and plain ES modules in the browser (no framework,
@@ -19,30 +21,69 @@ no build step).
 - **Video check and conversion**: format, codec and resolution in the details window; a warning
   for every video that is not MP4 H.264 or is larger than 1080p, with a one-click conversion
   (write access, needs ffmpeg).
-- **Song details** window: information, timing, files present or missing, **ReplayGain** of the
+- **Song details** window (write access: a button next to the folder copies its full path to the
+  clipboard): information, timing, files present or missing, **ReplayGain** of the
   audio file, statistics, warnings and every other header of the `.txt`.
-- **File checks**: each song lists its problems (missing headers or files, missing year or
-  language, missing end line, encoding other than UTF-8 without BOM as required by format 1.1.0,
+- **File checks**: each song lists its problems (missing headers or files, missing year,
+  language or edition (`#EDITION`, used to sort songs in UltraStar Deluxe), missing end line, encoding other than UTF-8 without BOM as required by format 1.1.0,
   garbled characters such as `Ã©` instead of `é`, folder or file names not following `Artist - Title [suffix]`…).
 - **Playlists**: the `.upl` files of `PLAYLIST_DIR` become a **Playlists** filter, each one shown
   with a mosaic of its first covers. While a song plays, the **Playlists** button of the bottom bar
   lists them, ticked when they contain the song: tick to add it, untick to remove it (write access).
 - **MusicBrainz** (write access): look up the exact **artist and title**, the **year, language
   and genre** of a song on
-  [MusicBrainz](https://musicbrainz.org/) and keep the values you choose.
+  [MusicBrainz](https://musicbrainz.org/) or [Discogs](https://www.discogs.com/) (year of first
+  release, styles and genres; needs a free `DISCOGS_TOKEN`) and keep the values you choose.
 - **Editing** (write access): double-click a song's **Artist, Title, Language, Genre, Year,
   Edition, Tags, Creator**, its **timing** (BPM, GAP, VIDEOGAP, preview start, medley start and
   end, START, END) or, for duets, **singer names (P1 / P2)** in the details window to edit it in place,
   picking existing values or creating new ones; dated backup, original encoding kept.
 - **Bulk corrections** (write access, toolbox button in the top bar): simulate first, pick the
   files, then apply with a progress bar. Tools: convert every file to UTF-8 without BOM; convert
-  videos to MP4 H.264 in batches (10 by default) in the background.
+  videos to MP4 H.264 in batches (10 by default) in the background; **convert the music to MP3**
+  (M4A, OGG, FLAC, WAV or WAV renamed `.mp3`; one line per file, a duet's shared music is converted
+  once and every `.txt` using it follows; background batch, can be stopped); **upgrade to format 1.1.0**
+  (adds `#VERSION:1.1.0` and `#AUDIO` next to `#MP3`, which is kept; renames `#AUTHOR`,
+  `#DUETSINGERP1/2`, `#PREVIEW`; removes `#ENCODING`; UTF-8 without BOM; files in relative mode
+  are skipped), with the header diff of each file. This tab appears only when the **Format older
+  than 1.1** warning is enabled in Preferences › Warnings (off by default). UltraStar World Party
+  refuses 1.1.0 files.
+- **Repair playlists** (write access, bulk corrections › _Playlists_, or the ⚠ badge next to the
+  Playlists filter, which counts the playlist lines matching no song): for each broken line,
+  the closest songs are suggested with a similarity score (accents, punctuation, brackets, duet
+  marks and join words such as `feat.`, `&`, `et` ignored; the best one is pre-selected from
+  85 %). Choose a suggestion or **Another song…** (search in the library) — the line takes the
+  song's current name —, **Remove from the playlist**, or **Change nothing**. When the song itself
+  is misspelt (`Michael Jones-`), **Fix the song instead** gives it the playlist spelling (backup;
+  other playlists follow). One write per playlist, backed up first, refused if it changed since
+  the simulation. With `ULTRASTAR_DIR`, the UltraStar Deluxe log (`Error.log`, last session) is
+  used too: a broken line it also reported is marked, and a line it refused although the song is
+  in the library is listed apart, with a link to that song (the problem is the song: audio file,
+  header…); the badge counts them as well.
+  UltraStar Deluxe ignores letter case but **not accents or spaces**: a line found only by the
+  tool's lenient comparison (`La Boheme` for `La Bohème`, `Ã ` for `à`) is reported **spelt
+  differently** and its fix takes the song's spelling (or removes the line when the playlist
+  already has the right one). Repairs compare lines exactly, so a correct neighbour line is never
+  touched.
+- **Playlist editor** (write access, _Edit the playlist_ in the Playlists tab): every line with its
+  state as UltraStar Deluxe will see it (found / spelt differently / not found), editable
+  (`Artist : Title`, with the library as suggestions), movable and removable; add lines, rename
+  the playlist, **Fix the spellings** in one click. _Check the changes_ shows what will change
+  (+added, −removed, order, name), then _Save_ rewrites the file (header kept, encoding and line
+  endings kept, dated backup, refused if the file changed meanwhile).
+  At the bottom of the Playlists tab, a discreet link **creates or updates `all.upl`**, the
+  playlist of every song (one line per artist/title, exact spelling, sorted by artist then
+  title; header and name kept, backup first), after showing the change count.
 - **Preferences** (admin, gear button in the top bar): the expected **file naming** of each item
   (folder, `.txt`, duet `.txt`, audio, video, cover, background, vocals, instrumental), each one
   with an on/off switch, an editable pattern such as `{artist} - {title} [CO]` and a live example.
 - **Rename to the naming rules** (write access): from the naming warning of a song, a window
   lists the folder and every file (current name → suggested name, editable, with conflicts) and
   the changes to each `.txt`, then renames everything at once, with undo.
+- **UltraStar Deluxe** (with `ULTRASTAR_DIR`, read-only): times sung and best scores from
+  `Ultrastar.db` in the details window and a **Most sung** sort; a **log** button (journal icon)
+  lists the warnings and errors of the last UltraStar Deluxe session (`Error.log`), with a link to
+  each song concerned, and the scores whose song is no longer found (renamed or removed).
 - **Refresh** button to re-read the library without restarting the server.
 - **Access levels** for sharing on a local network: read (can be public) < write < admin.
 - **English and French** interface, mobile-friendly.
@@ -54,7 +95,9 @@ more bulk correction tools (tags, covers, preview start, video conversion…) wi
 
 - Windows, macOS or Linux with **Node.js 22.9 or later** (LTS recommended)
 - An UltraStar song library (`.txt` + audio/video/cover files)
-- Optional: an **UltraStar Deluxe** installation, for its category images (`covers` folder)
+- Optional: an **UltraStar Deluxe** installation, for its category images (`covers` folder),
+  its scores (`Ultrastar.db`, needs Node.js **22.13** or later for the built-in `node:sqlite`)
+  and its log (`Error.log`)
 - Optional: **ffmpeg** (with `ffprobe`), to convert videos to MP4 H.264
 
 ## Quick start
@@ -75,7 +118,8 @@ Open <http://127.0.0.1:3000>. On this PC you have full (admin) access, no key ne
 | `HOST`                | `127.0.0.1` = this PC only (default); `0.0.0.0` = local network                                                             |
 | `SONG_DIR`            | Root folder of the UltraStar songs (read-only)                                                                              |
 | `PLAYLIST_DIR`        | Folder of the `.upl` playlists                                                                                              |
-| `CATEGORY_COVERS_DIR` | Optional: UltraStar Deluxe `covers` folder (category images, read-only)                                                     |
+| `ULTRASTAR_DIR`       | Optional: UltraStar Deluxe install folder (read-only): `covers/`, `Ultrastar.db` (scores), `Error.log`, `config.ini`        |
+| `CATEGORY_COVERS_DIR` | Deprecated override of `ULTRASTAR_DIR\covers`                                                                               |
 | `READ_KEY`            | Key for **read** (browse, listen) — **empty = read is public**                                                              |
 | `WRITE_KEY`           | Key for **write** (edit tags, covers, playlists, refresh the library)                                                       |
 | `ADMIN_KEY`           | Key for **admin** (write + delete)                                                                                          |
@@ -84,10 +128,14 @@ Open <http://127.0.0.1:3000>. On this PC you have full (admin) access, no key ne
 | `SESSION_DAYS`        | How long a sign-in lasts (default `30`)                                                                                     |
 | `BACKUP_DIR`          | Dated backups of edited files (default: `backups/` in the project)                                                          |
 | `SETTINGS_FILE`       | Preferences saved from the interface (default: `settings.json` in the project, ignored by git)                              |
+| `DISCOGS_TOKEN`       | Optional: personal Discogs token (discogs.com › Settings › Developers), enables the Discogs lookup                          |
 | `FFMPEG_PATH`         | Full path of `ffmpeg.exe` (`ffprobe.exe` next to it); empty = `ffmpeg` from the `PATH`. Optional: only for video conversion |
 
 Paths may contain spaces and parentheses, no quotes needed, e.g.
-`CATEGORY_COVERS_DIR=C:\Program Files (x86)\UltraStar Deluxe\covers`.
+`ULTRASTAR_DIR=C:\Program Files (x86)\UltraStar Deluxe`.
+
+When `SONG_DIR` is empty, the tool uses `SongDir1` from UltraStar Deluxe's `config.ini`; when
+`PLAYLIST_DIR` is empty, `ULTRASTAR_DIR\playlists`.
 
 ## Using the interface
 
@@ -97,9 +145,11 @@ the same chip are combined with OR, different chips with AND: _French OR English
 Next to the sort menu: the **Videos** switch and the **Refresh** button (write access).
 **Sort**: artist, title, year, **Recently added** (creation date of the song folder: a copied
 folder is dated from the copy, even if its files keep their old dates) or **Recently modified**
-(last change of the `.txt`, including changes made by this tool).
+(last change of the `.txt`, including changes made by this tool), or **Most sung** (times sung in
+UltraStar Deluxe, then best score; shown when `Ultrastar.db` is readable). UltraStar Deluxe
+identifies a song by its artist and title: renaming them detaches its history.
 
-**Category images** — With `CATEGORY_COVERS_DIR` set, tiles and details show the UltraStar Deluxe
+**Category images** — With `ULTRASTAR_DIR` set, tiles and details show the UltraStar Deluxe
 images; otherwise initials:
 
 | Facet    | Image looked up in `covers/`                                  |
@@ -151,6 +201,26 @@ ticked values replace `#YEAR`, `#LANGUAGE` and `#GENRE`, with the same safe savi
 server calls MusicBrainz itself (identified User-Agent, at most one request per second, answers
 cached), so the browser page stays under the strict CSP.
 
+**Discogs** (write access, needs internet and `DISCOGS_TOKEN`) — The same window has a
+**MusicBrainz | Discogs** switch (the last choice is remembered in the browser). Discogs describes
+records: the song is looked up in the track lists of **masters** (a master groups every edition
+of a record and carries the year of the **first release**, the right one for `#YEAR`), then of
+editions. Proposed values: artist as credited (homonym numbers such as `Sloane (2)` removed),
+the exact track title, the year, and the record's **styles then genres** for `#GENRE`. Discogs has
+no lyrics language: use MusicBrainz for `#LANGUAGE`. The buttons show each site's logo when
+`public/img/sources/musicbrainz.png` and `discogs.png` exist (official logos are not shipped:
+they are their owners' trademarks), otherwise a generic icon; on a phone, only the logos are
+shown.
+
+**Cover** — Both sources also propose a cover: the record image on Discogs, the album front
+from the [Cover Art Archive](https://coverartarchive.org/) for MusicBrainz (1200 px when
+available). The proposed image is shown next to the current one (relayed by the server, so the
+page keeps its strict CSP); it is ticked only when the song has no cover. Applying downloads it
+(HTTPS from Discogs or the Cover Art Archive only, real JPEG/PNG only, 15 MB max), saves it in the
+song folder under the naming rule (`Artist - Title [CO].jpg`) — an existing file of that name is
+backed up first — and sets `#COVER`. A previous cover with another name stays in the folder. Create a personal token on
+discogs.com › Settings › Developers › _Generate new token_ and add `DISCOGS_TOKEN=…` to `.env`.
+
 **Editing** (write access) — In the details window, **double-click** the value of **Artist**,
 **Title**, **Language**, **Genre**, **Year**, **Edition**, **Tags**, **Creator** or, for duets, **Singer 1 / Singer 2**
 (or click the ✏ that appears on hover, always visible on touch screens) to edit it in place.
@@ -172,11 +242,26 @@ end (beats, end after start), START (s) and END (ms) are edited as raw numbers, 
 comma; the file keeps its own decimal separator. An empty value removes the header (BPM is
 required). Changing BPM or GAP shifts every note: only use it for a known correction.
 
+**Files** — In the **Files** section, the music, video, cover and background are edited the
+same way: double-click opens a list of the files of the song folder that fit (images for the
+cover and background, audio files for the music…). Pick one to fix a "file not found" warning,
+or choose **none** to remove the header (not for the music). The music updates `#AUDIO` and/or
+`#MP3`, whichever the file has. A file name that is not in the folder, or of the wrong type, is
+refused.
+
 **Artist and title** cannot be empty. A change also goes to the other `.txt` files of the folder
 that are the same song (solo, duet…; the duet mark such as `[DUET]` stays on the duet title) and
 to every playlist line `Artist : Title` of the song, each file with its dated backup. Scores
 already saved by UltraStar Deluxe are kept under the old artist and title. Then use **Rename to
 the naming rules** if the folder and file names should follow.
+
+**Music not in MP3** (write access, needs ffmpeg) — A song whose music is M4A, OGG, FLAC, WAV…,
+or a "fake MP3" (a WAV file named `.mp3`), gets a **Music not in MP3** warning: MP3 is the most
+compatible format and the only one that gets ReplayGain. **Convert to MP3** shows what will
+happen, then encodes the music (VBR quality 2, about 190 kbps). For another extension, `<name>.mp3`
+is created and `#MP3` / `#AUDIO` is updated in every `.txt` of the folder that uses the file; the
+original is removed once no `.txt` uses it. A fake MP3 is replaced under the same name. The
+original is backed up first, unless that backup is turned off in **Preferences → Backups**.
 
 **Encoding fix** (write access) — Format 1.1.0 requires UTF-8 without BOM. When a song is in
 Windows-1252 or has a BOM, its warning in the details window comes with a **Convert to UTF-8**
@@ -334,6 +419,10 @@ or off, the pattern of the expected name (`{artist}` and `{title}` come from `#A
 writes `settings.json` (see `SETTINGS_FILE`), then re-reads the library so the warnings follow the
 new patterns at once. Characters forbidden in Windows file names are refused.
 
+**Warnings** lists every type of warning (missing year, missing language, missing edition, naming, no
+ReplayGain…) with a **Detect** switch: a type turned off is no longer looked for, so it disappears
+from the details window, the Warnings filter and the ⚠ counters (the library is re-read on save).
+
 **Backups** lists what is copied to `BACKUP_DIR` before a write. Song `.txt` files and
 playlists are **always** backed up (not adjustable). Two large-file backups can be turned off:
 the **original video** of an MP4 H.264 conversion (it is then deleted once the new video is in
@@ -346,47 +435,60 @@ when a backup is off.
 All responses are JSON: `{ data: … }` on success, `{ error: { code, message } }` on error
 (`401 AUTH_REQUIRED`, `403 FORBIDDEN_ROLE`, `404 SONG_NOT_FOUND`, `503 SONG_DIR_NOT_CONFIGURED`…).
 
-| Method | URL                                       | Access | Response                                                                                                                                                       |
-| ------ | ----------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/health`                             | public | `{ status, version }`                                                                                                                                          |
-| GET    | `/api/auth/me`                            | public | `{ data: { role, isLocal, signedIn, hasKeys } }`                                                                                                               |
-| POST   | `/api/auth/login`                         | public | `{ key }` → session cookie, `{ data: { role } }`                                                                                                               |
-| POST   | `/api/auth/logout`                        | public | Removes the session cookie                                                                                                                                     |
-| GET    | `/login?key=…`                            | public | Sign-in link, redirects to `/`                                                                                                                                 |
-| GET    | `/api/songs`                              | read   | `{ data: Song[], meta: { count, scannedAt, durationMs, … } }`                                                                                                  |
-| GET    | `/api/songs/:id`                          | read   | Details re-read from the `.txt`: `{ data: { song, details } }`                                                                                                 |
-| GET    | `/api/songs/:id/cover`                    | read   | Cover image (browser cache 7 days)                                                                                                                             |
-| GET    | `/api/songs/:id/audio`                    | read   | Audio file, `Range` supported                                                                                                                                  |
-| GET    | `/api/songs/:id/video`                    | read   | Video file, `Range` supported                                                                                                                                  |
-| GET    | `/api/playlists`                          | read   | `{ data: [{ name, file, modifiedAt, songIds, missing }], meta: { configured } }`                                                                               |
-| POST   | `/api/playlists/:file/songs`              | write  | Add a song: `{ songId, expectedModifiedAt }` → `{ data: { playlist, changed, backup } }`                                                                       |
-| DELETE | `/api/playlists/:file/songs`              | write  | Remove a song: same body and answer                                                                                                                            |
-| POST   | `/api/songs/:id/rename`                   | write  | `{ dryRun: true, overrides? }` → `{ data: plan }`; `{ overrides?, expected }` → `{ data: { songId, journal, renamed, backups } }`                              |
-| POST   | `/api/renames/:journal/undo`              | write  | Undo a rename: `{ data: { songIds } }`                                                                                                                         |
-| GET    | `/api/songs/:id/musicbrainz`              | write  | MusicBrainz recordings matching the song: `{ data: { candidates } }`                                                                                           |
-| GET    | `/api/songs/:id/musicbrainz/:recordingId` | write  | Proposed values: `{ data: { suggestion: { year, languages, genres } } }` (`?artistId=&releaseGroupId=` optional)                                               |
-| GET    | `/api/settings`                           | read   | `{ data: { naming }, meta: { defaults } }` — `naming.<kind> = { enabled, pattern }`                                                                            |
-| PUT    | `/api/settings`                           | admin  | Same `{ naming }` → saved, library re-read, `{ data }` (`400 INVALID_SETTINGS` with `params: { kind, reason }`)                                                |
-| GET    | `/api/facet-images`                       | read   | `{ data: { language, decade, edition, tag } }` values with an image                                                                                            |
-| GET    | `/api/facet-images/:facet/:value`         | read   | Category image, e.g. `/language/French`                                                                                                                        |
-| POST   | `/api/catalog/rescan`                     | write  | Re-reads every `.txt`: `{ data: { count, durationMs, … } }`                                                                                                    |
-| PATCH  | `/api/songs/:id/headers`                  | write  | `{ values: { EDITION, TAGS, CREATOR, YEAR, GENRE, LANGUAGE, P1, P2 }, expectedModifiedAt, dryRun? }` → `{ data: { changes, song, backup } }`                   |
-| POST   | `/api/songs/:id/convert-utf8`             | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changed, from, song, backup } }`                                                                                |
-| POST   | `/api/songs/:id/repair-text`              | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changes: [{ line, before, after }], song, backup } }`                                                           |
-| POST   | `/api/songs/:id/convert-video`            | write  | `{ expectedModifiedAt, dryRun? }` → `200 { data: { plan } }` (simulation) or `202 { data: { plan, job } }`                                                     |
-| GET    | `/api/songs/:id/convert-video`            | write  | Progress of the last conversion: `{ data: { job } }` (`state`: running, done, error)                                                                           |
-| POST   | `/api/songs/:id/extract-audio`            | write  | Create the MP3 of a video used as music: `{ expectedModifiedAt, dryRun? }` → `{ data: { plan, song, headers, backup } }`                                       |
-| POST   | `/api/songs/:id/replaygain`               | write  | `{ dryRun: true }` → `{ data: { trackGain, trackPeak, audioModifiedAt } }`; `{ trackGain, trackPeak, expectedAudioModifiedAt }` → `{ data: { song, backup } }` |
-| POST   | `/api/bulk/convert-video`                 | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                           |
-| GET    | `/api/bulk/convert-video`                 | write  | Current or last batch: `{ data: { batch } }` (`state`: running, done, stopped)                                                                                 |
-| POST   | `/api/bulk/convert-video/stop`            | write  | Stop the batch after the current video                                                                                                                         |
-| POST   | `/api/bulk/extract-audio`                 | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                           |
-| GET    | `/api/bulk/extract-audio`                 | write  | Current or last MP3 batch: `{ data: { batch } }`                                                                                                               |
-| POST   | `/api/bulk/extract-audio/stop`            | write  | Stop the MP3 batch after the current song                                                                                                                      |
-| POST   | `/api/bulk/replaygain`                    | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedAudioModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                      |
-| GET    | `/api/bulk/replaygain`                    | write  | Current or last ReplayGain batch: `{ data: { batch } }`                                                                                                        |
-| POST   | `/api/bulk/replaygain/stop`               | write  | Stop the ReplayGain batch after the current file                                                                                                               |
-| POST   | `/api/bulk/convert-utf8`                  | write  | `{ dryRun: true }` → `{ data: { items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `{ data: { results } }`                                        |
+| Method | URL                                       | Access | Response                                                                                                                                                                            |
+| ------ | ----------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/health`                             | public | `{ status, version }`                                                                                                                                                               |
+| GET    | `/api/auth/me`                            | public | `{ data: { role, isLocal, signedIn, hasKeys } }`                                                                                                                                    |
+| POST   | `/api/auth/login`                         | public | `{ key }` → session cookie, `{ data: { role } }`                                                                                                                                    |
+| POST   | `/api/auth/logout`                        | public | Removes the session cookie                                                                                                                                                          |
+| GET    | `/login?key=…`                            | public | Sign-in link, redirects to `/`                                                                                                                                                      |
+| GET    | `/api/songs`                              | read   | `{ data: Song[], meta: { count, scannedAt, durationMs, … } }`                                                                                                                       |
+| GET    | `/api/songs/:id`                          | read   | Details re-read from the `.txt`: `{ data: { song, details } }`                                                                                                                      |
+| GET    | `/api/songs/:id/cover`                    | read   | Cover image (browser cache 7 days)                                                                                                                                                  |
+| GET    | `/api/songs/:id/audio`                    | read   | Audio file, `Range` supported                                                                                                                                                       |
+| GET    | `/api/songs/:id/video`                    | read   | Video file, `Range` supported                                                                                                                                                       |
+| GET    | `/api/playlists`                          | read   | `{ data: [{ name, file, modifiedAt, songIds, missing }], meta: { configured } }`                                                                                                    |
+| POST   | `/api/playlists/:file/songs`              | write  | Add a song: `{ songId, expectedModifiedAt }` → `{ data: { playlist, changed, backup } }`                                                                                            |
+| DELETE | `/api/playlists/:file/songs`              | write  | Remove a song: same body and answer                                                                                                                                                 |
+| POST   | `/api/songs/:id/rename`                   | write  | `{ dryRun: true, overrides? }` → `{ data: plan }`; `{ overrides?, expected }` → `{ data: { songId, journal, renamed, backups } }`                                                   |
+| POST   | `/api/renames/:journal/undo`              | write  | Undo a rename: `{ data: { songIds } }`                                                                                                                                              |
+| GET    | `/api/songs/:id/musicbrainz`              | write  | MusicBrainz recordings matching the song: `{ data: { candidates } }`                                                                                                                |
+| GET    | `/api/songs/:id/discogs`                  | write  | Discogs records containing the song: `{ data: { candidates } }`; `503 DISCOGS_NOT_CONFIGURED` without token                                                                         |
+| GET    | `/api/songs/:id/discogs/:resultId`        | write  | Proposed values for `master:123` / `release:456`: `{ data: { suggestion: { artist, title, year, genres } } }`                                                                       |
+| GET    | `/api/cover-preview?url=…`                | write  | Proposed cover relayed by the server (Discogs / Cover Art Archive only)                                                                                                             |
+| POST   | `/api/songs/:id/cover`                    | write  | `{ url, expectedModifiedAt }` → saves the cover, sets `#COVER`: `{ data: { song, file, coverBackup, backup } }`                                                                     |
+| GET    | `/api/songs/:id/musicbrainz/:recordingId` | write  | Proposed values: `{ data: { suggestion: { year, languages, genres } } }` (`?artistId=&releaseGroupId=` optional)                                                                    |
+| GET    | `/api/settings`                           | read   | `{ data: { naming }, meta: { defaults } }` — `naming.<kind> = { enabled, pattern }`                                                                                                 |
+| PUT    | `/api/settings`                           | admin  | Same `{ naming }` → saved, library re-read, `{ data }` (`400 INVALID_SETTINGS` with `params: { kind, reason }`)                                                                     |
+| GET    | `/api/facet-images`                       | read   | `{ data: { language, decade, edition, tag } }` values with an image                                                                                                                 |
+| GET    | `/api/facet-images/:facet/:value`         | read   | Category image, e.g. `/language/French`                                                                                                                                             |
+| GET    | `/api/usdx/stats`                         | read   | `{ data: { available, reason, songs: { [id]: { timesPlayed, scores } }, unmatched } }` from `Ultrastar.db`                                                                          |
+| GET    | `/api/usdx/log`                           | read   | `{ data: { available, reason, version, startedAt, entries: [{ time, level, message, context, songId }] } }` from `Error.log`                                                        |
+| POST   | `/api/catalog/rescan`                     | write  | Re-reads every `.txt`: `{ data: { count, durationMs, … } }`                                                                                                                         |
+| PATCH  | `/api/songs/:id/headers`                  | write  | `{ values: { EDITION, TAGS, CREATOR, YEAR, GENRE, LANGUAGE, P1, P2 }, expectedModifiedAt, dryRun? }` → `{ data: { changes, song, backup } }`                                        |
+| POST   | `/api/songs/:id/convert-utf8`             | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changed, from, song, backup } }`                                                                                                     |
+| POST   | `/api/songs/:id/repair-text`              | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changes: [{ line, before, after }], song, backup } }`                                                                                |
+| POST   | `/api/songs/:id/convert-video`            | write  | `{ expectedModifiedAt, dryRun? }` → `200 { data: { plan } }` (simulation) or `202 { data: { plan, job } }`                                                                          |
+| GET    | `/api/songs/:id/convert-video`            | write  | Progress of the last conversion: `{ data: { job } }` (`state`: running, done, error)                                                                                                |
+| POST   | `/api/songs/:id/convert-audio`            | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { plan, song, backup, headers } }` (music to MP3)                                                                                      |
+| POST   | `/api/songs/:id/extract-audio`            | write  | Create the MP3 of a video used as music: `{ expectedModifiedAt, dryRun? }` → `{ data: { plan, song, headers, backup } }`                                                            |
+| POST   | `/api/songs/:id/replaygain`               | write  | `{ dryRun: true }` → `{ data: { trackGain, trackPeak, audioModifiedAt } }`; `{ trackGain, trackPeak, expectedAudioModifiedAt }` → `{ data: { song, backup } }`                      |
+| POST   | `/api/bulk/convert-video`                 | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                                                |
+| GET    | `/api/bulk/convert-video`                 | write  | Current or last batch: `{ data: { batch } }` (`state`: running, done, stopped)                                                                                                      |
+| POST   | `/api/bulk/convert-video/stop`            | write  | Stop the batch after the current video                                                                                                                                              |
+| POST   | `/api/bulk/extract-audio`                 | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                                                |
+| GET    | `/api/bulk/extract-audio`                 | write  | Current or last MP3 batch: `{ data: { batch } }`                                                                                                                                    |
+| POST   | `/api/bulk/extract-audio/stop`            | write  | Stop the MP3 batch after the current song                                                                                                                                           |
+| POST   | `/api/bulk/replaygain`                    | write  | `{ dryRun: true }` → `{ data: { available, items } }`; `{ items: [{ id, expectedAudioModifiedAt }] }` (≤ 200) → `202 { data: { batch } }`                                           |
+| GET    | `/api/bulk/replaygain`                    | write  | Current or last ReplayGain batch: `{ data: { batch } }`                                                                                                                             |
+| POST   | `/api/bulk/replaygain/stop`               | write  | Stop the ReplayGain batch after the current file                                                                                                                                    |
+| POST   | `/api/bulk/convert-utf8`                  | write  | `{ dryRun: true }` → `{ data: { items } }`; `{ items: [{ id, expectedModifiedAt }] }` (≤ 200) → `{ data: { results } }`                                                             |
+| POST   | `/api/bulk/migrate-format`                | write  | `{ dryRun: true }` → `{ data: { items: [{ id, file, version, from, changes: [{ before, after }], blocked? }] } }`; `{ items }` → `{ data: { results } }`                            |
+| POST   | `/api/bulk/convert-mp3`                   | write  | `{ dryRun: true }` → `{ data: { available, backup, items } }`; `{ items }` → `202 { data: { batch } }` (GET to follow, `/stop` to stop)                                             |
+| POST   | `/api/playlists/all`                      | write  | `{ dryRun? }` → creates or updates `all.upl` with every song: `{ data: { file, created, added, removed, moved, renamed, backup } }`                                                 |
+| GET    | `/api/playlists/:file/entries`            | write  | Editor: every line with its state (`ok`, `spelling`, `missing`)                                                                                                                     |
+| PUT    | `/api/playlists/:file/entries`            | write  | `{ expectedModifiedAt, name, entries, dryRun? }` → `{ data: { added, removed, moved, renamed, backup } }`                                                                           |
+| POST   | `/api/bulk/playlists`                     | write  | `{ dryRun: true }` → broken lines and suggestions per playlist; `{ items: [{ file, expectedModifiedAt, changes: [{ artist, title, songId \| null }] }] }` → `{ data: { results } }` |
 
 The `Song` and `SongDetails` formats are described by their `@typedef` in
 `src/services/catalogService.js`. Each song has a `warnings` list of

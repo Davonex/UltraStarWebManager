@@ -17,7 +17,10 @@
  *
  * @module services/songEditService
  */
-import { readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { planFormatMigration, TARGET_VERSION } from '../parsers/formatMigration.js';
+import { FILE_HEADER_KINDS, fitsFileHeader } from '../parsers/mediaFiles.js';
 import { planMojibakeRepair } from '../parsers/mojibake.js';
 import { duetMarkOf, titleWithoutDuetMark } from '../parsers/naming.js';
 import { encodeSongText, updateHeaders } from '../parsers/ultrastarEdit.js';
@@ -46,6 +49,12 @@ export const EDITABLE_HEADERS = Object.freeze([
   'MEDLEYENDBEAT',
   'START',
   'END',
+  // Fichiers : un nom choisi parmi ceux du dossier (vérifié à l'écriture). AUDIO met à jour
+  // #AUDIO et/ou #MP3, selon ceux présents dans le fichier.
+  'AUDIO',
+  'VIDEO',
+  'COVER',
+  'BACKGROUND',
 ]);
 
 /**
@@ -66,7 +75,7 @@ const TIMING_HEADERS = Object.freeze({
 /** En-têtes à une seule valeur (pas de liste séparée par des virgules). */
 const SINGLE_VALUE_HEADERS = new Set(['ARTIST', 'TITLE', 'P1', 'P2']);
 /** En-têtes obligatoires : jamais supprimés. */
-const REQUIRED_HEADERS = new Set(['ARTIST', 'TITLE', 'BPM']);
+const REQUIRED_HEADERS = new Set(['ARTIST', 'TITLE', 'BPM', 'AUDIO']);
 /** Ancien nom des chanteurs d'un duo (avant le format 1.0.0), mis à jour s'il est utilisé. */
 const LEGACY_SINGER_HEADERS = Object.freeze({ P1: 'DUETSINGERP1', P2: 'DUETSINGERP2' });
 /** Longueur maximale d'une valeur d'en-tête. */
@@ -128,6 +137,15 @@ export function normalizeHeaderValue(header, value) {
       throw new SongEditError('INVALID_NUMBER', `Invalid number for ${header}`, 400, { header });
     }
     return number.replace(',', '.');
+  }
+  if (header in FILE_HEADER_KINDS) {
+    // Nom de fichier seul (jamais de chemin) ; son existence est vérifiée à l'écriture.
+    const name = value.trim();
+    if (name === '') return null;
+    if (/[\\/]/.test(name) || name === '.' || name === '..' || path.basename(name) !== name) {
+      throw new SongEditError('INVALID_FILE', `Invalid file name for ${header}`, 400, { header });
+    }
+    return name;
   }
   if (SINGLE_VALUE_HEADERS.has(header)) {
     // Nom d'un chanteur : texte simple (il peut contenir des virgules).
@@ -249,6 +267,41 @@ export function createSongEditor({ catalog, backupDir, playlists = null, logger 
     logger.info(`Edited ${relativePath}: ${what} (backup: ${backup})`);
     const refreshed = (await catalog.refreshSong(song.id)) ?? song;
     return { song: refreshed, backup };
+  }
+
+  /**
+   * En-têtes de fichiers : le fichier doit exister dans le dossier de la chanson et être du
+   * bon type (image pour la pochette…). Le nom est remplacé par son écriture exacte.
+   * @param {import('./catalogService.js').Song} song
+   * @param {Record<string, string | null>} values  Modifiées sur place.
+   * @throws {SongEditError}  FILE_NOT_IN_FOLDER, INVALID_FILE
+   */
+  async function checkFileHeaders(song, values) {
+    const headers = Object.keys(values).filter((h) => h in FILE_HEADER_KINDS && values[h] !== null);
+    if (headers.length === 0) return;
+    const folder = catalog.resolveSongFolder(song);
+    const names = folder ? await readdir(folder).catch(() => []) : [];
+    for (const header of headers) {
+      const wanted = /** @type {string} */ (values[header]).toLowerCase();
+      const actual = names.find((name) => name.toLowerCase() === wanted);
+      if (!actual) {
+        throw new SongEditError(
+          'FILE_NOT_IN_FOLDER',
+          `${values[header]} is not in the folder`,
+          400,
+          {
+            file: /** @type {string} */ (values[header]),
+          },
+        );
+      }
+      const kind = /** @type {keyof typeof FILE_HEADER_KINDS} */ (header);
+      if (!fitsFileHeader(kind, actual)) {
+        throw new SongEditError('INVALID_FILE', `${actual} cannot be used for ${header}`, 400, {
+          header,
+        });
+      }
+      values[header] = actual;
+    }
   }
 
   /**
@@ -401,6 +454,43 @@ export function createSongEditor({ catalog, backupDir, playlists = null, logger 
     },
 
     /**
+     * Passe le fichier au format 1.1.0 (voir parsers/formatMigration.js) et l'enregistre en
+     * UTF-8 sans BOM, encodage exigé par ce format. Le corps (notes) ne change pas.
+     * En simulation, renvoie seulement les lignes d'en-tête modifiées et l'encodage d'origine.
+     *
+     * @param {string} id
+     * @param {{ expectedModifiedAt: number, dryRun?: boolean }} request
+     * @returns {Promise<{ changes: import('../parsers/formatMigration.js').MigrationChange[],
+     *   from: string, song: import('./catalogService.js').Song, backup: string | null }>}
+     * @throws {SongEditError}  FORMAT_RELATIVE si le fichier est en mode relatif.
+     */
+    async migrateFormat(id, { expectedModifiedAt, dryRun = false }) {
+      const { song, file, buffer } = await loadForWrite(id, expectedModifiedAt);
+      const { text, encoding } = decodeSongBuffer(buffer);
+      const plan = planFormatMigration(text);
+      if (plan.blocked === 'RELATIVE') {
+        throw new SongEditError(
+          'FORMAT_RELATIVE',
+          'Relative mode (#RELATIVE:yes): every time would have to be recomputed',
+          422,
+        );
+      }
+      const unchanged = plan.changes.length === 0 && encoding === 'utf-8';
+      if (dryRun || unchanged) return { changes: plan.changes, from: encoding, song, backup: null };
+
+      const data = encodeSongText(plan.text, 'utf-8');
+      const result = await commit(
+        song,
+        file,
+        data,
+        `format ${TARGET_VERSION} (${plan.changes.length} header line(s)${
+          encoding === 'utf-8' ? '' : `, ${encoding} → utf-8`
+        })`,
+      );
+      return { changes: plan.changes, from: encoding, ...result };
+    },
+
+    /**
      * Remplace le fichier vidéo référencé (#VIDEO), après une conversion vidéo.
      * Usage interne : cet en-tête n'est pas modifiable directement depuis l'interface.
      *
@@ -478,6 +568,14 @@ export function createSongEditor({ catalog, backupDir, playlists = null, logger 
 
       const { song, file, buffer } = await loadForWrite(id, expectedModifiedAt);
       const { text } = decodeSongBuffer(buffer);
+      await checkFileHeaders(song, clean);
+      // Musique : #AUDIO et/ou #MP3, selon ceux présents (format 1.1.0 : #AUDIO ; avant : #MP3).
+      if ('AUDIO' in clean) {
+        const audio = clean.AUDIO;
+        delete clean.AUDIO;
+        const present = ['AUDIO', 'MP3'].filter((h) => new RegExp(`^#${h}:`, 'im').test(text));
+        for (const header of present.length > 0 ? present : ['MP3']) clean[header] = audio;
+      }
       applyDecimalSeparator(text, clean);
       checkMedley(text, clean);
       // Duo à l'ancien format : #DUETSINGERP1 est mis à jour plutôt que d'ajouter un #P1.

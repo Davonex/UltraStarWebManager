@@ -15,10 +15,11 @@ const silentLogger = { info() {}, warn() {}, error() {} };
 /**
  * Démarre l'application sur un port libre.
  * @param {import('../../src/services/catalogService.js').Catalog} catalog
+ * @param {NodeJS.ProcessEnv} [env]
  */
-async function startApp(catalog) {
+async function startApp(catalog, env = {}) {
   const facetImages = createFacetImages({ dir: null });
-  const server = createApp(loadConfig({}), { catalog, facetImages }).listen(0, '127.0.0.1');
+  const server = createApp(loadConfig(env), { catalog, facetImages }).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
   return {
@@ -58,6 +59,22 @@ describe('GET /api/songs', () => {
 });
 
 describe('GET /api/songs/:id — détail', () => {
+  it('lecture publique : pas de chemin absolu du dossier', async () => {
+    const library = await createSongLibrary(SAMPLE_LIBRARY);
+    const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+    const app = await startApp(catalog, { WRITE_KEY: 'ecriture-123456', TRUST_LOCALHOST: 'false' });
+    try {
+      const [song] = catalog.getSongs();
+      const res = await fetch(`${app.baseUrl}/api/songs/${song.id}`);
+      assert.equal(res.status, 200);
+      assert.equal((await res.json()).data.details.folderPath, null);
+    } finally {
+      await app.close();
+      await library.cleanup();
+    }
+  });
+
   it('relit le .txt : en-têtes, statistiques, synchronisation, duo', async () => {
     const library = await createSongLibrary(SAMPLE_LIBRARY);
     const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
@@ -76,6 +93,8 @@ describe('GET /api/songs/:id — détail', () => {
       assert.equal(details.stats.notes, 2);
       assert.equal(details.stats.isDuet, true);
       assert.equal(details.replayGain, null); // fichier audio sans tag ReplayGain
+      // Chemin absolu du dossier (copie) : ce PC = admin.
+      assert.equal(details.folderPath, catalog.resolveSongFolder(duo));
 
       const missing = await fetch(`${app.baseUrl}/api/songs/inconnu`);
       assert.equal(missing.status, 404);

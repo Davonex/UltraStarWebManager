@@ -149,3 +149,108 @@ export function renamePlaylistEntry(text, from, to, same) {
   });
   return { text: updated.join(''), replaced };
 }
+
+/**
+ * Clé de comparaison « comme UltraStar Deluxe » : la casse est ignorée, mais pas les accents
+ * ni la ponctuation (« La Boheme » ≠ « La Bohème » : UltraStar ne trouve pas la chanson).
+ * @param {PlaylistEntry} entry
+ * @returns {string}
+ */
+export function exactEntryKey({ artist, title }) {
+  return `${artist.trim().normalize('NFC').toLowerCase()}\u0000${title.trim().normalize('NFC').toLowerCase()}`;
+}
+
+/** Commentaire d'UltraStar Deluxe : « #Playlist "Nom" with 42 Songs. ». */
+const COUNT_COMMENT = /^(#\s*Playlist\s+".*"\s+with\s+)\d+(\s+Songs?\.?\s*)$/i;
+
+/**
+ * Réécrit les chansons d'une playlist (éditeur de playlist). L'en-tête (lignes avant la
+ * première chanson) est conservé ; « #Name: » prend le nouveau nom et le nombre de chansons
+ * du commentaire « #Playlist "…" with N Songs. » est mis à jour. Les fins de ligne du fichier
+ * sont conservées ; un commentaire placé entre deux chansons n'est pas repris.
+ *
+ * @param {string} text  Contenu décodé du .upl.
+ * @param {{ name: string, entries: PlaylistEntry[] }} playlist
+ * @returns {string}
+ */
+export function writePlaylistEntries(text, { name, entries }) {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+  const firstEntry = lines.findIndex(
+    (line) => !line.trim().startsWith('#') && parseEntry(line.trim()),
+  );
+  const header = (firstEntry === -1 ? lines : lines.slice(0, firstEntry)).filter(
+    (line, index, all) => !(index === all.length - 1 && line.trim() === ''),
+  );
+  let hasName = false;
+  const updated = header.map((line) => {
+    if (NAME_HEADER.test(line.trim())) {
+      hasName = true;
+      return `#Name: ${name.trim()}`;
+    }
+    const count = COUNT_COMMENT.exec(line.trim());
+    return count ? `${count[1]}${entries.length}${count[2]}` : line;
+  });
+  if (!hasName && name.trim()) updated.push(`#Name: ${name.trim()}`);
+  const body = entries.map((entry) => formatPlaylistEntry(entry));
+  return `${[...updated, ...body].join(eol)}${eol}`;
+}
+
+/**
+ * Ligne de playlist valide pour l'éditeur : artiste et titre non vides, sur une ligne, et
+ * l'artiste sans « : » entouré d'espaces (séparateur artiste / titre).
+ * @param {unknown} entry
+ * @returns {entry is PlaylistEntry}
+ */
+export function isValidPlaylistEntry(entry) {
+  if (entry === null || typeof entry !== 'object') return false;
+  const { artist, title } = /** @type {Record<string, unknown>} */ (entry);
+  if (typeof artist !== 'string' || typeof title !== 'string') return false;
+  const a = artist.trim();
+  const t = title.trim();
+  return (
+    a !== '' &&
+    t !== '' &&
+    a.length <= 300 &&
+    t.length <= 300 &&
+    !/[\r\n]/.test(a + t) &&
+    !a.startsWith('#') &&
+    !a.includes(ENTRY_SEPARATOR)
+  );
+}
+
+/**
+ * Corrige des lignes précises d'une playlist : chaque ligne écrite EXACTEMENT comme `from`
+ * (mêmes caractères, espaces autour ignorés) est remplacée par `to`, ou retirée (`to: null`).
+ * Comparaison exacte, et non souple : « La Boheme » à corriger ne doit pas toucher la ligne
+ * « La Bohème » déjà correcte. Les autres lignes et les fins de ligne restent identiques.
+ *
+ * @param {string} text
+ * @param {{ from: PlaylistEntry, to: PlaylistEntry | null }[]} changes
+ * @returns {{ text: string, replaced: number, removed: number }}
+ */
+export function repairPlaylistLines(text, changes) {
+  const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+  const byLine = new Map(changes.map((c) => [formatPlaylistEntry(c.from), c.to]));
+  let replaced = 0;
+  let removed = 0;
+  const kept = [];
+  for (const line of lines) {
+    const entry = parseEntry(line.trim());
+    const key = entry ? formatPlaylistEntry(entry) : null;
+    if (key === null || !byLine.has(key)) {
+      kept.push(line);
+      continue;
+    }
+    const to = byLine.get(key);
+    if (to === null || to === undefined) {
+      removed += 1;
+      continue;
+    }
+    const eol = /\r?\n$/.exec(line)?.[0] ?? '';
+    const next = formatPlaylistEntry(to);
+    if (next !== line.trim()) replaced += 1;
+    kept.push(`${next}${eol}`);
+  }
+  return { text: kept.join(''), replaced, removed };
+}

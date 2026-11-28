@@ -1,5 +1,8 @@
 // @ts-check
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import { isLoopbackHost, loadConfig } from '../../src/config/index.js';
 
@@ -44,6 +47,38 @@ describe('loadConfig', () => {
     assert.throws(() => loadConfig({ READ_KEY: KEY_R, ADMIN_KEY: KEY_R }), /different/);
   });
 
+  it('ULTRASTAR_DIR : en déduit pochettes, base, journal, playlists et SongDir1 de config.ini', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'usdx-'));
+    try {
+      await writeFile(
+        path.join(dir, 'config.ini'),
+        '[Directories]\r\nSongDir1=D:\\Karaoke\\songs\r\n',
+      );
+      const config = loadConfig({ ULTRASTAR_DIR: dir });
+      assert.equal(config.ultrastarDir, dir);
+      assert.equal(config.songDir, 'D:\\Karaoke\\songs');
+      assert.equal(config.playlistDir, path.join(dir, 'playlists'));
+      assert.equal(config.categoryCoversDir, path.join(dir, 'covers'));
+      assert.equal(config.usdxDatabase, path.join(dir, 'Ultrastar.db'));
+      assert.equal(config.usdxErrorLog, path.join(dir, 'Error.log'));
+
+      // Les variables explicites restent prioritaires.
+      const explicit = loadConfig({ ULTRASTAR_DIR: dir, SONG_DIR: 'S', PLAYLIST_DIR: 'P' });
+      assert.equal(explicit.songDir, 'S');
+      assert.equal(explicit.playlistDir, 'P');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('sans ULTRASTAR_DIR ni config.ini lisible : chemins UltraStar à null', () => {
+    const config = loadConfig({});
+    assert.equal(config.ultrastarDir, null);
+    assert.equal(config.usdxDatabase, null);
+    assert.equal(config.usdxErrorLog, null);
+    assert.equal(loadConfig({ ULTRASTAR_DIR: path.join(tmpdir(), 'absent-usdx') }).songDir, null);
+  });
+
   it('refuse un port ou une durée de session invalides', () => {
     assert.throws(() => loadConfig({ PORT: '99999' }), /PORT/);
     assert.throws(() => loadConfig({ SESSION_DAYS: '0' }), /SESSION_DAYS/);
@@ -57,5 +92,12 @@ describe('isLoopbackHost', () => {
     }
     assert.equal(isLoopbackHost('0.0.0.0'), false);
     assert.equal(isLoopbackHost('192.168.1.20'), false);
+  });
+});
+
+describe('DISCOGS_TOKEN', () => {
+  it('jeton lu et nettoyé ; absent = null', () => {
+    assert.equal(loadConfig({ DISCOGS_TOKEN: ' abc ' }).discogsToken, 'abc');
+    assert.equal(loadConfig({}).discogsToken, null);
   });
 });

@@ -40,6 +40,8 @@
  * @property {string[]} [playlists]  Noms des playlists qui la contiennent (ajouté par main.js).
  * @property {number} modifiedAt
  * @property {number} [addedAt]  Date d’ajout (création du dossier de la chanson).
+ * @property {number} [timesPlayed]  Passages dans UltraStar Deluxe (ajouté par main.js).
+ * @property {number} [bestScore]    Meilleur score dans UltraStar Deluxe (ajouté par main.js).
  */
 
 /** Erreur d'API portant un code traduisible. */
@@ -145,10 +147,101 @@ export const getFacetImages = () => getJson('/facet-images');
  * @property {number} modifiedAt  Date du fichier (contrôle avant écriture).
  * @property {string[]} songIds   Chansons trouvées, dans l'ordre de la playlist.
  * @property {{ artist: string, title: string }[]} missing  Lignes sans chanson correspondante.
+ * @property {{ artist: string, title: string, songId: string }[]} [misspelled]  Lignes
+ *   retrouvées seulement en ignorant accents ou espaces (UltraStar Deluxe ne les trouve pas).
  */
+
+/**
+ * @typedef {object} UsdxScore  Score enregistré par UltraStar Deluxe.
+ * @property {number} score  Sur 10 000.
+ * @property {string} player
+ * @property {'easy' | 'medium' | 'hard' | null} difficulty
+ * @property {string | null} date  Date ISO.
+ */
+
+/**
+ * @typedef {object} UsdxSongStats
+ * @property {number} timesPlayed
+ * @property {UsdxScore[]} scores  Meilleurs scores, du plus haut au plus bas.
+ */
+
+/**
+ * @typedef {object} UsdxStats  Contenu d'Ultrastar.db relié au catalogue.
+ * @property {boolean} available
+ * @property {'NOT_CONFIGURED' | 'NOT_FOUND' | 'SQLITE_UNAVAILABLE' | 'UNREADABLE' | null} reason
+ * @property {Record<string, UsdxSongStats>} songs  Par id de chanson.
+ * @property {{ artist: string, title: string, timesPlayed: number }[]} unmatched
+ */
+
+/**
+ * @typedef {object} UsdxLogLine  Avertissement ou erreur d'Error.log.
+ * @property {string} time
+ * @property {'WARN' | 'ERROR' | 'CRITICAL'} level
+ * @property {string} message
+ * @property {string | null} context
+ * @property {string | null} songId  Chanson du catalogue concernée, si retrouvée.
+ * @property {{ file: string, artist: string, title: string } | null} [playlistMiss]
+ *   Ligne de playlist qu'UltraStar Deluxe n'a pas trouvée.
+ */
+
+/**
+ * @typedef {object} UsdxLog
+ * @property {boolean} available
+ * @property {string | null} reason
+ * @property {string | null} version
+ * @property {string | null} startedAt
+ * @property {UsdxLogLine[]} entries
+ */
+
+/** Scores et passages d'UltraStar Deluxe (lecture seule). @returns {Promise<{ data: UsdxStats }>} */
+export const getUsdxStats = () => getJson('/usdx/stats');
+
+/** Journal de la dernière session d'UltraStar Deluxe. @returns {Promise<{ data: UsdxLog }>} */
+export const getUsdxLog = () => getJson('/usdx/log');
 
 /** @returns {Promise<{ data: Playlist[], meta: { configured: boolean } }>} */
 export const getPlaylists = () => getJson('/playlists');
+
+/**
+ * @typedef {object} PlaylistEditorEntry  Ligne de playlist dans l'éditeur.
+ * @property {string} artist
+ * @property {string} title
+ * @property {'ok' | 'spelling' | 'missing'} status
+ * @property {string | null} songId
+ * @property {{ artist: string, title: string } | null} expected  Bonne écriture (`spelling`).
+ */
+
+/**
+ * Éditeur : toutes les lignes d'une playlist avec leur état (niveau écriture).
+ * @param {string} file
+ * @returns {Promise<{ data: { file: string, name: string, modifiedAt: number,
+ *   entries: PlaylistEditorEntry[] } }>}
+ */
+export const getPlaylistEntries = (file) =>
+  getJson(`/playlists/${encodeURIComponent(file)}/entries`);
+
+/**
+ * Crée ou met à jour la playlist de toutes les chansons (all.upl). `dryRun` : bilan seulement.
+ * @param {{ dryRun?: boolean }} body
+ * @returns {Promise<{ data: { file: string, created: boolean, added: number, removed: number,
+ *   moved: boolean, renamed: boolean, backup: string | null } }>}
+ */
+export const syncAllPlaylist = (body) => postJson('/playlists/all', body);
+
+/**
+ * Éditeur : réécrit le nom et les lignes (sauvegarde avant). `dryRun` : bilan seulement.
+ * @param {string} file
+ * @param {{ expectedModifiedAt: number, name: string,
+ *   entries: { artist: string, title: string }[], dryRun?: boolean }} body
+ * @returns {Promise<{ data: { added: number, removed: number, moved: boolean,
+ *   renamed: boolean, backup: string | null } }>}
+ */
+export const savePlaylistEntries = (file, body) =>
+  requestJson(`/playlists/${encodeURIComponent(file)}/entries`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 
 /**
  * Ajoute une chanson à une playlist (niveau écriture).
@@ -195,6 +288,10 @@ export function facetImageUrl(facet, value) {
  * @property {VideoDetails | null} video  null sans vidéo.
  * @property {ReplayGain | null} replayGain  Tags ReplayGain du fichier audio (null si absents).
  * @property {boolean} ffmpeg  ffmpeg disponible (conversions, MP3, ReplayGain).
+ * @property {Record<'AUDIO' | 'VIDEO' | 'COVER' | 'BACKGROUND', string[]>} fileChoices
+ *   Fichiers du dossier proposés pour chaque en-tête de fichier.
+ * @property {string | null} [folderPath]  Chemin absolu du dossier sur le PC serveur (niveau
+ *   écriture seulement).
  */
 
 /**
@@ -287,6 +384,17 @@ export const repairSongText = (id, body) =>
   postJson(`/songs/${encodeURIComponent(id)}/repair-text`, body);
 
 /**
+ * Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
+ * `dryRun: true` : liste seulement les lignes d'en-tête qui seraient modifiées.
+ * @param {string} id
+ * @param {{ expectedModifiedAt: number, dryRun?: boolean }} body
+ * @returns {Promise<{ data: { changes: { before: string | null, after: string | null }[],
+ *   from: string, song: Song, backup: string | null } }>}
+ */
+export const migrateSongFormat = (id, body) =>
+  postJson(`/songs/${encodeURIComponent(id)}/migrate-format`, body);
+
+/**
  * @typedef {object} BulkCandidate  Fichier concerné par une correction en masse (simulation).
  * @property {string} id
  * @property {string} artist
@@ -315,6 +423,71 @@ export const repairSongText = (id, body) =>
 export const bulkConvertToUtf8 = (body) => postJson('/bulk/convert-utf8', body);
 
 /**
+ * @typedef {object} FormatCandidate  Fichier à passer en 1.1.0 (simulation).
+ * @property {string} id
+ * @property {string | null} artist
+ * @property {string | null} title
+ * @property {string} file        Chemin relatif « dossier/fichier.txt ».
+ * @property {string | null} version  #VERSION actuel (null = ancien format).
+ * @property {string} from        Encodage actuel.
+ * @property {{ before: string | null, after: string | null }[]} changes  Lignes d'en-tête modifiées.
+ * @property {string} [blocked]   Code d'erreur : fichier non convertible (mode relatif…).
+ * @property {number} modifiedAt
+ */
+
+/**
+ * Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon
+ * application sur les éléments donnés.
+ * @param {{ dryRun: true } | { items: { id: string, expectedModifiedAt: number }[] }} body
+ * @returns {Promise<{ data: { items?: FormatCandidate[], results?: BulkResult[] } }>}
+ */
+export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body);
+
+/**
+ * @typedef {object} PlaylistSuggestion  Chanson proposée pour une ligne de playlist cassée.
+ * @property {string} id
+ * @property {string} artist
+ * @property {string} title
+ * @property {number} score        0–100.
+ * @property {number} modifiedAt   Date du .txt (pour « Corriger la chanson »).
+ * @property {boolean} canFixSong  La chanson peut prendre l'écriture de la playlist.
+ */
+
+/**
+ * @typedef {object} BrokenPlaylist  Playlist avec des lignes sans chanson correspondante.
+ * @property {string} file
+ * @property {string} name
+ * @property {number} modifiedAt
+ * @property {{ artist: string, title: string, fromLog?: boolean, spelling?: boolean,
+ *   duplicate?: boolean, suggestions: PlaylistSuggestion[] }[]} missing  `fromLog` : signalée
+ *   aussi par le journal d'UltraStar Deluxe ; `spelling` : chanson connue, écriture différente
+ *   (accents, espaces) ; `duplicate` : la bonne écriture est déjà dans la playlist.
+ */
+
+/**
+ * @typedef {object} UsdxRejectedLine  Ligne qu'UltraStar Deluxe n'a pas chargée (journal) alors
+ *   que la chanson existe : c'est la chanson qui pose problème.
+ * @property {string} file
+ * @property {string} name
+ * @property {string} artist
+ * @property {string} title
+ * @property {string} songId
+ */
+
+/**
+ * Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
+ * Chaque changement remplace la ligne par le nom actuel de la chanson `songId`, ou la retire
+ * (`songId: null`).
+ * @param {{ dryRun: true } | { items: { file: string, expectedModifiedAt: number,
+ *   changes: { artist: string, title: string, songId: string | null }[] }[] }} body
+ * @returns {Promise<{ data: { configured?: boolean, items?: BrokenPlaylist[],
+ *   usdxRejected?: UsdxRejectedLine[], logStartedAt?: string | null,
+ *   results?: { file: string, status: string, code?: string, replaced?: number,
+ *   removed?: number, backup?: string | null }[] } }>}
+ */
+export const bulkRepairPlaylists = (body) => postJson('/bulk/playlists', body);
+
+/**
  * Conversion de la vidéo en MP4 H.264 (niveau écriture). Simulation avec `dryRun` ;
  * sinon la conversion est lancée en tâche de fond (suivre avec getVideoJob).
  * @param {string} id
@@ -333,6 +506,24 @@ export const convertSongVideo = (id, body) =>
  */
 export const extractSongAudio = (id, body) =>
   postJson(`/songs/${encodeURIComponent(id)}/extract-audio`, body);
+
+/**
+ * @typedef {object} AudioConversionPlan  Conversion de la musique en MP3.
+ * @property {string} from
+ * @property {string} to
+ * @property {boolean} replaces      Même nom (faux MP3 en WAV) : .txt inchangé.
+ * @property {boolean} keepOriginal  Original sauvegardé (préférences).
+ * @property {string[]} txtFiles     .txt du dossier mis à jour.
+ */
+
+/**
+ * Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
+ * @param {string} id
+ * @param {{ expectedModifiedAt: number, dryRun?: boolean }} body
+ * @returns {Promise<{ data: { plan: AudioConversionPlan, song: Song, backup: string | null, headers: string[] } }>}
+ */
+export const convertSongAudio = (id, body) =>
+  postJson(`/songs/${encodeURIComponent(id)}/convert-audio`, body);
 
 /**
  * ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien
@@ -417,6 +608,42 @@ export const getAudioBatch = () => getJson('/bulk/extract-audio');
 export const stopAudioBatch = () => postJson('/bulk/extract-audio/stop', {});
 
 /**
+ * @typedef {object} Mp3Candidate  Musique à convertir en MP3 (un fichier par ligne).
+ * @property {string} id
+ * @property {string | null} artist
+ * @property {string | null} title
+ * @property {string} file        « dossier/fichier audio ».
+ * @property {string} format      Format actuel (« M4A », « WAV »…).
+ * @property {string} target      MP3 produit.
+ * @property {number | null} size
+ * @property {number} sharedBy    Nombre de .txt qui l'utilisent (duo…).
+ * @property {number} modifiedAt
+ */
+
+/**
+ * @typedef {object} Mp3Batch  Lot de conversions en MP3.
+ * @property {'running' | 'done' | 'stopped'} state
+ * @property {boolean} stopRequested
+ * @property {{ id: string, artist: string | null, title: string | null,
+ *   status: 'pending' | 'running' | 'converted' | 'error' | 'skipped', code: string | null }[]} items
+ */
+
+/**
+ * Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en
+ * tâche de fond.
+ * @param {{ dryRun: true } | { items: { id: string, expectedModifiedAt: number }[] }} body
+ * @returns {Promise<{ data: { available?: boolean, backup?: boolean, items?: Mp3Candidate[],
+ *   batch?: Mp3Batch } }>}
+ */
+export const bulkConvertMp3 = (body) => postJson('/bulk/convert-mp3', body);
+
+/** @returns {Promise<{ data: { batch: Mp3Batch | null } }>} Lot en cours ou dernier lot. */
+export const getMp3Batch = () => getJson('/bulk/convert-mp3');
+
+/** @returns {Promise<{ data: { batch: Mp3Batch | null } }>} Arrêt après la chanson en cours. */
+export const stopMp3Batch = () => postJson('/bulk/convert-mp3/stop', {});
+
+/**
  * @typedef {object} ReplayGainCandidate  MP3 sans ReplayGain (un par fichier).
  * @property {string} id
  * @property {string | null} artist
@@ -457,9 +684,9 @@ export const stopReplayGainBatch = () => postJson('/bulk/replaygain/stop', {});
  * @property {string} artist
  * @property {number | null} year
  * @property {string | null} album
- * @property {number} score
- * @property {string | null} artistId
- * @property {string | null} releaseGroupId
+ * @property {number} [score]  Pertinence (MusicBrainz seulement).
+ * @property {string | null} [artistId]
+ * @property {string | null} [releaseGroupId]
  */
 
 /**
@@ -469,6 +696,8 @@ export const stopReplayGainBatch = () => postJson('/bulk/replaygain/stop', {});
  * @property {number | null} year
  * @property {{ code: string, name: string }[]} languages
  * @property {string[]} genres
+ * @property {{ url: string, width: number | null, height: number | null } | null} [cover]
+ *   Pochette proposée (Discogs : image du disque ; MusicBrainz : Cover Art Archive).
  */
 
 /**
@@ -495,10 +724,29 @@ export function getMusicBrainzSuggestion(id, candidate) {
 }
 
 /**
+ * Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
+ * Même forme de résultat que MusicBrainz (sans pertinence). 503 DISCOGS_NOT_CONFIGURED
+ * sans DISCOGS_TOKEN dans le .env.
+ * @param {string} id
+ * @returns {Promise<{ data: { candidates: MbCandidate[] } }>}
+ */
+export const searchDiscogs = (id) => getJson(`/songs/${encodeURIComponent(id)}/discogs`);
+
+/**
+ * Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
+ * @param {string} id
+ * @param {MbCandidate} candidate
+ * @returns {Promise<{ data: { suggestion: MbSuggestion } }>}
+ */
+export const getDiscogsSuggestion = (id, candidate) =>
+  getJson(`/songs/${encodeURIComponent(id)}/discogs/${encodeURIComponent(candidate.id)}`);
+
+/**
  * @typedef {'folder' | 'txt' | 'duet' | 'audio' | 'video' | 'cover' | 'background' | 'vocals' | 'instrumental'} NamingKind
- * @typedef {'videoConversion' | 'replayGain'} BackupKind
+ * @typedef {'videoConversion' | 'audioConversion' | 'replayGain'} BackupKind
  * @typedef {{ naming: Record<NamingKind, { enabled: boolean, pattern: string }>,
- *   backups: Record<BackupKind, boolean> }} Settings
+ *   backups: Record<BackupKind, boolean>, warnings: Record<string, boolean> }} Settings
+ *   `warnings` : type d'avertissement → détecté (true) ou ignoré.
  *   `backups` : sauvegarde de l'original avant une conversion vidéo / l'écriture du ReplayGain.
  */
 
@@ -600,6 +848,36 @@ export function audioUrl(song) {
 }
 
 /**
+ * Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+ * @param {string} url  Adresse Discogs ou Cover Art Archive.
+ * @returns {string}
+ */
+export const coverPreviewUrl = (url) => `/api/cover-preview?url=${encodeURIComponent(url)}`;
+
+/**
+ * Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée)
+ * et met à jour #COVER. Niveau écriture.
+ * @param {string} id
+ * @param {{ url: string, expectedModifiedAt: number }} body
+ * @returns {Promise<{ data: { song: Song, file: string, coverBackup: string | null,
+ *   backup: string | null } }>}
+ */
+export async function setSongCover(id, body) {
+  const result = await postJson(`/songs/${encodeURIComponent(id)}/cover`, body);
+  // Image remplacée sous le même nom : le .txt n'a pas changé, l'adresse de la pochette non
+  // plus. Ce numéro la change pour que le navigateur ne montre pas l'ancienne (cache 7 jours).
+  try {
+    globalThis.localStorage?.setItem(`${COVER_VERSION_KEY}${id}`, String(Date.now()));
+  } catch {
+    // stockage indisponible : l'ancienne image peut rester affichée jusqu'à expiration
+  }
+  return result;
+}
+
+/** Préfixe des numéros de version de pochette (remplacée sous le même nom). */
+const COVER_VERSION_KEY = 'usm.coverVersion.';
+
+/**
  * URL de la pochette d'une chanson, ou null si elle n'en a pas.
  * La date de modification dans l'URL force le rechargement si le fichier change.
  * @param {Song} song
@@ -607,5 +885,12 @@ export function audioUrl(song) {
  */
 export function coverUrl(song) {
   if (!song.files.cover) return null;
-  return `/api/songs/${encodeURIComponent(song.id)}/cover?v=${Math.trunc(song.modifiedAt)}`;
+  let replaced = '';
+  try {
+    replaced = globalThis.localStorage?.getItem(`${COVER_VERSION_KEY}${song.id}`) ?? '';
+  } catch {
+    // stockage indisponible
+  }
+  const version = `${Math.trunc(song.modifiedAt)}${replaced ? `-${replaced}` : ''}`;
+  return `/api/songs/${encodeURIComponent(song.id)}/cover?v=${version}`;
 }

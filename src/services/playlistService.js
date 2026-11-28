@@ -5,18 +5,26 @@
  * écriture atomique ; encodage et fins de ligne conservés ; refus si le fichier a changé.
  *
  * Une ligne « Artiste : Titre » correspond à une chanson si l'artiste et le titre sont
- * identiques, sans tenir compte de la casse, des accents ni des espaces superflus.
+ * identiques, sans tenir compte de la casse, des accents ni des espaces superflus. UltraStar
+ * Deluxe, lui, ne tolère que la casse : une ligne retrouvée seulement grâce aux accents ou aux
+ * espaces (« La Boheme » pour « La Bohème ») est signalée « écriture différente » (`misspelled`).
+ * Éditeur : lecture de toutes les lignes avec leur état, réécriture complète de la playlist.
  *
  * @module services/playlistService
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { suggestSongs } from '../parsers/playlistRepair.js';
 import { encodeSongText } from '../parsers/ultrastarEdit.js';
 import {
   addPlaylistEntry,
+  exactEntryKey,
+  formatPlaylistEntry as formatEntry,
   parseUltrastarPlaylist,
   removePlaylistEntry,
   renamePlaylistEntry,
+  repairPlaylistLines,
+  writePlaylistEntries,
 } from '../parsers/ultrastarPlaylist.js';
 import { decodeSongBuffer } from '../parsers/ultrastarTxt.js';
 import { resolveInside } from '../utils/safePath.js';
@@ -26,6 +34,9 @@ import { backupFile, writeFileAtomic } from './fileWriter.js';
 import { SongEditError } from './songEditService.js';
 
 const PLAYLIST_EXTENSION = '.upl';
+/** Playlist « toutes les chansons » (créée / mise à jour à la demande). */
+export const ALL_PLAYLIST_FILE = 'all.upl';
+const ALL_PLAYLIST_NAME = 'Toutes Les Chansons';
 
 /**
  * @typedef {object} Playlist
@@ -35,6 +46,9 @@ const PLAYLIST_EXTENSION = '.upl';
  * @property {string[]} songIds Chansons trouvées dans le catalogue, dans l'ordre de la playlist.
  * @property {import('../parsers/ultrastarPlaylist.js').PlaylistEntry[]} missing
  *   Lignes sans chanson correspondante dans la bibliothèque.
+ * @property {(import('../parsers/ultrastarPlaylist.js').PlaylistEntry & { songId: string })[]} misspelled
+ *   Lignes retrouvées seulement en ignorant accents ou espaces : UltraStar Deluxe ne les
+ *   trouve pas.
  */
 
 /**
@@ -63,22 +77,45 @@ export function indexSongs(songs) {
 }
 
 /**
+ * Écritures exactes des chansons (clé « comme UltraStar Deluxe » : casse ignorée seulement).
+ * @param {readonly import('./catalogService.js').Song[]} songs
+ * @returns {Set<string>}
+ */
+export function exactSongKeys(songs) {
+  return new Set(
+    songs
+      .filter((s) => s.artist && s.title)
+      .map((s) => exactEntryKey({ artist: s.artist ?? '', title: s.title ?? '' })),
+  );
+}
+
+/**
  * Relie les lignes d'une playlist aux chansons (fonction pure).
  * @param {import('../parsers/ultrastarPlaylist.js').PlaylistEntry[]} entries
  * @param {Map<string, string[]>} index
- * @returns {Pick<Playlist, 'songIds' | 'missing'>}
+ * @param {Set<string> | null} [exactKeys]  Écritures exactes (exactSongKeys) : sans elles,
+ *   aucune ligne n'est signalée « écriture différente ».
+ * @returns {Pick<Playlist, 'songIds' | 'missing' | 'misspelled'>}
  */
-export function matchEntries(entries, index) {
+export function matchEntries(entries, index, exactKeys = null) {
   /** @type {Set<string>} */
   const songIds = new Set();
   /** @type {Playlist['missing']} */
   const missing = [];
+  /** @type {Playlist['misspelled']} */
+  const misspelled = [];
   for (const entry of entries) {
     const ids = index.get(songMatchKey(entry.artist, entry.title));
-    if (!ids) missing.push(entry);
-    else for (const id of ids) songIds.add(id);
+    if (!ids) {
+      missing.push(entry);
+      continue;
+    }
+    for (const id of ids) songIds.add(id);
+    if (exactKeys && !exactKeys.has(exactEntryKey(entry))) {
+      misspelled.push({ ...entry, songId: ids[0] });
+    }
   }
-  return { songIds: [...songIds], missing };
+  return { songIds: [...songIds], missing, misspelled };
 }
 
 /**
@@ -207,6 +244,320 @@ export function createPlaylists({ playlistDir, catalog, backupDir = null, logger
   }
 
   return {
+    /**
+     * Lignes à réparer de chaque playlist (rien n'est écrit) : introuvables (chansons
+     * suggérées) ou d'écriture différente (`spelling`, la chanson connue ; `duplicate` si sa
+     * bonne écriture est déjà dans la playlist).
+     * @returns {Promise<{ file: string, name: string, modifiedAt: number,
+     *   missing: { artist: string, title: string, spelling: boolean, duplicate: boolean,
+     *     suggestions: import('../parsers/playlistRepair.js').SongSuggestion[] }[] }[]>}
+     */
+    async planRepairs() {
+      const songs = catalog.getSongs();
+      const broken = (await this.list()).filter(
+        (playlist) => playlist.missing.length > 0 || playlist.misspelled.length > 0,
+      );
+      const result = [];
+      for (const { file, name, modifiedAt, missing, misspelled } of broken) {
+        const parsed = await readPlaylist(file);
+        const present = new Set((parsed?.entries ?? []).map(exactEntryKey));
+        result.push({
+          file,
+          name,
+          modifiedAt,
+          missing: [
+            // Écriture différente : la chanson est connue, il suffit de reprendre son écriture.
+            ...misspelled.flatMap((entry) => {
+              const song = catalog.getSong(entry.songId);
+              if (!song?.artist || !song.title) return [];
+              const correct = { artist: song.artist, title: song.title };
+              return [
+                {
+                  artist: entry.artist,
+                  title: entry.title,
+                  spelling: true,
+                  // La bonne écriture est déjà dans la playlist : retirer plutôt que remplacer.
+                  duplicate: present.has(exactEntryKey(correct)),
+                  suggestions: [
+                    {
+                      id: song.id,
+                      ...correct,
+                      score: 100,
+                      modifiedAt: song.modifiedAt,
+                      canFixSong: false,
+                    },
+                  ],
+                },
+              ];
+            }),
+            ...missing.map((entry) => ({
+              ...entry,
+              spelling: false,
+              duplicate: false,
+              suggestions: suggestSongs(entry, songs),
+            })),
+          ],
+        });
+      }
+      return result;
+    },
+
+    /**
+     * Corrige des lignes introuvables d'une playlist, en une seule écriture : chaque ligne
+     * prend le nom actuel de la chanson choisie (`songId`), ou est retirée (`songId: null`).
+     * Sauvegarde datée avant ; refus si la playlist a changé depuis la simulation.
+     *
+     * @param {string} file
+     * @param {{ expectedModifiedAt: number,
+     *   changes: { artist: string, title: string, songId: string | null }[] }} request
+     * @returns {Promise<{ replaced: number, removed: number, backup: string | null }>}
+     * @throws {SongEditError}
+     */
+    async repair(file, { expectedModifiedAt, changes }) {
+      const fullPath = resolvePlaylist(file);
+      if (!fullPath) throw new SongEditError('PLAYLIST_NOT_FOUND', 'Playlist not found', 404);
+      if (!backupDir) throw new SongEditError('PLAYLIST_READ_ONLY', 'No backup folder', 500);
+      /** @type {Buffer} */
+      let buffer;
+      /** @type {number} */
+      let mtimeMs;
+      try {
+        [buffer, { mtimeMs }] = await Promise.all([readFile(fullPath), stat(fullPath)]);
+      } catch {
+        throw new SongEditError('PLAYLIST_NOT_FOUND', 'Playlist not found', 404);
+      }
+      if (Math.abs(mtimeMs - expectedModifiedAt) > 1) {
+        throw new SongEditError(
+          'PLAYLIST_CHANGED',
+          'The playlist changed since it was displayed',
+          409,
+        );
+      }
+
+      const { text, encoding } = decodeSongBuffer(buffer);
+      // Comparaison exacte de chaque ligne : corriger « La Boheme » ne touche pas la ligne
+      // « La Bohème » déjà correcte.
+      const lineChanges = changes.map(({ artist, title, songId }) => {
+        if (songId === null) return { from: { artist, title }, to: null };
+        const song = catalog.getSong(songId);
+        if (!song?.artist || !song.title) {
+          throw new SongEditError(
+            'SONG_NOT_FOUND',
+            'Song not found (artist and title needed)',
+            404,
+          );
+        }
+        return { from: { artist, title }, to: { artist: song.artist, title: song.title } };
+      });
+      const { text: next, replaced, removed } = repairPlaylistLines(text, lineChanges);
+      if (next === text) return { replaced: 0, removed: 0, backup: null };
+
+      let data;
+      try {
+        data = encodeSongText(next, encoding);
+      } catch (error) {
+        if (!(error instanceof UnencodableCharacterError)) throw error;
+        throw new SongEditError(
+          'UNENCODABLE_CHARACTER',
+          `"${error.character}" cannot be saved in this ${encoding} file`,
+          422,
+          { character: error.character, encoding },
+        );
+      }
+      const backup = await backupFile({
+        file: fullPath,
+        relativePath: `${BACKUP_FOLDER}/${file}`,
+        backupDir,
+      });
+      await writeFileAtomic(fullPath, data);
+      logger.info(
+        `Playlist ${file}: ${replaced} line(s) fixed, ${removed} removed (backup: ${backup})`,
+      );
+      return { replaced, removed, backup };
+    },
+
+    /**
+     * Éditeur : toutes les lignes d'une playlist, dans l'ordre, avec leur état :
+     * `ok` (UltraStar Deluxe la trouve), `spelling` (chanson connue, écriture différente :
+     * `expected` donne la bonne) ou `missing` (aucune chanson).
+     * @param {string} file
+     * @returns {Promise<{ file: string, name: string, modifiedAt: number,
+     *   entries: { artist: string, title: string, status: 'ok' | 'spelling' | 'missing',
+     *     songId: string | null, expected: { artist: string, title: string } | null }[] }>}
+     * @throws {SongEditError} PLAYLIST_NOT_FOUND
+     */
+    async getEntries(file) {
+      const fullPath = resolvePlaylist(file);
+      const parsed = fullPath ? await readPlaylist(file) : null;
+      if (!parsed) throw new SongEditError('PLAYLIST_NOT_FOUND', 'Playlist not found', 404);
+      const songs = catalog.getSongs();
+      const index = indexSongs(songs);
+      const exactKeys = exactSongKeys(songs);
+      return {
+        file,
+        name: parsed.name ?? path.basename(file, path.extname(file)),
+        modifiedAt: parsed.modifiedAt,
+        entries: parsed.entries.map((entry) => {
+          const ids = index.get(songMatchKey(entry.artist, entry.title));
+          const song = ids ? catalog.getSong(ids[0]) : null;
+          if (!song) return { ...entry, status: 'missing', songId: null, expected: null };
+          const ok = exactKeys.has(exactEntryKey(entry));
+          return {
+            ...entry,
+            status: ok ? 'ok' : 'spelling',
+            songId: song.id,
+            expected: ok ? null : { artist: song.artist ?? '', title: song.title ?? '' },
+          };
+        }),
+      };
+    },
+
+    /**
+     * Éditeur : réécrit le nom et toutes les lignes d'une playlist (ordre compris). En-tête
+     * conservé, encodage et fins de ligne aussi ; sauvegarde datée avant ; refus si le fichier
+     * a changé. `dryRun` : seulement le bilan des changements.
+     * @param {string} file
+     * @param {{ expectedModifiedAt: number, name: string,
+     *   entries: import('../parsers/ultrastarPlaylist.js').PlaylistEntry[], dryRun?: boolean }} request
+     * @returns {Promise<{ added: number, removed: number, moved: boolean, renamed: boolean,
+     *   backup: string | null }>}
+     * @throws {SongEditError}
+     */
+    async saveEntries(file, { expectedModifiedAt, name, entries, dryRun = false }) {
+      const fullPath = resolvePlaylist(file);
+      if (!fullPath) throw new SongEditError('PLAYLIST_NOT_FOUND', 'Playlist not found', 404);
+      if (!backupDir) throw new SongEditError('PLAYLIST_READ_ONLY', 'No backup folder', 500);
+      /** @type {Buffer} */
+      let buffer;
+      /** @type {number} */
+      let mtimeMs;
+      try {
+        [buffer, { mtimeMs }] = await Promise.all([readFile(fullPath), stat(fullPath)]);
+      } catch {
+        throw new SongEditError('PLAYLIST_NOT_FOUND', 'Playlist not found', 404);
+      }
+      if (Math.abs(mtimeMs - expectedModifiedAt) > 1) {
+        throw new SongEditError(
+          'PLAYLIST_CHANGED',
+          'The playlist changed since it was displayed',
+          409,
+        );
+      }
+      const { text, encoding } = decodeSongBuffer(buffer);
+      const before = parseUltrastarPlaylist(text);
+      const clean = entries.map((e) => ({ artist: e.artist.trim(), title: e.title.trim() }));
+
+      // Bilan : lignes ajoutées / retirées (en tenant compte des doublons), ordre, nom.
+      /** @param {{ artist: string, title: string }[]} list */
+      const counts = (list) => {
+        /** @type {Map<string, number>} */
+        const map = new Map();
+        for (const e of list) {
+          const key = formatEntry(e);
+          map.set(key, (map.get(key) ?? 0) + 1);
+        }
+        return map;
+      };
+      const oldCounts = counts(before.entries);
+      const newCounts = counts(clean);
+      let added = 0;
+      let removed = 0;
+      for (const [key, n] of newCounts) added += Math.max(0, n - (oldCounts.get(key) ?? 0));
+      for (const [key, n] of oldCounts) removed += Math.max(0, n - (newCounts.get(key) ?? 0));
+      const moved =
+        added === 0 &&
+        removed === 0 &&
+        before.entries.some((e, i) => formatEntry(e) !== formatEntry(clean[i]));
+      const renamed = (before.name ?? '') !== name.trim();
+      const summary = { added, removed, moved, renamed, backup: null };
+      if (dryRun || (added === 0 && removed === 0 && !moved && !renamed)) return summary;
+
+      let data;
+      try {
+        data = encodeSongText(writePlaylistEntries(text, { name, entries: clean }), encoding);
+      } catch (error) {
+        if (!(error instanceof UnencodableCharacterError)) throw error;
+        throw new SongEditError(
+          'UNENCODABLE_CHARACTER',
+          `"${error.character}" cannot be saved in this ${encoding} file`,
+          422,
+          { character: error.character, encoding },
+        );
+      }
+      const backup = await backupFile({
+        file: fullPath,
+        relativePath: `${BACKUP_FOLDER}/${file}`,
+        backupDir,
+      });
+      await writeFileAtomic(fullPath, data);
+      logger.info(
+        `Playlist ${file} edited: +${added} −${removed}${moved ? ', reordered' : ''}${renamed ? ', renamed' : ''} (backup: ${backup})`,
+      );
+      return { ...summary, backup };
+    },
+
+    /**
+     * Crée ou met à jour la playlist de toutes les chansons (all.upl) : une ligne par chanson
+     * (artiste et titre exacts, sans doublon), triées par artiste puis titre. Fichier existant :
+     * même écriture que l'éditeur (en-tête et nom gardés, sauvegarde avant). Nouveau fichier :
+     * en-tête UltraStar Deluxe, UTF-8, fins de ligne Windows.
+     * @param {{ dryRun?: boolean }} [options]
+     * @returns {Promise<{ file: string, created: boolean, added: number, removed: number,
+     *   moved: boolean, renamed: boolean, backup: string | null }>}
+     * @throws {SongEditError}
+     */
+    async syncAllPlaylist({ dryRun = false } = {}) {
+      const fullPath = resolvePlaylist(ALL_PLAYLIST_FILE);
+      if (!fullPath) throw new SongEditError('PLAYLIST_NOT_CONFIGURED', 'No playlist folder', 503);
+      if (!backupDir) throw new SongEditError('PLAYLIST_READ_ONLY', 'No backup folder', 500);
+      const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+      /** @type {Map<string, { artist: string, title: string }>} */
+      const unique = new Map();
+      for (const song of catalog.getSongs()) {
+        if (!song.artist || !song.title) continue;
+        const entry = { artist: song.artist.trim(), title: song.title.trim() };
+        const key = exactEntryKey(entry);
+        if (!unique.has(key)) unique.set(key, entry);
+      }
+      const entries = [...unique.values()].sort(
+        (a, b) => collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title),
+      );
+      const info = await stat(fullPath).catch(() => null);
+      if (info) {
+        const parsed = await readPlaylist(ALL_PLAYLIST_FILE);
+        const result = await this.saveEntries(ALL_PLAYLIST_FILE, {
+          expectedModifiedAt: info.mtimeMs,
+          name: parsed?.name ?? ALL_PLAYLIST_NAME,
+          entries,
+          dryRun,
+        });
+        return { file: ALL_PLAYLIST_FILE, created: false, ...result };
+      }
+      const summary = {
+        file: ALL_PLAYLIST_FILE,
+        created: true,
+        added: entries.length,
+        removed: 0,
+        moved: false,
+        renamed: false,
+        backup: null,
+      };
+      if (dryRun) return summary;
+      const header = [
+        '######################################',
+        '#Ultrastar Deluxe Playlist Format v1.0',
+        `#Playlist "${ALL_PLAYLIST_NAME}" with ${entries.length} Songs.`,
+        '######################################',
+        `#Name: ${ALL_PLAYLIST_NAME}`,
+        '#Songs:',
+        '',
+      ].join('\r\n');
+      const text = writePlaylistEntries(header, { name: ALL_PLAYLIST_NAME, entries });
+      await writeFileAtomic(fullPath, Buffer.from(text, 'utf8'));
+      logger.info(`Playlist ${ALL_PLAYLIST_FILE} created: ${entries.length} song(s)`);
+      return summary;
+    },
+
     /** @returns {boolean} true si PLAYLIST_DIR est configuré. */
     isConfigured() {
       return playlistDir !== null;
@@ -218,7 +569,9 @@ export function createPlaylists({ playlistDir, catalog, backupDir = null, logger
      * @returns {Promise<Playlist[]>}
      */
     async list() {
-      const index = indexSongs(catalog.getSongs());
+      const songs = catalog.getSongs();
+      const index = indexSongs(songs);
+      const exactKeys = exactSongKeys(songs);
       const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
       const files = (await listFiles()).sort(collator.compare);
       /** @type {Playlist[]} */
@@ -235,7 +588,7 @@ export function createPlaylists({ playlistDir, catalog, backupDir = null, logger
           name,
           file,
           modifiedAt: parsed.modifiedAt,
-          ...matchEntries(parsed.entries, index),
+          ...matchEntries(parsed.entries, index, exactKeys),
         });
       }
       return playlists.sort((a, b) => collator.compare(a.name, b.name));

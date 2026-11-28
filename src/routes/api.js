@@ -8,8 +8,11 @@
  * @module routes/api
  */
 import { Router } from 'express';
+import { createAudioController } from '../controllers/audioController.js';
 import { createAuthController } from '../controllers/authController.js';
 import { createBulkController } from '../controllers/bulkController.js';
+import { createCoverController } from '../controllers/coverController.js';
+import { createDiscogsController } from '../controllers/discogsController.js';
 import { createFacetImagesController } from '../controllers/facetImagesController.js';
 import { getHealth } from '../controllers/healthController.js';
 import { createMusicBrainzController } from '../controllers/musicBrainzController.js';
@@ -18,6 +21,7 @@ import { createRenameController } from '../controllers/renameController.js';
 import { createReplayGainController } from '../controllers/replayGainController.js';
 import { createSettingsController } from '../controllers/settingsController.js';
 import { createSongsController } from '../controllers/songsController.js';
+import { createUsdxController } from '../controllers/usdxController.js';
 import { createVideoController } from '../controllers/videoController.js';
 import { requireRole } from '../middlewares/auth.js';
 
@@ -30,9 +34,13 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {import('../services/videoConvertService.js').VideoConverter} deps.videos
  * @param {import('../services/playlistService.js').Playlists} deps.playlists
  * @param {import('../services/musicBrainzService.js').MusicBrainz} deps.musicBrainz
+ * @param {import('../services/discogsService.js').Discogs} deps.discogs
+ * @param {import('../services/coverService.js').Covers} deps.covers
  * @param {import('../services/replayGainService.js').ReplayGainTool} deps.replayGain
  * @param {import('../services/settingsService.js').SettingsStore} deps.settings
  * @param {import('../services/renameService.js').Renamer} deps.renamer
+ * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
+ * @param {import('../services/usdxService.js').Usdx} deps.usdx
  * @returns {import('express').Router}
  */
 export function createApiRouter({
@@ -43,20 +51,28 @@ export function createApiRouter({
   videos,
   playlists,
   musicBrainz,
+  discogs,
+  covers,
   replayGain,
   settings,
   renamer,
+  audio,
+  usdx,
 }) {
   const router = Router();
   const songs = createSongsController(catalog, editor, videos);
   const video = createVideoController(catalog, videos);
-  const bulk = createBulkController(catalog, editor, videos, replayGain);
+  const bulk = createBulkController(catalog, editor, videos, replayGain, playlists, usdx, audio);
   const images = createFacetImagesController(facetImages);
   const playlistsCtl = createPlaylistsController(catalog, playlists);
   const mb = createMusicBrainzController(catalog, musicBrainz);
+  const dg = createDiscogsController(catalog, discogs);
+  const coverCtl = createCoverController(covers);
   const gain = createReplayGainController(catalog, replayGain);
   const preferences = createSettingsController(catalog, settings);
   const renames = createRenameController(catalog, renamer);
+  const audioCtl = createAudioController(catalog, audio);
+  const usdxCtl = createUsdxController(usdx);
   const session = createAuthController(auth);
   const read = requireRole('read');
 
@@ -73,6 +89,8 @@ export function createApiRouter({
   router.get('/songs/:id/audio', read, songs.getAudio);
   router.get('/songs/:id/video', read, songs.getVideo);
   router.get('/facet-images', read, images.listImages);
+  router.get('/usdx/stats', read, usdxCtl.getStats);
+  router.get('/usdx/log', read, usdxCtl.getLog);
   router.get('/facet-images/:facet/:value', read, images.getImage);
   router.get('/playlists', read, playlistsCtl.listPlaylists);
   router.get('/settings', read, preferences.get);
@@ -83,27 +101,44 @@ export function createApiRouter({
   router.patch('/songs/:id/headers', write, songs.editHeaders);
   router.post('/songs/:id/convert-utf8', write, songs.convertToUtf8);
   router.post('/songs/:id/repair-text', write, songs.repairText);
+  router.post('/songs/:id/migrate-format', write, songs.migrateFormat);
   router.post('/songs/:id/convert-video', write, video.convert);
   // Playlists : ajout / retrait d'une chanson (sauvegarde datée, écriture atomique)
   router.post('/playlists/:file/songs', write, playlistsCtl.addSong);
   router.delete('/playlists/:file/songs', write, playlistsCtl.removeSong);
+  // Playlist de toutes les chansons (all.upl) : création / mise à jour à la demande
+  router.post('/playlists/all', write, playlistsCtl.syncAll);
+  // Éditeur de playlist : toutes les lignes, puis réécriture complète
+  router.get('/playlists/:file/entries', write, playlistsCtl.getEntries);
+  router.put('/playlists/:file/entries', write, playlistsCtl.saveEntries);
   router.get('/songs/:id/convert-video', write, video.getJob);
   router.post('/songs/:id/extract-audio', write, video.extractAudio);
+  router.post('/songs/:id/convert-audio', write, audioCtl.convert);
   router.post('/songs/:id/replaygain', write, gain.replayGain);
   router.post('/songs/:id/rename', write, renames.rename);
   router.post('/renames/:journal/undo', write, renames.undo);
   // MusicBrainz (YEAR, GENRE, LANGUAGE) : recherche, puis valeurs proposées ; écriture par PATCH /headers
   router.get('/songs/:id/musicbrainz', write, mb.search);
   router.get('/songs/:id/musicbrainz/:recordingId', write, mb.suggest);
+  router.get('/songs/:id/discogs', write, dg.search);
+  router.get('/songs/:id/discogs/:resultId', write, dg.suggest);
+  // Pochette proposée par Discogs / MusicBrainz : aperçu relayé, puis enregistrement
+  router.get('/cover-preview', write, coverCtl.preview);
+  router.post('/songs/:id/cover', write, coverCtl.setCover);
 
   // Corrections en masse (écriture) : simulation puis application
   router.post('/bulk/convert-utf8', write, bulk.convertToUtf8);
+  router.post('/bulk/migrate-format', write, bulk.migrateFormat);
+  router.post('/bulk/playlists', write, bulk.repairPlaylists);
   router.post('/bulk/convert-video', write, bulk.convertVideos);
   router.get('/bulk/convert-video', write, bulk.getVideoBatch);
   router.post('/bulk/convert-video/stop', write, bulk.stopVideoBatch);
   router.post('/bulk/extract-audio', write, bulk.extractAudio);
   router.get('/bulk/extract-audio', write, bulk.getAudioBatch);
   router.post('/bulk/extract-audio/stop', write, bulk.stopAudioBatch);
+  router.post('/bulk/convert-mp3', write, bulk.convertMp3);
+  router.get('/bulk/convert-mp3', write, bulk.getMp3Batch);
+  router.post('/bulk/convert-mp3/stop', write, bulk.stopMp3Batch);
   router.post('/bulk/replaygain', write, bulk.replayGain);
   router.get('/bulk/replaygain', write, bulk.getReplayGainBatch);
   router.post('/bulk/replaygain/stop', write, bulk.stopReplayGainBatch);
