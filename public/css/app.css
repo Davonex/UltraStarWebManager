@@ -845,6 +845,22 @@ summary.details-heading {
 .mb-table td {
   overflow-wrap: anywhere;
 }
+/* Logos MusicBrainz / Discogs (public/js/sourceLogos.js) */
+.source-logo {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+}
+
+/* Miniatures de pochette (actuelle / proposée) */
+.mb-cover {
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  background: var(--bs-secondary-bg);
+}
 
 /* Bouton à droite d'un titre de section (MusicBrainz à côté de « Informations ») */
 .details-heading-action {
@@ -944,4 +960,11 @@ summary.details-heading {
 }
 .rename-folder td .small {
   font-weight: normal;
+}
+
+/* Éditeur de playlist (public/js/playlistEditor.js) : numéros alignés */
+.playlist-editor-index {
+  min-width: 2.5rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }

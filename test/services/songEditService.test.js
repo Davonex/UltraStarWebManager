@@ -572,3 +572,66 @@ describe('songEditService — synchronisation (BPM, GAP, VIDEOGAP, preview, medl
     }
   });
 });
+
+describe('songEditService — fichiers (#MP3, #VIDEO, #COVER, #BACKGROUND)', () => {
+  it('choisit un fichier du dossier (écriture exacte), retire le fond ; refus hors dossier, mauvais type, chemin', async () => {
+    const text =
+      '#TITLE:T\r\n#ARTIST:A\r\n#MP3:a.mp3\r\n#BACKGROUND:background.jpg\r\n#BPM:300\r\n: 0 4 0 la\r\nE\r\n';
+    const dir = await createSongLibrary({
+      'lib/s/a.txt': text,
+      'lib/s/a.mp3': '',
+      'lib/s/b.ogg': '',
+      'lib/s/A [BG].JPG': '',
+    });
+    try {
+      const catalog = createCatalog({ songDir: path.join(dir.root, 'lib'), logger: silentLogger });
+      await catalog.load();
+      const editor = createSongEditor({
+        catalog,
+        backupDir: path.join(dir.root, 'backups'),
+        logger: silentLogger,
+      });
+      const file = path.join(dir.root, 'lib/s/a.txt');
+      let [song] = catalog.getSongs();
+      assert.ok(song.warnings.some((w) => w.code === 'MISSING_FILE'));
+      const result = await editor.editHeaders(song.id, {
+        values: { BACKGROUND: 'a [bg].jpg' },
+        expectedModifiedAt: song.modifiedAt,
+      });
+      assert.match(await readFile(file, 'utf8'), /#BACKGROUND:A \[BG\]\.JPG\r\n/);
+      assert.equal(result.song.files.background, 'A [BG].JPG');
+      assert.ok(!result.song.warnings.some((w) => w.code === 'MISSING_FILE'));
+
+      [song] = catalog.getSongs();
+      await editor.editHeaders(song.id, {
+        values: { AUDIO: 'b.ogg' },
+        expectedModifiedAt: song.modifiedAt,
+      });
+      assert.match(await readFile(file, 'utf8'), /#MP3:b\.ogg\r\n/);
+      assert.doesNotMatch(await readFile(file, 'utf8'), /#AUDIO:/);
+
+      [song] = catalog.getSongs();
+      await editor.editHeaders(song.id, {
+        values: { BACKGROUND: null },
+        expectedModifiedAt: song.modifiedAt,
+      });
+      assert.doesNotMatch(await readFile(file, 'utf8'), /#BACKGROUND/);
+
+      [song] = catalog.getSongs();
+      for (const [values, code] of /** @type {const} */ ([
+        [{ COVER: 'absent.jpg' }, 'FILE_NOT_IN_FOLDER'],
+        [{ COVER: 'b.ogg' }, 'INVALID_FILE'],
+        [{ COVER: '../x.jpg' }, 'INVALID_FILE'],
+        [{ AUDIO: null }, 'VALUE_REQUIRED'],
+      ])) {
+        await assert.rejects(
+          editor.editHeaders(song.id, { values, expectedModifiedAt: song.modifiedAt }),
+          (error) => error instanceof SongEditError && error.code === code,
+          JSON.stringify(values),
+        );
+      }
+    } finally {
+      await dir.cleanup();
+    }
+  });
+});

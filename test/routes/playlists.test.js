@@ -60,6 +60,7 @@ describe('GET /api/playlists', () => {
           file: 'top.upl',
           songIds: [app.catalog.getSongs()[0].id],
           missing: [{ artist: 'Inconnu', title: 'X' }],
+          misspelled: [],
         },
       ],
     );

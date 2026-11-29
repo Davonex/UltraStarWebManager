@@ -11,10 +11,15 @@ import {
   getMe,
   getPlaylists,
   getSongs,
+  getUsdxLog,
+  getUsdxStats,
   rescanCatalog,
 } from './api.js';
 import { createAuthView } from './authView.js';
 import { createBulkAudioTool } from './bulkAudioTool.js';
+import { createBulkFormatTool } from './bulkFormatTool.js';
+import { createBulkMp3Tool } from './bulkMp3Tool.js';
+import { createBulkPlaylistTool } from './bulkPlaylistTool.js';
 import { createBulkReplayGainTool } from './bulkReplayGainTool.js';
 import { createBulkTools } from './bulkTools.js';
 import { createBulkVideoTool } from './bulkVideoTool.js';
@@ -23,6 +28,7 @@ import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { initLanguageSelector } from './languageSelector.js';
 import { createPlayerBar } from './playerBar.js';
 import { pickMosaicSongs } from './playlistCovers.js';
+import { createPlaylistEditor } from './playlistEditor.js';
 import { createPlaylistMenu } from './playlistMenu.js';
 import { createPreferencesView } from './preferencesView.js';
 import { createPreviewPlayer } from './previewPlayer.js';
@@ -37,6 +43,7 @@ import {
   sortSongs,
 } from './songFilters.js';
 import { createSongGrid } from './songGrid.js';
+import { createUsdxLogView } from './usdxLogView.js';
 import { createVideoPanel } from './videoPanel.js';
 
 /**
@@ -54,7 +61,11 @@ const videoSwitch = /** @type {HTMLInputElement} */ (byId('video-switch'));
 const rescanButton = /** @type {HTMLButtonElement} */ (byId('rescan-button'));
 const bulkButton = /** @type {HTMLButtonElement} */ (byId('bulk-button'));
 const preferencesMenu = byId('preferences-menu');
+const sortPlayedItem = /** @type {HTMLElement} */ (
+  document.querySelector('[data-part="sort-played"]')
+);
 const playlistChip = /** @type {HTMLElement} */ (document.querySelector('[data-facet="playlist"]'));
+const playlistAlert = /** @type {HTMLButtonElement} */ (byId('playlist-alert'));
 /** Niveaux d'accès, du plus faible au plus fort (comme côté serveur). */
 const ROLE_ORDER = ['read', 'write', 'admin'];
 
@@ -132,6 +143,10 @@ const state = {
   facetImages: {},
   /** Playlists .upl (PLAYLIST_DIR). @type {import('./api.js').Playlist[]} */
   playlists: [],
+  /** Passages et scores d'UltraStar Deluxe (Ultrastar.db). @type {import('./api.js').UsdxStats | null} */
+  usdxStats: null,
+  /** Lignes de playlist refusées par UltraStar Deluxe alors que la chanson existe (journal). */
+  usdxPlaylistRejects: 0,
 };
 
 /**
@@ -208,8 +223,65 @@ async function loadCatalog() {
     state.catalogError = errorCodeOf(error);
     if (state.catalogError === 'AUTH_REQUIRED') authView.showLogin(); // session expirée
   }
-  if (!state.catalogError) await loadPlaylists(); // relie les chansons à leurs playlists
+  if (!state.catalogError) {
+    await loadPlaylists(); // relie les chansons à leurs playlists
+    await loadUltrastar(); // passages et scores d'UltraStar Deluxe, journal
+  }
+  // Onglet « Format 1.1.0 » : seulement si l'avertissement est détecté (préférences).
+  bulkFormatTool.setVisible(
+    state.songs.some((song) => song.warnings.some((w) => w.code === 'FORMAT_OUTDATED')),
+  );
   applyFilters();
+}
+
+/**
+ * Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages
+ * et son meilleur score (tri « Les plus chantées »). Facultatif : en cas d'échec, rien ne change.
+ */
+async function loadUltrastar() {
+  const [stats, log] = await Promise.all([
+    getUsdxStats().then(({ data }) => data, logAndNull),
+    getUsdxLog().then(({ data }) => data, logAndNull),
+  ]);
+  state.usdxStats = stats;
+  const played = stats?.available ? stats.songs : {};
+  state.songs = state.songs.map((song) => ({
+    ...song,
+    timesPlayed: played[song.id]?.timesPlayed ?? 0,
+    bestScore: played[song.id]?.scores[0]?.score ?? 0,
+  }));
+  sortPlayedItem.hidden = !stats?.available;
+  usdxLogView.update(log, stats);
+  // Même calcul que la réparation des playlists : chanson retrouvée par l'outil, dans une
+  // playlist du dossier, et ligne pas déjà comptée comme « écriture différente ».
+  /** @param {string} file @param {string} artist @param {string} title */
+  const lineKey = (file, artist, title) =>
+    `${file.toLowerCase()}\u0000${normalizeText(artist)}\u0000${normalizeText(title)}`;
+  const files = new Set(state.playlists.map((p) => p.file.toLowerCase()));
+  const misspelled = new Set(
+    state.playlists.flatMap((p) =>
+      (p.misspelled ?? []).map((e) => lineKey(p.file, e.artist, e.title)),
+    ),
+  );
+  state.usdxPlaylistRejects = (log?.entries ?? []).filter((e) => {
+    const miss = e.playlistMiss;
+    return (
+      miss &&
+      e.songId &&
+      files.has(miss.file.toLowerCase()) &&
+      !misspelled.has(lineKey(miss.file, miss.artist, miss.title))
+    );
+  }).length;
+  renderPlaylistAlert();
+}
+
+/**
+ * @param {unknown} error
+ * @returns {null}
+ */
+function logAndNull(error) {
+  console.error(error);
+  return null;
 }
 
 /**
@@ -238,6 +310,26 @@ function linkSongsToPlaylists() {
   }
   state.songs = state.songs.map((song) => ({ ...song, playlists: names.get(song.id) ?? [] }));
   playlistChip.hidden = state.playlists.length === 0;
+  renderPlaylistAlert();
+}
+
+/**
+ * Pastille « ⚠ n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau
+ * écriture) ; un clic ouvre leur réparation.
+ */
+function renderPlaylistAlert() {
+  // Lignes introuvables, plus celles qu'UltraStar Deluxe a refusées (journal) alors que la
+  // chanson existe.
+  const broken =
+    state.playlists.reduce(
+      (n, playlist) => n + playlist.missing.length + (playlist.misspelled?.length ?? 0),
+      0,
+    ) + state.usdxPlaylistRejects;
+  const canWrite = ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write');
+  playlistAlert.hidden = broken === 0 || !canWrite;
+  /** @type {HTMLElement} */ (playlistAlert.querySelector('[data-part="count"]')).textContent =
+    String(broken);
+  playlistAlert.setAttribute('aria-label', t('bulk.playlists.alertCount', { count: broken }));
 }
 
 /** Menu « Playlists » de la barre de lecture : ajout / retrait de la chanson en cours. */
@@ -303,13 +395,17 @@ const songDetails = createSongDetailsView(
     onSongUpdated(song) {
       // La chanson revient du serveur sans ses playlists : on garde celles déjà connues.
       state.songs = state.songs.map((s) =>
-        s.id === song.id ? { ...song, playlists: s.playlists } : s,
+        s.id === song.id
+          ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+          : s,
       );
       applyFilters();
     },
     // Renommage : la lecture est arrêtée (fichiers libérés sous Windows), puis la liste est
     // rechargée, car les identifiants des chansons dépendent de leur chemin.
     onBeforeApply: () => player.stop(),
+    getUltrastarStats: (songId) =>
+      state.usdxStats?.available ? (state.usdxStats.songs[songId] ?? null) : undefined,
     async onRenamed(songId) {
       await loadCatalog();
       return state.songs.find((s) => s.id === songId) ?? null;
@@ -358,10 +454,65 @@ videoSwitch.addEventListener('change', () => {
   renderPlayerBar(player.getState());
 });
 
+/** Journal d'UltraStar Deluxe : « Ouvrir la chanson » affiche sa fiche. */
+const usdxLogView = createUsdxLogView(
+  {
+    modal: byId('usdx-log-modal'),
+    button: /** @type {HTMLButtonElement} */ (byId('usdx-log-button')),
+  },
+  {
+    getSongLabel(songId) {
+      const song = state.songs.find((s) => s.id === songId);
+      return song ? `${song.artist ?? ''} - ${song.title ?? ''}` : null;
+    },
+    onOpenSong(songId) {
+      const song = state.songs.find((s) => s.id === songId);
+      if (song) songDetails.open(song);
+    },
+  },
+);
+
 /** Corrections en masse : après une conversion, on recharge la liste (avertissements à jour). */
 const bulkTools = createBulkTools({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkVideoTool = createBulkVideoTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkAudioTool = createBulkAudioTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+const bulkMp3Tool = createBulkMp3Tool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+const bulkFormatTool = createBulkFormatTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+/** Réparation des playlists : après écriture, catalogue et playlists rechargés. */
+const bulkPlaylistTool = createBulkPlaylistTool({
+  modal: byId('bulk-modal'),
+  getSongs: () => state.songs,
+  onDone: loadCatalog,
+  onOpenSong(songId) {
+    const song = state.songs.find((s) => s.id === songId);
+    if (song) songDetails.open(song);
+  },
+  getPlaylists: () => state.playlists,
+  onEdit(file, options) {
+    // Bootstrap n'empile pas les fenêtres : on passe des corrections en masse à l'éditeur.
+    const bulk = /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(
+      byId('bulk-modal'),
+    );
+    byId('bulk-modal').addEventListener(
+      'hidden.bs.modal',
+      () => playlistEditor.open(file, options),
+      {
+        once: true,
+      },
+    );
+    bulk.hide();
+  },
+});
+/** Éditeur de playlist : à la fermeture, retour aux corrections en masse (liste à jour). */
+const playlistEditor = createPlaylistEditor({
+  modal: byId('playlist-editor-modal'),
+  getSongs: () => state.songs,
+  async onClosed(saved) {
+    if (saved) await loadCatalog();
+    bulkPlaylistTool.open();
+  },
+});
+playlistAlert.addEventListener('click', () => bulkPlaylistTool.open());
 const bulkReplayGainTool = createBulkReplayGainTool({
   modal: byId('bulk-modal'),
   onDone: loadCatalog,
@@ -371,11 +522,12 @@ const preferencesView = createPreferencesView({
   modal: byId('preferences-modal'),
   onSaved: loadCatalog,
 });
-// Menu ⚙ : « Norme de nommage » ou « Les sauvegardes » ouvre la fenêtre sur sa partie.
+// Menu ⚙ : « Norme de nommage », « Les sauvegardes » ou « Avertissements » ouvre la fenêtre
+// sur sa partie.
 for (const item of preferencesMenu.querySelectorAll('[data-preferences-section]')) {
   item.addEventListener('click', () =>
     preferencesView.open(
-      /** @type {'naming' | 'backups'} */ (
+      /** @type {'naming' | 'backups' | 'warnings'} */ (
         /** @type {HTMLElement} */ (item).dataset.preferencesSection
       ),
     ),
@@ -429,9 +581,15 @@ async function init() {
     bulkTools.refresh();
     bulkVideoTool.refresh();
     bulkAudioTool.refresh();
+    bulkMp3Tool.refresh();
     bulkReplayGainTool.refresh();
+    bulkFormatTool.refresh();
+    bulkPlaylistTool.refresh();
+    playlistEditor.refresh();
+    renderPlaylistAlert();
     playlistMenu.refresh();
     preferencesView.refresh();
+    usdxLogView.refresh();
     renderStatus();
     applyFilters();
     renderPlayerBar(player.getState());
@@ -453,6 +611,7 @@ async function init() {
   const canWrite = ROLE_ORDER.indexOf(me.role ?? '') >= ROLE_ORDER.indexOf('write');
   rescanButton.hidden = !canWrite;
   bulkButton.hidden = !canWrite;
+  renderPlaylistAlert();
   preferencesMenu.hidden = ROLE_ORDER.indexOf(me.role ?? '') < ROLE_ORDER.indexOf('admin');
   if (!me.role) {
     await checkServer();

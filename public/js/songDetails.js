@@ -10,12 +10,14 @@
  */
 import {
   ApiError,
+  convertSongAudio,
   convertSongToUtf8,
   convertSongVideo,
   coverUrl,
   extractSongAudio,
   getSongDetails,
   getVideoJob,
+  migrateSongFormat,
   repairSongText,
   songReplayGain,
   updateSongHeaders,
@@ -25,7 +27,8 @@ import { getLanguage, t } from './i18n.js';
 import { createMusicBrainzDialog } from './musicBrainzPanel.js';
 import { formatTime, videoMimeType } from './previewCore.js';
 import { createRenameDialog } from './renameDialog.js';
-import { warningType } from './songFilters.js';
+import { warningMessageKey, warningType } from './songFilters.js';
+import { sourceLogo } from './sourceLogos.js';
 import { warningIcon } from './warningIcons.js';
 
 const ICONS = '/img/vendor/bootstrap-icons/icons.svg';
@@ -65,7 +68,8 @@ const SHOWN_HEADERS = new Set([
 
 /** @typedef {import('./api.js').Song} Song */
 /** @typedef {'ARTIST' | 'TITLE' | 'EDITION' | 'TAGS' | 'CREATOR' | 'LANGUAGE' | 'GENRE' | 'YEAR' | 'P1' | 'P2'
- *   | 'BPM' | 'GAP' | 'VIDEOGAP' | 'PREVIEWSTART' | 'MEDLEYSTARTBEAT' | 'MEDLEYENDBEAT' | 'START' | 'END'} EditableHeader */
+ *   | 'BPM' | 'GAP' | 'VIDEOGAP' | 'PREVIEWSTART' | 'MEDLEYSTARTBEAT' | 'MEDLEYENDBEAT' | 'START' | 'END'
+ *   | 'AUDIO' | 'VIDEO' | 'COVER' | 'BACKGROUND'} EditableHeader */
 
 /** Avertissements corrigeables par une conversion en UTF-8. */
 const ENCODING_WARNINGS = new Set(['ENCODING_NOT_UTF8', 'ENCODING_UTF8_BOM']);
@@ -112,7 +116,13 @@ const EDIT_LABELS = Object.freeze({
   MEDLEYENDBEAT: 'timing.MEDLEYENDBEAT',
   START: 'timing.START',
   END: 'timing.END',
+  AUDIO: 'details.audio',
+  VIDEO: 'details.video',
+  COVER: 'details.cover',
+  BACKGROUND: 'details.background',
 });
+/** Fichiers : choix dans une liste des fichiers du dossier (bon type). */
+const FILE_FIELDS = new Set(['AUDIO', 'VIDEO', 'COVER', 'BACKGROUND']);
 /** Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé). */
 const TIMING_FIELDS = new Set([
   'BPM',
@@ -180,6 +190,39 @@ function icon(name, className = 'bi') {
 }
 
 /**
+ * Copie un texte dans le presse-papiers. L'API Clipboard n'existe qu'en contexte sécurisé
+ * (https, localhost) : depuis un autre appareil du réseau (http://192.168…), repli sur une
+ * zone de texte temporaire et la commande « copier » du navigateur.
+ * @param {string} text
+ * @returns {Promise<boolean>}
+ */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && globalThis.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // refusé : on tente le repli
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  area.remove();
+  return ok;
+}
+
+/**
  * @param {number | null | undefined} value
  * @param {number} [digits]
  * @returns {string}
@@ -213,10 +256,21 @@ function time(seconds) {
  * @param {() => void} handlers.onBeforeApply  Avant un renommage : arrêter la lecture.
  * @param {(songId: string) => Promise<Song | null>} handlers.onRenamed  Après un renommage :
  *   recharge le catalogue et renvoie la chanson (nouvel identifiant), ou null.
+ * @param {(songId: string) => import('./api.js').UsdxSongStats | null | undefined} [handlers.getUltrastarStats]
+ *   Passages et scores dans UltraStar Deluxe (undefined : Ultrastar.db indisponible).
  */
 export function createSongDetailsView(
   { modal, musicBrainzModal, renameModal },
-  { getImageUrl, onPlay, canEdit, getSuggestions, onSongUpdated, onBeforeApply, onRenamed },
+  {
+    getImageUrl,
+    onPlay,
+    canEdit,
+    getSuggestions,
+    onSongUpdated,
+    onBeforeApply,
+    onRenamed,
+    getUltrastarStats = () => undefined,
+  },
 ) {
   /** @param {string} selector */
   const $ = (selector) => /** @type {HTMLElement} */ (modal.querySelector(selector));
@@ -255,12 +309,18 @@ export function createSongDetailsView(
   /** Création du MP3 proposée (confirmation affichée), ou null. */
   /** @type {{ from: string, to: string, reuse: boolean } | null} */
   let audioPlan = null;
+  /** Conversion de la musique en MP3 proposée (confirmation affichée), ou null. */
+  /** @type {import('./api.js').AudioConversionPlan | null} */
+  let audioConversion = null;
   /** ReplayGain mesuré, en attente de confirmation. */
   /** @type {{ trackGain: number, trackPeak: number, audioModifiedAt: number } | null} */
   let gainMeasure = null;
   /** Réparation du texte simulée (lignes modifiées), en attente de confirmation. */
   /** @type {{ line: number, before: string, after: string }[] | null} */
   let textRepair = null;
+  /** Passage en 1.1.0 simulé (lignes d'en-tête, encodage d'origine), en attente de confirmation. */
+  /** @type {{ changes: { before: string | null, after: string | null }[], from: string } | null} */
+  let formatPlan = null;
 
   /**
    * Fenêtre MusicBrainz (YEAR / GENRE / LANGUAGE) : la fenêtre info se ferme le temps du
@@ -276,6 +336,9 @@ export function createSongDetailsView(
                 kind: /** @type {const} */ ('success'),
                 text: [
                   t('musicbrainz.saved', { backup: applied.backup ?? '—' }),
+                  applied.coverBackup
+                    ? t('musicbrainz.coverBackup', { backup: applied.coverBackup })
+                    : '',
                   propagationText(applied),
                 ]
                   .filter(Boolean)
@@ -613,6 +676,104 @@ export function createSongDetailsView(
   }
 
   /**
+   * Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes
+   * d'en-tête modifiées (rouge / vert) et de l'encodage, puis confirmation.
+   * @returns {HTMLElement}
+   */
+  function formatBlock() {
+    const wrap = el('div', 'mt-1 mb-2');
+    /** @param {string} label @param {string} className @param {() => void} onClick @param {string} [iconName] */
+    const action = (label, className, onClick, iconName) => {
+      const node = /** @type {HTMLButtonElement} */ (el('button', `btn btn-sm ${className}`));
+      node.type = 'button';
+      node.disabled = busy;
+      if (busy && iconName) node.append(el('span', 'spinner-border spinner-border-sm me-1'));
+      else if (iconName) node.append(icon(iconName, 'bi me-1'));
+      node.append(label);
+      node.addEventListener('click', onClick);
+      return node;
+    };
+    if (formatPlan) {
+      const diff = el('div', 'rename-diff text-repair-diff mb-2');
+      for (const { before, after } of formatPlan.changes) {
+        if (before !== null) diff.append(el('div', 'rename-diff-del', `- ${before}`));
+        if (after !== null) diff.append(el('div', 'rename-diff-add', `+ ${after}`));
+      }
+      if (formatPlan.from !== 'utf-8') {
+        diff.append(
+          el('div', 'rename-diff-head small', t('bulk.format.encoding', { from: formatPlan.from })),
+        );
+      }
+      wrap.append(
+        el('small', 'd-block mb-1', t('formatMigration.preview')),
+        diff,
+        action(t('formatMigration.apply'), 'btn-warning me-2', applyFormatMigration, 'check2'),
+        action(t('video.cancel'), 'btn-outline-secondary', () => {
+          formatPlan = null;
+          renderBody();
+        }),
+      );
+      return wrap;
+    }
+    wrap.append(
+      action(
+        t('formatMigration.show'),
+        'btn-outline-warning',
+        previewFormatMigration,
+        'file-earmark-arrow-up',
+      ),
+      el('small', 'd-block text-body-secondary mt-1', t('formatMigration.hint')),
+    );
+    return wrap;
+  }
+
+  /** 1. Simulation : lignes d'en-tête qui changeront (rien n'est écrit). */
+  async function previewFormatMigration() {
+    if (!current || busy) return;
+    busy = true;
+    renderBody();
+    try {
+      const { data } = await migrateSongFormat(current.id, {
+        expectedModifiedAt: current.modifiedAt,
+        dryRun: true,
+      });
+      formatPlan = { changes: data.changes, from: data.from };
+      message = null;
+    } catch (error) {
+      message = { kind: 'danger', text: errorText(error) };
+    } finally {
+      busy = false;
+    }
+    renderBody();
+  }
+
+  /** 2. Conversion (sauvegarde datée côté serveur). */
+  async function applyFormatMigration() {
+    if (!current || busy || !formatPlan) return;
+    busy = true;
+    renderBody();
+    try {
+      const { data } = await migrateSongFormat(current.id, {
+        expectedModifiedAt: current.modifiedAt,
+      });
+      current = data.song;
+      onSongUpdated(data.song);
+      message = {
+        kind: 'success',
+        text: t('formatMigration.done', { backup: data.backup ?? '—' }),
+      };
+      formatPlan = null;
+      details = (await getSongDetails(data.song.id)).data.details;
+    } catch (error) {
+      message = { kind: 'danger', text: errorText(error) };
+    } finally {
+      busy = false;
+    }
+    renderHeader();
+    renderBody();
+  }
+
+  /**
    * Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent,
    * pour renommer à la main même des fichiers déjà conformes.
    */
@@ -637,7 +798,11 @@ export function createSongDetailsView(
     );
     action.type = 'button';
     action.title = t('musicbrainz.intro');
-    action.append(icon('search', 'bi me-1'), t('musicbrainz.title'));
+    action.setAttribute('aria-label', t('lookup.title'));
+    // Logos des deux sources ; le texte disparaît sur téléphone (logos seuls).
+    const logos = el('span', 'd-inline-flex gap-1 align-items-center');
+    logos.append(sourceLogo('musicbrainz'), sourceLogo('discogs'));
+    action.append(logos, el('span', 'd-none d-sm-inline ms-1', t('lookup.title')));
     action.addEventListener('click', openMusicBrainz);
     return action;
   }
@@ -788,6 +953,111 @@ export function createSongDetailsView(
     action.addEventListener('click', proposeAudioExtraction);
     wrap.append(action, el('small', 'd-block text-body-secondary mt-1', t('audio.hint')));
     return wrap;
+  }
+
+  // --- Conversion de la musique en MP3 (M4A, OGG, FLAC, WAV…) ---------------------
+
+  /** Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation. */
+  function audioConversionBlock() {
+    const wrap = el('div', 'mt-1 mb-2');
+    if (!details?.ffmpeg) {
+      wrap.append(el('small', 'd-block text-body-secondary', t('video.unavailable')));
+      return wrap;
+    }
+    if (audioConversion) {
+      const plan = audioConversion;
+      wrap.append(
+        el(
+          'small',
+          'd-block mb-1',
+          plan.replaces
+            ? t('audioConvert.planReplace', { from: plan.from })
+            : t('audioConvert.plan', { from: plan.from, to: plan.to, count: plan.txtFiles.length }),
+        ),
+        el(
+          'small',
+          `d-block mb-1 ${plan.keepOriginal ? 'text-body-secondary' : 'text-warning'}`,
+          t(plan.keepOriginal ? 'audioConvert.backup' : 'audioConvert.noBackup'),
+        ),
+      );
+      const start = /** @type {HTMLButtonElement} */ (el('button', 'btn btn-sm btn-warning me-2'));
+      start.type = 'button';
+      start.disabled = busy;
+      start.append(
+        busy ? el('span', 'spinner-border spinner-border-sm me-1') : icon('check2', 'bi me-1'),
+        t('audioConvert.start'),
+      );
+      start.addEventListener('click', convertAudio);
+      const cancel = /** @type {HTMLButtonElement} */ (
+        el('button', 'btn btn-sm btn-outline-secondary')
+      );
+      cancel.type = 'button';
+      cancel.disabled = busy;
+      cancel.textContent = t('video.cancel');
+      cancel.addEventListener('click', () => {
+        audioConversion = null;
+        renderBody();
+      });
+      wrap.append(start, cancel);
+      return wrap;
+    }
+    const action = /** @type {HTMLButtonElement} */ (
+      el('button', 'btn btn-sm btn-outline-warning')
+    );
+    action.type = 'button';
+    action.disabled = busy;
+    action.append(icon('file-earmark-music', 'bi me-1'), t('audioConvert.convert'));
+    action.addEventListener('click', proposeAudioConversion);
+    wrap.append(action, el('small', 'd-block text-body-secondary mt-1', t('audioConvert.hint')));
+    return wrap;
+  }
+
+  /** 1. Simulation : MP3 produit, .txt mis à jour. */
+  async function proposeAudioConversion() {
+    if (!current || busy) return;
+    busy = true;
+    renderBody();
+    try {
+      const { data } = await convertSongAudio(current.id, {
+        expectedModifiedAt: current.modifiedAt,
+        dryRun: true,
+      });
+      audioConversion = data.plan;
+      message = null;
+    } catch (error) {
+      message = { kind: 'danger', text: errorText(error) };
+    } finally {
+      busy = false;
+    }
+    renderBody();
+  }
+
+  /** 2. Conversion (ffmpeg : quelques secondes). */
+  async function convertAudio() {
+    if (!current || busy || !audioConversion) return;
+    busy = true;
+    renderBody();
+    try {
+      const { data } = await convertSongAudio(current.id, {
+        expectedModifiedAt: current.modifiedAt,
+      });
+      current = data.song;
+      onSongUpdated(data.song);
+      message = {
+        kind: 'success',
+        text: data.backup
+          ? t('audioConvert.done', { file: data.plan.to, backup: data.backup })
+          : t('audioConvert.doneNoBackup', { file: data.plan.to }),
+      };
+      audioConversion = null;
+      details = (await getSongDetails(data.song.id)).data.details;
+    } catch (error) {
+      message = { kind: 'danger', text: errorText(error) };
+    } finally {
+      busy = false;
+    }
+    renderHeader();
+    renderBody();
   }
 
   /** 1. Simulation : nom du MP3 qui sera créé. */
@@ -1050,6 +1320,11 @@ export function createSongDetailsView(
     /** @param {string | null | undefined} value */
     const one = (value) => (value ? [value] : []);
     if (TIMING_FIELDS.has(header)) return one(details?.headers[header]);
+    if (header === 'AUDIO')
+      return one(song.files.audio ?? details?.headers.AUDIO ?? details?.headers.MP3);
+    if (header === 'VIDEO') return one(song.files.video ?? details?.headers.VIDEO);
+    if (header === 'COVER') return one(details?.headers.COVER ?? song.files.cover);
+    if (header === 'BACKGROUND') return one(song.files.background ?? details?.headers.BACKGROUND);
     switch (header) {
       case 'ARTIST':
         return one(song.artist);
@@ -1132,15 +1407,17 @@ export function createSongDetailsView(
     if (!current) return;
     wrap.classList.add('is-editing');
     const field = el('div', 'details-inline-field');
-    const input = SINGLE_VALUE_FIELDS.has(header)
-      ? createSingleInput(field, header)
-      : createChipsInput(field, {
-          values: pendingValues ?? valuesOf(current, header),
-          suggestions: getSuggestions(header),
-          label: headerLabel(header),
-          onEnterEmpty: () => saveEdit(header, input.getValues()),
-          onEscape: cancelEdit,
-        });
+    const input = FILE_FIELDS.has(header)
+      ? createFileSelect(field, header)
+      : SINGLE_VALUE_FIELDS.has(header)
+        ? createSingleInput(field, header)
+        : createChipsInput(field, {
+            values: pendingValues ?? valuesOf(current, header),
+            suggestions: getSuggestions(header),
+            label: headerLabel(header),
+            onEnterEmpty: () => saveEdit(header, input.getValues()),
+            onEscape: cancelEdit,
+          });
     const actions = el('div', 'details-inline-actions');
     const save = /** @type {HTMLButtonElement} */ (el('button', 'btn btn-sm btn-success'));
     save.type = 'button';
@@ -1170,6 +1447,58 @@ export function createSongDetailsView(
     }
     wrap.append(field, actions);
     queueMicrotask(() => input.focus());
+  }
+
+  /**
+   * Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête
+   * (sauf pour la musique). Entrée = enregistrer, Échap = annuler.
+   * @param {HTMLElement} field
+   * @param {EditableHeader} header
+   */
+  function createFileSelect(field, header) {
+    const select = /** @type {HTMLSelectElement} */ (el('select', 'form-select form-select-sm'));
+    select.setAttribute('aria-label', headerLabel(header));
+    const currentValue =
+      (pendingValues ?? valuesOf(/** @type {Song} */ (current), header))[0] ?? '';
+    const choices =
+      details?.fileChoices?.[/** @type {'AUDIO' | 'VIDEO' | 'COVER' | 'BACKGROUND'} */ (header)] ??
+      [];
+    /** @param {string} value @param {string} label */
+    const option = (value, label) => {
+      const node = /** @type {HTMLOptionElement} */ (el('option', '', label));
+      node.value = value;
+      return node;
+    };
+    const exists = choices.some((name) => name.toLowerCase() === currentValue.toLowerCase());
+    if (currentValue && !exists) {
+      // Fichier cité mais introuvable : affiché, à remplacer
+      // valeur = l'actuelle : enregistrer sans choisir ne change rien
+      const missing = option(currentValue, t('edit.missingFile', { file: currentValue }));
+      missing.disabled = true;
+      select.append(missing);
+    }
+    if (header !== 'AUDIO') select.append(option('', t('edit.noFile')));
+    for (const name of choices) select.append(option(name, name));
+    select.value = exists
+      ? (choices.find((name) => name.toLowerCase() === currentValue.toLowerCase()) ?? '')
+      : '';
+    if (currentValue && !exists) select.selectedIndex = 0;
+    const getValues = () => (select.value ? [select.value] : []);
+    select.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveEdit(header, getValues());
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelEdit();
+      }
+    });
+    field.append(select);
+    if (choices.length === 0) {
+      field.append(el('small', 'details-inline-hint text-body-secondary', t('edit.noFileFound')));
+    }
+    return { getValues, focus: () => select.focus() };
   }
 
   /**
@@ -1429,37 +1758,49 @@ export function createSongDetailsView(
         'folder2-open',
         t('details.files'),
         [
-          ['folder2-open', t('details.folder'), song.folder || '.'],
           [
-            'file-earmark-text',
-            t('details.txtFile'),
-            `${song.txtFile} · ${details.encoding}${headers.VERSION ? ` · v${headers.VERSION}` : ''}`,
+            'folder2-open',
+            t('details.folder'),
+            folderValue(song.folder || '.', details.folderPath),
+          ],
+          ['file-earmark-text', t('details.txtFile'), `${song.txtFile} · ${details.encoding}`],
+          [
+            'file-earmark-code',
+            t('details.formatVersion'),
+            headers.VERSION ? headers.VERSION : t('details.formatLegacy'),
           ],
           [
             'file-earmark-music',
             t('details.audio'),
-            fileState(song.files.audio, headers.AUDIO ?? headers.MP3),
+            editableValue('AUDIO', fileState(song.files.audio, headers.AUDIO ?? headers.MP3)),
           ],
           ...(song.files.audio
             ? /** @type {[string, string, Node | string][]} */ ([
                 ['speedometer2', 'ReplayGain', replayGainText(details.replayGain)],
               ])
             : []),
-          ['film', t('details.video'), fileState(song.files.video, headers.VIDEO, videoNote)],
+          [
+            'film',
+            t('details.video'),
+            editableValue('VIDEO', fileState(song.files.video, headers.VIDEO, videoNote)),
+          ],
           ...videoRows(details.video),
           [
             'image',
             t('details.cover'),
-            fileState(
-              song.files.cover,
-              headers.COVER,
-              song.coverGuessed ? t('details.coverGuessed') : undefined,
+            editableValue(
+              'COVER',
+              fileState(
+                song.files.cover,
+                headers.COVER,
+                song.coverGuessed ? t('details.coverGuessed') : undefined,
+              ),
             ),
           ],
           [
             'card-image',
             t('details.background'),
-            fileState(song.files.background, headers.BACKGROUND),
+            editableValue('BACKGROUND', fileState(song.files.background, headers.BACKGROUND)),
           ],
         ],
         renameButton(),
@@ -1472,6 +1813,9 @@ export function createSongDetailsView(
         ['list-ul', t('details.phrases'), number(stats.lineBreaks + 1, 0)],
       ]),
     );
+
+    const ultrastar = ultrastarSection(song.id);
+    if (ultrastar) sections.push(ultrastar);
 
     if (song.warnings.length > 0) {
       const block = el('section', 'details-section');
@@ -1488,7 +1832,7 @@ export function createSongDetailsView(
           continue;
         }
         if (naming.includes(warning)) continue;
-        const key = `warnings.${warning.code}`;
+        const key = warningMessageKey(warning);
         const text = t(key, warning.params);
         const item = el('li');
         // Icône du type, la même que dans le filtre « Avertissements »
@@ -1498,8 +1842,10 @@ export function createSongDetailsView(
         );
         if (ENCODING_WARNINGS.has(warning.code) && canEdit()) item.append(convertButton());
         if (warning.code === 'ENCODING_MOJIBAKE' && canEdit()) item.append(repairBlock());
+        if (warning.code === 'FORMAT_OUTDATED' && canEdit()) item.append(formatBlock());
         if (warning === videoWarning && canEdit()) item.append(videoBlock());
         if (warning.code === 'VIDEO_IS_AUDIO' && canEdit()) item.append(audioBlock());
+        if (warning.code === 'AUDIO_NOT_MP3' && canEdit()) item.append(audioConversionBlock());
         if (warning.code === 'REPLAYGAIN_MISSING' && canEdit()) item.append(replayGainBlock());
         list.append(item);
       }
@@ -1540,6 +1886,62 @@ export function createSongDetailsView(
   }
 
   /**
+   * Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
+   * @param {string} relative
+   * @param {string | null | undefined} absolute
+   * @returns {Node | string}
+   */
+  function folderValue(relative, absolute) {
+    if (!absolute) return relative;
+    const wrap = el('span', 'd-inline-flex align-items-start gap-2');
+    const text = el('span', 'text-break', relative);
+    text.title = absolute;
+    const copy = /** @type {HTMLButtonElement} */ (
+      el('button', 'btn btn-sm btn-link p-0 lh-1 details-copy')
+    );
+    copy.type = 'button';
+    copy.title = t('details.copyFolder');
+    copy.setAttribute('aria-label', t('details.copyFolder'));
+    copy.append(icon('clipboard', 'bi'));
+    copy.addEventListener('click', async () => {
+      const ok = await copyText(absolute);
+      copy.replaceChildren(icon(ok ? 'check2' : 'x-lg', 'bi'));
+      copy.title = t(ok ? 'details.copied' : 'details.copyFailed');
+      setTimeout(() => {
+        copy.replaceChildren(icon('clipboard', 'bi'));
+        copy.title = t('details.copyFolder');
+      }, 1500);
+    });
+    wrap.append(text, copy);
+    return wrap;
+  }
+
+  /**
+   * Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
+   * Absente si la base n'est pas disponible ; « Pas encore de score » si la chanson n'y est pas.
+   * @param {string} songId
+   * @returns {HTMLElement | null}
+   */
+  function ultrastarSection(songId) {
+    const played = getUltrastarStats(songId);
+    if (played === undefined) return null;
+    /** @type {[string, string, Node | string][]} */
+    const rows = [['mic', t('details.timesPlayed'), number(played?.timesPlayed ?? 0, 0)]];
+    const scores = played?.scores.slice(0, 5) ?? [];
+    if (scores.length === 0) rows.push(['trophy', t('details.noScore'), '—']);
+    for (const score of scores) {
+      const date = score.date ? ` · ${new Date(score.date).toLocaleDateString(getLanguage())}` : '';
+      const difficulty = score.difficulty ? t(`details.difficulty.${score.difficulty}`) : '—';
+      rows.push([
+        'trophy',
+        score.player,
+        `${t('details.score', { score: number(score.score, 0), difficulty })}${date}`,
+      ]);
+    }
+    return section('mic', t('details.ultrastar'), rows);
+  }
+
+  /**
    * Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
    * @param {Song} song
    * @param {{ kind: 'success' | 'danger' | 'info', text: string } | null} [notice]  Message à afficher.
@@ -1553,8 +1955,10 @@ export function createSongDetailsView(
     message = notice;
     videoPlan = null;
     audioPlan = null;
+    audioConversion = null;
     gainMeasure = null;
     textRepair = null;
+    formatPlan = null;
     renderHeader();
     renderBody();
     bootstrapModal.show();

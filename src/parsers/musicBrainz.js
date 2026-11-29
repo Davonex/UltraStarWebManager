@@ -37,6 +37,8 @@ const MAX_GENRES = 8;
  * @property {number | null} year
  * @property {{ code: string, name: string }[]} languages  Nom au format UltraStar (« French »).
  * @property {string[]} genres     Du plus voté au moins voté, sans doublon.
+ * @property {import('./coverImage.js').CoverProposal | null} [cover]  Pochette proposée
+ *   (Cover Art Archive pour MusicBrainz, image du disque pour Discogs).
  */
 
 /**

@@ -8,6 +8,7 @@
  *
  * @module parsers/ultrastarTxt
  */
+import { isOutdatedVersion } from './formatMigration.js';
 import { countMojibake } from './mojibake.js';
 
 /**
@@ -253,6 +254,8 @@ export function parseUltrastarTxt(input) {
   // Facultatifs dans le format, mais utiles au catalogue (filtres Langue et Décennie).
   if (meta.year === null) warnings.push(missing('YEAR'));
   if (!meta.language?.trim()) warnings.push(missing('LANGUAGE'));
+  // #EDITION : sert au tri / aux catégories d'UltraStar Deluxe (filtre Édition du catalogue).
+  if (!meta.edition?.trim()) warnings.push(missing('EDITION'));
   if (stats.notes === 0) warnings.push(songWarning('NO_NOTES', 'No notes found'));
   if (!stats.hasEnd) warnings.push(songWarning('MISSING_END', 'Missing end line "E"'));
   // Format 1.1.0 : UTF-8 sans BOM obligatoire.
@@ -269,6 +272,20 @@ export function parseUltrastarTxt(input) {
   if (countMojibake(text) > 0) {
     warnings.push(
       songWarning('ENCODING_MOJIBAKE', 'Garbled characters (e.g. "Ã©" instead of "é")'),
+    );
+  }
+
+  // Format antérieur à 1.1 (#VERSION absent ou plus ancien) : conversion proposée en masse.
+  // Désactivé par défaut dans les préférences (presque toute une bibliothèque ancienne).
+  if (isOutdatedVersion(headers.VERSION)) {
+    warnings.push(
+      songWarning(
+        'FORMAT_OUTDATED',
+        `Format ${headers.VERSION || '(no #VERSION)'}: 1.1.0 expected`,
+        {
+          version: headers.VERSION ?? '',
+        },
+      ),
     );
   }
 

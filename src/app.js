@@ -13,7 +13,10 @@ import { createIdentify } from './middlewares/auth.js';
 import { allowedHostnames, apiGuard, createHostGuard } from './middlewares/requestGuard.js';
 import { securityHeaders } from './middlewares/securityHeaders.js';
 import { createApiRouter } from './routes/api.js';
+import { createAudioConverter } from './services/audioConvertService.js';
 import { createAuth } from './services/authService.js';
+import { createCovers } from './services/coverService.js';
+import { createDiscogs } from './services/discogsService.js';
 import { createFfmpeg } from './services/ffmpegService.js';
 import { createMusicBrainz } from './services/musicBrainzService.js';
 import { createPlaylists } from './services/playlistService.js';
@@ -21,6 +24,7 @@ import { createRenamer } from './services/renameService.js';
 import { createReplayGainTool } from './services/replayGainService.js';
 import { createSettings } from './services/settingsService.js';
 import { createSongEditor } from './services/songEditService.js';
+import { createUsdx } from './services/usdxService.js';
 import { createVideoConverter } from './services/videoConvertService.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -37,6 +41,9 @@ const bootstrapDir = path.join(
  * @property {import('./services/ffmpegService.js').Ffmpeg} [ffmpeg]  Par défaut : FFMPEG_PATH.
  * @property {import('./services/playlistService.js').Playlists} [playlists]  Par défaut : PLAYLIST_DIR.
  * @property {import('./services/musicBrainzService.js').MusicBrainz} [musicBrainz]  Par défaut : API publique.
+ * @property {import('./services/discogsService.js').Discogs} [discogs]  Par défaut : DISCOGS_TOKEN.
+ * @property {typeof fetch} [coverFetch]  Téléchargement des pochettes (remplaçable en test).
+ * @property {import('./services/usdxService.js').Usdx} [usdx]  Par défaut : fichiers de ULTRASTAR_DIR.
  * @property {import('./services/settingsService.js').SettingsStore} [settings]  Par défaut : SETTINGS_FILE
  *   (non relu ici : server.js le charge avant le catalogue).
  */
@@ -71,6 +78,13 @@ export function createApp(config, deps) {
     backupDir: config.backupDir,
     backupOriginal: () => settings.get().backups.videoConversion,
   });
+  const audio = createAudioConverter({
+    catalog: deps.catalog,
+    editor,
+    ffmpeg,
+    backupDir: config.backupDir,
+    backupOriginal: () => settings.get().backups.audioConversion,
+  });
   const replayGain = createReplayGainTool({
     catalog: deps.catalog,
     ffmpeg,
@@ -83,6 +97,20 @@ export function createApp(config, deps) {
     backupDir: config.backupDir,
     getNaming: () => settings.get().naming,
   });
+  const covers = createCovers({
+    catalog: deps.catalog,
+    editor,
+    backupDir: config.backupDir,
+    getNaming: () => settings.get().naming,
+    ...(deps.coverFetch ? { fetch: deps.coverFetch } : {}),
+  });
+  const usdx =
+    deps.usdx ??
+    createUsdx({
+      database: config.usdxDatabase,
+      errorLog: config.usdxErrorLog,
+      catalog: deps.catalog,
+    });
   const app = express();
   app.disable('x-powered-by');
 
@@ -103,12 +131,16 @@ export function createApp(config, deps) {
       ...deps,
       playlists,
       musicBrainz: deps.musicBrainz ?? createMusicBrainz(),
+      discogs: deps.discogs ?? createDiscogs({ token: config.discogsToken }),
       auth,
       editor,
       videos,
       replayGain,
       settings,
       renamer,
+      audio,
+      usdx,
+      covers,
     }),
   );
   app.use('/api', (_req, res) => {

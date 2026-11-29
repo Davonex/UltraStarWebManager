@@ -59,6 +59,7 @@ describe('settingsService — sauvegardes facultatives', () => {
   it('par défaut tout est sauvegardé ; ancien fichier sans « backups » : valeurs par défaut', () => {
     assert.deepEqual(validateSettings({ naming: {} }).backups, {
       videoConversion: true,
+      audioConversion: true,
       replayGain: true,
     });
   });
@@ -66,10 +67,34 @@ describe('settingsService — sauvegardes facultatives', () => {
   it('valeurs reçues gardées ; type invalide refusé', () => {
     assert.deepEqual(validateSettings({ naming: {}, backups: { replayGain: false } }).backups, {
       videoConversion: true,
+      audioConversion: true,
       replayGain: false,
     });
     for (const backups of [null, 'non', { videoConversion: 'false' }]) {
       assert.throws(() => validateSettings({ naming: {}, backups }), { code: 'INVALID_REQUEST' });
     }
+  });
+});
+
+describe('settingsService — avertissements détectés', () => {
+  it('détectés par défaut (sauf FORMAT_OUTDATED) ; valeurs reçues gardées, type inconnu ignoré, type invalide refusé', () => {
+    const defaults = validateSettings({ naming: {} }).warnings;
+    assert.equal(defaults.FORMAT_OUTDATED, false);
+    assert.equal(defaults.NAMING, true);
+    assert.equal(
+      validateSettings({ naming: {}, warnings: { FORMAT_OUTDATED: true } }).warnings
+        .FORMAT_OUTDATED,
+      true,
+    );
+    const result = validateSettings({
+      naming: {},
+      warnings: { 'MISSING_HEADER:YEAR': false, INCONNU: false },
+    });
+    assert.equal(result.warnings['MISSING_HEADER:YEAR'], false);
+    assert.equal(result.warnings.NAMING, true);
+    assert.equal('INCONNU' in result.warnings, false);
+    assert.throws(() => validateSettings({ naming: {}, warnings: { NAMING: 'non' } }), {
+      code: 'INVALID_REQUEST',
+    });
   });
 });

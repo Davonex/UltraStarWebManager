@@ -6,7 +6,9 @@
  *   et régler le modèle de nom, avec un aperçu ;
  * - « Les sauvegardes » : sauvegarde de l'original par action. Les .txt et les playlists sont
  *   toujours sauvegardés (affichés, non modifiables) ; la vidéo d'origine (conversion) et le
- *   MP3 (ReplayGain) peuvent ne pas l'être.
+ *   MP3 (ReplayGain) peuvent ne pas l'être ;
+ * - « Avertissements » : chaque type d'avertissement, détecté ou non (un type désactivé n'est
+ *   plus cherché dans la bibliothèque : fiches, filtre, compteur).
  * L'enregistrement relit la bibliothèque côté serveur (avertissements à jour).
  *
  * @module preferencesView
@@ -14,22 +16,39 @@
 import { ApiError, getSettings, saveSettings } from './api.js';
 import { t } from './i18n.js';
 import { hasPlaceholder, PREVIEW_EXTENSIONS, PREVIEW_SONG, previewName } from './namingPreview.js';
+import { warningIcon } from './warningIcons.js';
 
 /** @typedef {import('./api.js').Settings} Settings */
 /** @typedef {import('./api.js').NamingKind} NamingKind */
 /** @typedef {import('./api.js').BackupKind} BackupKind */
 
-/** @typedef {'naming' | 'backups'} Section */
+/** @typedef {'naming' | 'backups' | 'warnings'} Section */
 
 /** Parties de la fenêtre : titre et icône. */
 const SECTIONS = Object.freeze({
   naming: { title: 'preferences.namingMenu', icon: 'input-cursor-text' },
   backups: { title: 'preferences.backupsMenu', icon: 'archive' },
+  warnings: { title: 'preferences.warningsMenu', icon: 'exclamation-triangle-fill' },
 });
+
+/**
+ * Libellé d'un type d'avertissement réglable (« MISSING_HEADER:YEAR » → « En-tête #YEAR… »).
+ * @param {string} type
+ */
+function warningLabel(type) {
+  if (type === 'MISSING_FILE') return t('preferences.missingFile');
+  if (type === 'DUPLICATE_HEADER') return t('preferences.duplicateHeader');
+  const [code, header] = type.split(':');
+  return t(`warningTypes.${code}`, { header: header ?? '' });
+}
 
 /** Sauvegardes : toujours faites (non modifiables), puis réglables. */
 const ALWAYS_BACKED_UP = ['txt', 'playlists'];
-const BACKUP_KINDS = /** @type {BackupKind[]} */ (['videoConversion', 'replayGain']);
+const BACKUP_KINDS = /** @type {BackupKind[]} */ ([
+  'videoConversion',
+  'audioConversion',
+  'replayGain',
+]);
 
 /** Éléments, dans l'ordre d'affichage. */
 const KINDS = /** @type {NamingKind[]} */ ([
@@ -72,6 +91,7 @@ export function createPreferencesView({ modal, onSaved }) {
   let section = 'naming';
   const body = /** @type {HTMLElement} */ (modal.querySelector('[data-part="naming"]'));
   const backupsBody = /** @type {HTMLElement} */ (modal.querySelector('[data-part="backups"]'));
+  const warningsBody = /** @type {HTMLElement} */ (modal.querySelector('[data-part="warnings"]'));
   const status = /** @type {HTMLElement} */ (modal.querySelector('[data-part="status"]'));
   const saveButton = /** @type {HTMLButtonElement} */ (modal.querySelector('[data-action="save"]'));
   const resetButton = /** @type {HTMLButtonElement} */ (
@@ -109,9 +129,11 @@ export function createPreferencesView({ modal, onSaved }) {
     if (!draft) {
       body.replaceChildren(el('p', 'small text-body-secondary', t('details.loading')));
       backupsBody.replaceChildren();
+      warningsBody.replaceChildren();
       return;
     }
     renderBackups(draft);
+    renderWarnings(draft);
     const naming = draft.naming;
     const table = el('table', 'table table-sm align-middle mb-0 preferences-naming');
     const head = el('thead');
@@ -251,6 +273,60 @@ export function createPreferencesView({ modal, onSaved }) {
     backupsBody.replaceChildren(table);
   }
 
+  /**
+   * Tableau « avertissement → détecter » (ordre et liste donnés par le serveur).
+   * @param {Settings} settings
+   */
+  function renderWarnings(settings) {
+    const table = el('table', 'table table-sm align-middle mb-0 preferences-warnings');
+    const head = el('thead');
+    const headRow = el('tr');
+    for (const text of [t('preferences.warning'), t('preferences.detect')]) {
+      const th = el('th', 'small text-body-secondary fw-normal', text);
+      th.setAttribute('scope', 'col');
+      headRow.append(th);
+    }
+    head.append(headRow);
+    const rows = el('tbody');
+    for (const type of Object.keys(defaults?.warnings ?? settings.warnings)) {
+      const tr = el('tr');
+      const label = el('th', 'fw-normal');
+      label.setAttribute('scope', 'row');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'bi me-2 text-warning');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', `/img/vendor/bootstrap-icons/icons.svg#${warningIcon(type)}`);
+      svg.append(use);
+      label.append(svg, el('span', '', warningLabel(type)));
+      const cell = el('td', 'text-nowrap');
+      const wrap = el('div', 'form-check form-switch mb-0');
+      const toggle = /** @type {HTMLInputElement} */ (el('input', 'form-check-input'));
+      toggle.type = 'checkbox';
+      toggle.role = 'switch';
+      toggle.id = `warning-${type.replace(':', '-')}`;
+      toggle.checked = settings.warnings[type] !== false;
+      toggle.disabled = busy;
+      toggle.setAttribute('aria-label', warningLabel(type));
+      toggle.addEventListener('change', () => {
+        settings.warnings[type] = toggle.checked;
+        render();
+      });
+      const text = el(
+        'label',
+        'form-check-label small',
+        t(toggle.checked ? 'common.yes' : 'common.no'),
+      );
+      text.setAttribute('for', toggle.id);
+      wrap.append(toggle, text);
+      cell.append(wrap);
+      tr.append(label, cell);
+      rows.append(tr);
+    }
+    table.append(head, rows);
+    warningsBody.replaceChildren(table);
+  }
+
   async function load() {
     draft = null;
     invalid = null;
@@ -301,7 +377,8 @@ export function createPreferencesView({ modal, onSaved }) {
   resetButton.addEventListener('click', () => {
     if (!defaults || !draft) return;
     if (section === 'naming') draft.naming = structuredClone(defaults.naming);
-    else draft.backups = structuredClone(defaults.backups);
+    else if (section === 'backups') draft.backups = structuredClone(defaults.backups);
+    else draft.warnings = structuredClone(defaults.warnings);
     invalid = null;
     message = null;
     render();

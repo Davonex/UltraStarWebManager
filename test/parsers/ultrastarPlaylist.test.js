@@ -116,3 +116,93 @@ describe('ajout / retrait d’une chanson', () => {
     assert.equal(formatPlaylistEntry({ artist: ' Adé ', title: 'Insomnies ' }), 'Adé : Insomnies');
   });
 });
+
+describe('exactEntryKey', () => {
+  it('casse ignorée, accents et ponctuation comptés (comme UltraStar Deluxe)', async () => {
+    const { exactEntryKey } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const key = (/** @type {string} */ a, /** @type {string} */ t) =>
+      exactEntryKey({ artist: a, title: t });
+    assert.equal(key('Charles Aznavour', 'LA BOHÈME'), key('charles aznavour ', 'La Bohème'));
+    assert.notEqual(key('Charles Aznavour', 'La Boheme'), key('Charles Aznavour', 'La Bohème'));
+    // é composé ou décomposé : identique
+    assert.equal(key('A', 'Bohème'), key('A', 'Bohème'));
+  });
+});
+
+describe('writePlaylistEntries', () => {
+  it('garde l’en-tête, met à jour le nom et le nombre, remplace les chansons, CRLF gardé', async () => {
+    const { writePlaylistEntries } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const text = [
+      '######',
+      '#Ultrastar Deluxe Playlist Format v1.0',
+      '#Playlist "Tout" with 3 Songs.',
+      '#Name: Tout',
+      '#Songs:',
+      'A : 1',
+      '# commentaire perdu',
+      'B : 2',
+      'C : 3',
+      '',
+    ].join('\r\n');
+    assert.equal(
+      writePlaylistEntries(text, {
+        name: 'Toutes',
+        entries: [
+          { artist: 'B', title: '2' },
+          { artist: 'D', title: '4 : bis' },
+        ],
+      }),
+      [
+        '######',
+        '#Ultrastar Deluxe Playlist Format v1.0',
+        '#Playlist "Tout" with 2 Songs.',
+        '#Name: Toutes',
+        '#Songs:',
+        'B : 2',
+        'D : 4 : bis',
+        '',
+      ].join('\r\n'),
+    );
+    assert.equal(
+      writePlaylistEntries('', { name: 'N', entries: [{ artist: 'A', title: 'T' }] }),
+      '#Name: N\nA : T\n',
+    );
+  });
+});
+
+describe('isValidPlaylistEntry', () => {
+  it('refuse vide, saut de ligne, « : » dans l’artiste, commentaire', async () => {
+    const { isValidPlaylistEntry } = await import('../../src/parsers/ultrastarPlaylist.js');
+    assert.equal(isValidPlaylistEntry({ artist: 'A', title: 'T : x' }), true);
+    for (const bad of [
+      null,
+      { artist: '', title: 'T' },
+      { artist: 'A', title: 'T\nB' },
+      { artist: 'A : B', title: 'T' },
+      { artist: '#A', title: 'T' },
+      { artist: 1, title: 'T' },
+    ]) {
+      assert.equal(isValidPlaylistEntry(bad), false, JSON.stringify(bad));
+    }
+  });
+});
+
+describe('repairPlaylistLines', () => {
+  it('comparaison exacte : la ligne correcte voisine n’est pas touchée', async () => {
+    const { repairPlaylistLines } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const text =
+      'Charles Aznavour : La Boheme\r\nCharles Aznavour : La Bohème\r\nBourvil : Un clair de lune Ã  Maubeuge\r\n';
+    const result = repairPlaylistLines(text, [
+      { from: { artist: 'Charles Aznavour', title: 'La Boheme' }, to: null },
+      {
+        from: { artist: 'Bourvil', title: 'Un clair de lune Ã  Maubeuge' },
+        to: { artist: 'Bourvil', title: 'Un clair de lune à Maubeuge' },
+      },
+    ]);
+    assert.equal(
+      result.text,
+      'Charles Aznavour : La Bohème\r\nBourvil : Un clair de lune à Maubeuge\r\n',
+    );
+    assert.deepEqual([result.replaced, result.removed], [1, 1]);
+  });
+});

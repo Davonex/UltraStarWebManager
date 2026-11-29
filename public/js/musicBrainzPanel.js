@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Fenêtre « MusicBrainz », ouverte par le bouton à côté du titre « Informations » de la
+ * Fenêtre « MusicBrainz · Discogs », ouverte par le bouton à côté du titre « Informations » de la
  * fenêtre info (niveau écriture). Elle remplace un moment la fenêtre info (Bootstrap
  * n'empile pas les fenêtres), qui se rouvre à la fermeture.
  *
@@ -12,10 +12,26 @@
  *    titre suivis par les autres .txt du dossier et les playlists). Artiste et titre ne sont
  *    jamais cochés d'office.
  *
+ * Deux sources au choix (boutons en haut, dernier choix retenu dans le navigateur) :
+ * - MusicBrainz : langue des paroles, mais année parfois celle d'une compilation ;
+ * - Discogs : année de première sortie (master), styles et genres ; pas de langue ;
+ *   demande DISCOGS_TOKEN dans le .env.
+ *
  * @module musicBrainzPanel
  */
-import { ApiError, getMusicBrainzSuggestion, searchMusicBrainz, updateSongHeaders } from './api.js';
+import {
+  ApiError,
+  coverPreviewUrl,
+  coverUrl,
+  getDiscogsSuggestion,
+  getMusicBrainzSuggestion,
+  searchDiscogs,
+  searchMusicBrainz,
+  setSongCover,
+  updateSongHeaders,
+} from './api.js';
 import { t } from './i18n.js';
+import { sourceLogo } from './sourceLogos.js';
 
 /** @typedef {import('./api.js').Song} Song */
 /** @typedef {import('./api.js').MbCandidate} MbCandidate */
@@ -23,6 +39,50 @@ import { t } from './i18n.js';
 /** @typedef {'searching' | 'candidates' | 'loading' | 'suggestion' | 'saving' | 'failed'} Phase */
 
 const ICONS = '/img/vendor/bootstrap-icons/icons.svg';
+
+/** @typedef {'musicbrainz' | 'discogs'} Source */
+
+/** Sources : nom affiché, appels d'API et lien vers la fiche. */
+const SOURCES = Object.freeze({
+  musicbrainz: {
+    name: 'MusicBrainz',
+    search: searchMusicBrainz,
+    suggest: getMusicBrainzSuggestion,
+    /** @param {string} id */
+    url: (id) => `https://musicbrainz.org/recording/${encodeURIComponent(id)}`,
+  },
+  discogs: {
+    name: 'Discogs',
+    search: searchDiscogs,
+    suggest: getDiscogsSuggestion,
+    /** « master:123 » → https://www.discogs.com/master/123. @param {string} id */
+    url: (id) => {
+      const [type, number] = id.split(':');
+      return `https://www.discogs.com/${type === 'release' ? 'release' : 'master'}/${encodeURIComponent(number ?? '')}`;
+    },
+  },
+});
+
+/** Clé du dernier choix de source (préférence de ce navigateur). */
+const SOURCE_KEY = 'usm.lookupSource';
+
+/** @returns {Source} */
+function savedSource() {
+  try {
+    return globalThis.localStorage?.getItem(SOURCE_KEY) === 'discogs' ? 'discogs' : 'musicbrainz';
+  } catch {
+    return 'musicbrainz';
+  }
+}
+
+/** @param {Source} source */
+function saveSource(source) {
+  try {
+    globalThis.localStorage?.setItem(SOURCE_KEY, source);
+  } catch {
+    // stockage indisponible : le choix n'est simplement pas retenu
+  }
+}
 
 /**
  * @param {string} tag
@@ -77,7 +137,7 @@ function errorText(error) {
  *   À la fermeture : la chanson (à jour si des valeurs ont été appliquées) et le résultat.
  */
 /**
- * @typedef {{ backup: string | null,
+ * @typedef {{ backup: string | null, coverBackup?: string | null,
  *   related?: { updated: { txtFile: string }[], failed: { txtFile: string }[] },
  *   playlists?: { updated: { file: string }[], failed: { file: string }[] } }} Applied
  */
@@ -90,22 +150,32 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
   /**
    * @type {{
    *   phase: Phase,
+   *   source: Source,
    *   song: Song | null,
    *   candidates: MbCandidate[],
    *   chosen: MbCandidate | null,
    *   suggestion: MbSuggestion | null,
-   *   pick: { artist: boolean, title: boolean, year: boolean, languages: Set<string>, genres: Set<string> },
+   *   pick: { artist: boolean, title: boolean, year: boolean, cover: boolean,
+   *     languages: Set<string>, genres: Set<string> },
    *   error: string | null,
    *   applied: Applied | null,
    * }}
    */
   const state = {
     phase: 'searching',
+    source: savedSource(),
     song: null,
     candidates: [],
     chosen: null,
     suggestion: null,
-    pick: { artist: false, title: false, year: false, languages: new Set(), genres: new Set() },
+    pick: {
+      artist: false,
+      title: false,
+      year: false,
+      cover: false,
+      languages: new Set(),
+      genres: new Set(),
+    },
     error: null,
     applied: null,
   };
@@ -122,8 +192,9 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     Object.assign(state, { phase: 'searching', error: null, candidates: [] });
     render();
     try {
-      const { data } = await searchMusicBrainz(song.id);
-      if (state.song !== song) return;
+      const source = state.source;
+      const { data } = await SOURCES[source].search(song.id);
+      if (state.song !== song || state.source !== source) return;
       Object.assign(state, { phase: 'candidates', candidates: data.candidates });
     } catch (error) {
       Object.assign(state, { phase: 'failed', error: errorText(error) });
@@ -138,8 +209,8 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     Object.assign(state, { phase: 'loading', chosen: candidate, error: null });
     render();
     try {
-      const { data } = await getMusicBrainzSuggestion(song.id, candidate);
-      if (state.song !== song) return;
+      const { data } = await SOURCES[state.source].suggest(song.id, candidate);
+      if (state.song !== song || state.chosen !== candidate) return;
       const suggestion = data.suggestion;
       // Coché d'office seulement ce qui manque dans la chanson.
       const firstLanguage = suggestion.languages[0]?.name;
@@ -148,6 +219,8 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
         artist: false, // jamais coché d'office : renomme aussi dans les playlists
         title: false,
         year: song.year === null && suggestion.year !== null,
+        // Pochette : cochée d'office seulement si la chanson n'en a pas.
+        cover: !song.files.cover && Boolean(suggestion.cover),
         languages: new Set(song.languages.length === 0 && firstLanguage ? [firstLanguage] : []),
         genres: new Set(song.genres.length === 0 && firstGenre ? [firstGenre] : []),
       };
@@ -179,19 +252,43 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     return values;
   }
 
+  /** Pochette cochée (adresse), ou null. */
+  const pickedCover = () => (state.pick.cover && state.suggestion?.cover?.url) || null;
+
   async function apply() {
     const song = state.song;
     const values = pickedValues();
-    if (!song || Object.keys(values).length === 0) return;
+    const cover = pickedCover();
+    if (!song || (Object.keys(values).length === 0 && !cover)) return;
     state.phase = 'saving';
     render();
     try {
-      const { data } = await updateSongHeaders(song.id, {
-        values,
-        expectedModifiedAt: song.modifiedAt,
-      });
-      state.song = data.song;
-      state.applied = { backup: data.backup, related: data.related, playlists: data.playlists };
+      /** @type {Applied} */
+      let applied = { backup: null };
+      let current = song;
+      if (Object.keys(values).length > 0) {
+        const { data } = await updateSongHeaders(song.id, {
+          values,
+          expectedModifiedAt: song.modifiedAt,
+        });
+        current = data.song;
+        applied = { backup: data.backup, related: data.related, playlists: data.playlists };
+      }
+      // Pochette après les en-têtes : son nom suit l'artiste et le titre éventuellement corrigés.
+      if (cover) {
+        const { data } = await setSongCover(current.id, {
+          url: cover,
+          expectedModifiedAt: current.modifiedAt,
+        });
+        current = data.song;
+        applied = {
+          ...applied,
+          backup: applied.backup ?? data.backup,
+          coverBackup: data.coverBackup,
+        };
+      }
+      state.song = current;
+      state.applied = applied;
       close(); // la fenêtre info se rouvre avec le message de réussite
     } catch (error) {
       Object.assign(state, { phase: 'suggestion', error: errorText(error) });
@@ -222,14 +319,15 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
   /**
    * Ligne « champ : valeur actuelle → propositions ».
    * @param {string} label
-   * @param {string} currentValue
+   * @param {string | Node} currentValue  Texte, ou miniature pour la pochette.
    * @param {Node[]} proposals
    */
   function row(label, currentValue, proposals) {
     const tr = el('tr');
     const th = el('th', 'fw-semibold', label);
     th.setAttribute('scope', 'row');
-    const now = el('td', 'text-body-secondary', currentValue || '—');
+    const now = el('td', 'text-body-secondary');
+    now.append(currentValue || '—');
     const next = el('td');
     if (proposals.length === 0) {
       next.append(el('span', 'text-body-secondary', t('musicbrainz.nothing')));
@@ -240,6 +338,39 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     return tr;
   }
 
+  /**
+   * Miniature d'une pochette.
+   * @param {string | null} src
+   * @param {string} alt
+   */
+  function thumbnail(src, alt) {
+    if (!src) return el('span', 'text-body-secondary', t('musicbrainz.noCover'));
+    const img = /** @type {HTMLImageElement} */ (el('img', 'mb-cover rounded'));
+    img.src = src;
+    img.alt = alt;
+    img.loading = 'lazy';
+    return img;
+  }
+
+  /**
+   * Pochette actuelle et proposée (case à cocher, dimensions si connues).
+   * @returns {Node[]}
+   */
+  function coverProposal() {
+    const { song, suggestion, pick } = state;
+    if (!song || !suggestion?.cover) return [];
+    const { url, width, height } = suggestion.cover;
+    const label = width && height ? `${width} × ${height}` : t('musicbrainz.coverProposed');
+    const proposed = el('div', 'd-flex flex-column align-items-start gap-1');
+    proposed.append(
+      thumbnail(coverPreviewUrl(url), SOURCES[state.source].name),
+      checkbox(label, pick.cover, (on) => {
+        pick.cover = on;
+      }),
+    );
+    return [proposed];
+  }
+
   /** @returns {Node[]} */
   function renderSuggestion() {
     const { song, suggestion, chosen, pick } = state;
@@ -248,7 +379,7 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     const link = /** @type {HTMLAnchorElement} */ (
       el('a', '', `${chosen.artist} – ${chosen.title}`)
     );
-    link.href = `https://musicbrainz.org/recording/${encodeURIComponent(chosen.id)}`;
+    link.href = SOURCES[state.source].url(chosen.id);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.append(' ', icon('box-arrow-up-right'));
@@ -257,7 +388,7 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     const table = el('table', 'table table-sm align-middle mb-2 mb-table');
     const head = el('thead');
     const headRow = el('tr');
-    for (const text of ['', t('musicbrainz.current'), t('musicbrainz.proposed')]) {
+    for (const text of ['', t('musicbrainz.current'), SOURCES[state.source].name]) {
       const th = el('th', 'small text-body-secondary fw-normal', text);
       th.setAttribute('scope', 'col');
       headRow.append(th);
@@ -303,8 +434,14 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
             ],
       ),
       row(
+        t('musicbrainz.cover'),
+        thumbnail(coverUrl(song), t('musicbrainz.current')),
+        coverProposal(),
+      ),
+      row(
         t('filters.language'),
         song.languages.join(', '),
+        // Discogs ne renseigne pas la langue : la ligne le dit (« aucune proposition »).
         suggestion.languages.map((l) =>
           checkbox(l.name, pick.languages.has(l.name), (on) => {
             if (on) pick.languages.add(l.name);
@@ -325,7 +462,7 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     );
     table.append(head, rows);
 
-    const count = Object.keys(pickedValues()).length;
+    const count = Object.keys(pickedValues()).length + (pickedCover() ? 1 : 0);
     const actions = el('div', 'd-flex flex-wrap gap-2');
     const applyButton = button(t('musicbrainz.apply', { count }), 'btn-primary', apply, 'check2');
     applyButton.disabled = count === 0 || state.phase === 'saving';
@@ -348,7 +485,7 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
   function renderCandidates() {
     if (state.candidates.length === 0) {
       return [
-        el('p', 'small mb-2', t('musicbrainz.noResult')),
+        el('p', 'small mb-2', t('musicbrainz.noResult', { source: SOURCES[state.source].name })),
         button(t('musicbrainz.cancel'), 'btn-outline-secondary', close),
       ];
     }
@@ -363,7 +500,7 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
       const meta = [
         candidate.album,
         candidate.year,
-        t('musicbrainz.score', { score: candidate.score }),
+        candidate.score === undefined ? null : t('musicbrainz.score', { score: candidate.score }),
       ]
         .filter((v) => v !== null && v !== '')
         .join(' · ');
@@ -380,11 +517,47 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     ];
   }
 
+  /**
+   * Boutons « MusicBrainz | Discogs » : changer de source relance la recherche.
+   * @returns {HTMLElement}
+   */
+  function sourceSwitch() {
+    const group = el('div', 'btn-group btn-group-sm mb-3');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t('lookup.source'));
+    const busy = ['searching', 'loading', 'saving'].includes(state.phase);
+    for (const source of /** @type {Source[]} */ (['musicbrainz', 'discogs'])) {
+      const active = state.source === source;
+      const node = button(
+        '',
+        `${active ? 'btn-primary' : 'btn-outline-primary'} d-inline-flex align-items-center gap-1`,
+        () => {
+          if (active) return;
+          state.source = source;
+          saveSource(source);
+          Object.assign(state, { chosen: null, suggestion: null });
+          search();
+        },
+      );
+      // Logo + nom ; sur téléphone, le logo seul (nom dans l'aria-label et l'infobulle).
+      node.append(sourceLogo(source), el('span', 'd-none d-sm-inline', SOURCES[source].name));
+      node.title = SOURCES[source].name;
+      node.setAttribute('aria-label', SOURCES[source].name);
+      node.disabled = busy && !active;
+      node.setAttribute('aria-pressed', String(active));
+      group.append(node);
+    }
+    return group;
+  }
+
   function render() {
     const song = state.song;
     subtitle.textContent = song ? [song.artist, song.title].filter(Boolean).join(' – ') : '';
     /** @type {Node[]} */
-    const content = [];
+    const content = [
+      sourceSwitch(),
+      el('p', 'small text-body-secondary mb-2', t(`lookup.about.${state.source}`)),
+    ];
     if (state.error) {
       const alert = el('div', 'alert alert-danger py-2 small mb-2', state.error);
       alert.setAttribute('role', 'alert');
@@ -392,7 +565,9 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
     }
     switch (state.phase) {
       case 'searching':
-        content.push(el('p', 'small mb-0', t('musicbrainz.searching')));
+        content.push(
+          el('p', 'small mb-0', t('musicbrainz.searching', { source: SOURCES[state.source].name })),
+        );
         break;
       case 'failed':
         content.push(

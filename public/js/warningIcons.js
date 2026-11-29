@@ -25,6 +25,8 @@ const ICON_BY_CODE = Object.freeze({
   VIDEO_TOO_LARGE: 'badge-4k',
   VIDEO_IS_AUDIO: 'link-45deg',
   REPLAYGAIN_MISSING: 'soundwave',
+  AUDIO_NOT_MP3: 'file-earmark-music',
+  FORMAT_OUTDATED: 'file-earmark-arrow-up',
   NAMING: 'input-cursor-text',
 });
 
@@ -32,6 +34,7 @@ const ICON_BY_CODE = Object.freeze({
 const ICON_BY_HEADER = Object.freeze({
   YEAR: 'calendar3',
   LANGUAGE: 'globe2',
+  EDITION: 'collection',
 });
 
 /**

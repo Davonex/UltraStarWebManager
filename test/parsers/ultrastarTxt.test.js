@@ -14,6 +14,20 @@ import {
 const fixture = (/** @type {string} */ name) =>
   readFile(new URL(`../fixtures/${name}`, import.meta.url));
 
+/**
+ * Sans « format antérieur à 1.1 » ni « #EDITION manquant » (présents dans presque toutes les
+ * fixtures, testés à part).
+ * @template {{ code: string }} W
+ * @param {W[]} warnings
+ * @returns {W[]}
+ */
+const withoutFormat = (warnings) =>
+  warnings.filter(
+    (w) =>
+      w.code !== 'FORMAT_OUTDATED' &&
+      !(w.code === 'MISSING_HEADER' && /** @type {any} */ (w).params?.header === 'EDITION'),
+  );
+
 describe('parseUltrastarTxt — fichier simple', async () => {
   const song = parseUltrastarTxt(await fixture('simple-utf8.txt'));
 
@@ -45,7 +59,7 @@ describe('parseUltrastarTxt — fichier simple', async () => {
   });
 
   it('ne signale aucun problème', () => {
-    assert.deepEqual(song.warnings, []);
+    assert.deepEqual(withoutFormat(song.warnings), []);
     assert.equal(song.encoding, 'utf-8');
   });
 });
@@ -92,12 +106,12 @@ describe('parseUltrastarTxt — cas dégradés', () => {
     );
     assert.equal(song.meta.title, 'A');
     assert.equal(song.stats.notes, 1);
-    assert.deepEqual(song.warnings, []);
+    assert.deepEqual(withoutFormat(song.warnings), []);
   });
 
   it('signale les en-têtes obligatoires manquants et la fin absente', () => {
     const song = parseUltrastarTxt(': 0 1 1 la\n');
-    const codes = song.warnings.map((w) => `${w.code}:${w.params?.header ?? ''}`);
+    const codes = withoutFormat(song.warnings).map((w) => `${w.code}:${w.params?.header ?? ''}`);
     assert.ok(codes.includes('MISSING_HEADER:TITLE'));
     assert.ok(codes.includes('MISSING_HEADER:ARTIST'));
     assert.ok(codes.includes('MISSING_END:'));
@@ -107,7 +121,7 @@ describe('parseUltrastarTxt — cas dégradés', () => {
     const song = parseUltrastarTxt(
       '#TITLE:A\n#ARTIST:B\n#MP3:a.mp3\n#YEAR:1990\n#LANGUAGE:French\n#BPM:x\n: 0 1 1 la\n',
     );
-    assert.deepEqual(song.warnings, [
+    assert.deepEqual(withoutFormat(song.warnings), [
       {
         code: 'MISSING_HEADER',
         message: 'Missing or invalid #BPM header',
@@ -178,7 +192,7 @@ describe('avertissement d’encodage (format 1.1.0 : UTF-8 sans BOM)', () => {
   const SONG =
     '#TITLE:Été\n#ARTIST:A\n#MP3:a.mp3\n#YEAR:1990\n#LANGUAGE:French\n#BPM:300\n: 0 1 0 la\nE\n';
   /** @param {import('../../src/parsers/ultrastarTxt.js').ParsedSong} song */
-  const codes = (song) => song.warnings.map((w) => w.code);
+  const codes = (song) => withoutFormat(song.warnings).map((w) => w.code);
 
   it('UTF-8 sans BOM : aucun avertissement', () => {
     assert.deepEqual(codes(parseUltrastarTxt(Buffer.from(SONG, 'utf8'))), []);
@@ -187,7 +201,9 @@ describe('avertissement d’encodage (format 1.1.0 : UTF-8 sans BOM)', () => {
   it('Windows-1252 : ENCODING_NOT_UTF8', () => {
     const song = parseUltrastarTxt(Buffer.from(SONG, 'latin1'));
     assert.deepEqual(codes(song), ['ENCODING_NOT_UTF8']);
-    assert.deepEqual(song.warnings[0].params, { encoding: 'windows-1252' });
+    assert.deepEqual(song.warnings.find((w) => w.code === 'ENCODING_NOT_UTF8')?.params, {
+      encoding: 'windows-1252',
+    });
   });
 
   it('UTF-8 avec BOM : ENCODING_UTF8_BOM', () => {
@@ -205,7 +221,7 @@ describe('avertissement d’encodage (format 1.1.0 : UTF-8 sans BOM)', () => {
   });
 });
 
-describe('avertissements #YEAR et #LANGUAGE', () => {
+describe('avertissements #YEAR, #LANGUAGE et #EDITION', () => {
   const BASE = '#TITLE:A\n#ARTIST:B\n#MP3:a.mp3\n#BPM:300\n';
   /** @param {string} headers */
   const missing = (headers) =>
@@ -214,14 +230,29 @@ describe('avertissements #YEAR et #LANGUAGE', () => {
       .map((w) => w.params?.header);
 
   it('signalés quand ils manquent', () => {
-    assert.deepEqual(missing(''), ['YEAR', 'LANGUAGE']);
+    assert.deepEqual(missing(''), ['YEAR', 'LANGUAGE', 'EDITION']);
   });
 
-  it('année invalide ou langue vide : signalées aussi', () => {
-    assert.deepEqual(missing('#YEAR:19xx\n#LANGUAGE: \n'), ['YEAR', 'LANGUAGE']);
+  it('année invalide, langue ou édition vide : signalées aussi', () => {
+    assert.deepEqual(missing('#YEAR:19xx\n#LANGUAGE: \n#EDITION:\n'), [
+      'YEAR',
+      'LANGUAGE',
+      'EDITION',
+    ]);
   });
 
   it('présents et valides : rien', () => {
-    assert.deepEqual(missing('#YEAR:1985\n#LANGUAGE:French\n'), []);
+    assert.deepEqual(missing('#YEAR:1985\n#LANGUAGE:French\n#EDITION:Années 80\n'), []);
+  });
+});
+
+describe('avertissement FORMAT_OUTDATED', () => {
+  it('sans #VERSION ou version < 1.1 ; rien en 1.1.0', () => {
+    const body = '#TITLE:T\n#ARTIST:A\n#MP3:a.mp3\n#BPM:300\n: 0 1 0 a\nE\n';
+    const of = (/** @type {string} */ text) =>
+      parseUltrastarTxt(text).warnings.filter((w) => w.code === 'FORMAT_OUTDATED');
+    assert.deepEqual(of(body)[0].params, { version: '' });
+    assert.deepEqual(of(`#VERSION:1.0.0\n${body}`)[0].params, { version: '1.0.0' });
+    assert.deepEqual(of(`#VERSION:1.1.0\n${body}`), []);
   });
 });

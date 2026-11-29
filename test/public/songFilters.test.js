@@ -12,6 +12,7 @@ import {
   normalizeText,
   sortSongs,
   toggleFacetValue,
+  warningMessageKey,
   warningType,
 } from '../../public/js/songFilters.js';
 
@@ -299,6 +300,21 @@ describe('sortSongs', () => {
     assert.equal(titles(sortSongs(songs, 'recent', 'fr'))[0], 'Ancienne modifiée');
   });
 
+  it('les plus chantées : passages, puis meilleur score ; jamais chantées à la fin', () => {
+    const songs = [
+      song({ title: 'Jamais', artist: 'A' }),
+      song({ title: 'Souvent', artist: 'B', timesPlayed: 7, bestScore: 5000 }),
+      song({ title: 'Souvent mieux', artist: 'C', timesPlayed: 7, bestScore: 9000 }),
+      song({ title: 'Une fois', artist: 'D', timesPlayed: 1 }),
+    ];
+    assert.deepEqual(titles(sortSongs(songs, 'played', 'fr')), [
+      'Souvent mieux',
+      'Souvent',
+      'Une fois',
+      'Jamais',
+    ]);
+  });
+
   it('par date de modification, sans modifier la liste d’origine', () => {
     const copy = [...SONGS];
     assert.deepEqual(titles(sortSongs(SONGS, 'recent', 'fr')).slice(0, 3), [
@@ -370,5 +386,18 @@ describe('facette « playlist »', () => {
     const params = criteriaToParams(criteria);
     assert.equal(params.toString(), 'playlist=Top+FR+80-90');
     assert.deepEqual(criteriaFromParams(params).playlist, ['Top FR 80-90']);
+  });
+});
+
+describe('warningMessageKey', () => {
+  it('ancien format sans #VERSION : texte dédié', () => {
+    assert.equal(warningMessageKey({ code: 'NO_NOTES', message: '' }), 'warnings.NO_NOTES');
+    const outdated = (/** @type {string} */ version) => ({
+      code: 'FORMAT_OUTDATED',
+      message: '',
+      params: { version },
+    });
+    assert.equal(warningMessageKey(outdated('')), 'warnings.FORMAT_LEGACY');
+    assert.equal(warningMessageKey(outdated('1.0.0')), 'warnings.FORMAT_OUTDATED');
   });
 });

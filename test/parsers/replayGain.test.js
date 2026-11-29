@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  audioContainer,
   buildId3WithReplayGain,
   formatGain,
   id3TagSize,
@@ -190,10 +191,39 @@ describe('buildId3WithReplayGain (écriture)', () => {
 
   it('refuse ID3v2.2 et la désynchronisation', () => {
     const v22 = Buffer.from([0x49, 0x44, 0x33, 2, 0, 0, 0, 0, 0, 0]);
-    assert.throws(() => buildId3WithReplayGain(v22, values), UnsupportedTagError);
+    assert.throws(
+      () => buildId3WithReplayGain(v22, values),
+      (error) => error instanceof UnsupportedTagError && error.kind === 'VERSION',
+    );
     const unsync = id3(3, []);
     unsync[5] = 0x80;
-    assert.throws(() => buildId3WithReplayGain(unsync, values), UnsupportedTagError);
+    assert.throws(() => buildId3WithReplayGain(unsync, values), { kind: 'UNSYNC' });
+  });
+
+  it('cadre vide (taille 0, ex. PRIV) : retiré, pas refusé ; cadre trop long : refusé', () => {
+    // Tag v2.3 : TIT2 « T », puis un PRIV vide, puis du remplissage
+    const tit2 = [...Buffer.from('TIT2'), 0, 0, 0, 2, 0, 0, 0, 0x54];
+    const priv = [...Buffer.from('PRIV'), 0, 0, 0, 0, 0, 0];
+    const body = [...tit2, ...priv, ...new Array(20).fill(0)];
+    const old = Uint8Array.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, body.length, ...body]);
+    const tag = buildId3WithReplayGain(old, values);
+    const text = Buffer.from(tag).toString('latin1');
+    assert.ok(text.includes('TIT2') && !text.includes('PRIV'));
+    assert.equal(parseId3ReplayGain(tag)?.trackGain, -2.54);
+    const long = Uint8Array.from(old);
+    long[17] = 200; // TIT2 annonce 200 octets
+    assert.throws(() => buildId3WithReplayGain(long, values), { kind: 'DAMAGED' });
+  });
+
+  it('faux MP3 : WAV (RIFF) après le tag ID3 reconnu', () => {
+    const tag = id3(3, []);
+    const riff = Buffer.from('RIFF\x8d\x0cB\x00WAVEfmt ', 'latin1');
+    assert.equal(audioContainer(Buffer.concat([tag, riff])), 'wav');
+    assert.equal(audioContainer(riff), 'wav');
+    assert.equal(
+      audioContainer(Buffer.concat([tag, Buffer.from([0xff, 0xfb, 0x90, 0x64])])),
+      'mpeg',
+    );
   });
 
   it('format du gain', () => {
