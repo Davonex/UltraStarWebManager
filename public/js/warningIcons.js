@@ -7,7 +7,7 @@
  */
 
 /** Icône par défaut, et celle de « Tous les avertissements ». */
-export const DEFAULT_WARNING_ICON = 'exclamation-triangle-fill';
+export const DEFAULT_WARNING_ICON = 'tools';
 
 /** Icône par code d'avertissement. */
 const ICON_BY_CODE = Object.freeze({

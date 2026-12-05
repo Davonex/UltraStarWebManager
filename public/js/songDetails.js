@@ -427,7 +427,9 @@ export function createSongDetailsView(
     for (const [rowIcon, label, value] of rows) {
       const row = el('div', 'details-row');
       const dt = el('dt');
-      dt.append(icon(rowIcon, 'bi details-row-icon'), el('span', '', label));
+      // Libellé masqué sur une carte étroite (icône seule) : gardé en infobulle.
+      dt.title = label;
+      dt.append(icon(rowIcon, 'bi details-row-icon'), el('span', 'details-row-label', label));
       const dd = el('dd');
       dd.append(value);
       row.append(dt, dd);
@@ -508,7 +510,9 @@ export function createSongDetailsView(
     if (song.isDuet) items.push(el('span', 'badge text-bg-info', t('songs.duet')));
     if (song.files.video) items.push(el('span', 'badge text-bg-dark', t('details.hasVideo')));
     if (song.warnings.length > 0) {
-      items.push(el('span', 'badge text-bg-warning', `⚠ ${song.warnings.length}`));
+      const warnings = el('span', 'badge text-bg-warning');
+      warnings.append(icon('tools', 'bi me-1'), String(song.warnings.length));
+      items.push(warnings);
     }
     badges.replaceChildren(...items);
   }
@@ -1661,7 +1665,7 @@ export function createSongDetailsView(
         : '—',
     );
     if (video.oversized) {
-      size.append(' ', icon('exclamation-triangle-fill', 'bi text-warning'));
+      size.append(' ', icon('tools', 'bi text-warning'));
       size.append(el('small', 'text-body-secondary', ` (${t('details.oversized')})`));
     }
     return [
@@ -1832,7 +1836,7 @@ export function createSongDetailsView(
     if (song.warnings.length > 0) {
       const block = el('section', 'details-section');
       const h = el('h3', 'details-heading text-warning');
-      h.append(icon('exclamation-triangle-fill'), el('span', '', t('details.warnings')));
+      h.append(icon('tools'), el('span', '', t('details.warnings')));
       const list = el('ul', 'details-warnings');
       // Le bloc de conversion vidéo va sous le premier avertissement vidéo (format ou taille).
       const videoWarning = song.warnings.find((w) => VIDEO_WARNINGS.has(w.code));

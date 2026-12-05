@@ -107,7 +107,11 @@ function warningLabel(type) {
  *   la recherche (playlists, niveau écriture).
  * @param {(key: FacetKey) => void} [handlers.onCreate]
  * @param {(key: FacetKey, selected: string[]) => FacetAction | null} [handlers.getFooterAction]
- *   Bouton entre « Effacer » et « Voir les résultats », selon la sélection (null : aucun).
+ *   Bouton entre « Tout désélectionner » et « Voir les résultats », selon la sélection.
+ * @param {(key: FacetKey, value: string) => string | null} [handlers.getOptionAlert]
+ *   Valeur qui demande de l'attention (playlist à réparer) : libellé du petit bouton rond
+ *   posé sur sa tuile, ou null.
+ * @param {(key: FacetKey, value: string) => void} [handlers.onOptionAlert]  Clic sur ce bouton.
  */
 export function createFiltersView(
   { form, modal },
@@ -119,6 +123,8 @@ export function createFiltersView(
     canCreate = () => false,
     onCreate = () => {},
     getFooterAction = () => null,
+    getOptionAlert = () => null,
+    onOptionAlert = () => {},
   },
 ) {
   /** @param {ParentNode} root @param {string} selector */
@@ -252,6 +258,23 @@ export function createFiltersView(
     count.textContent = option.count.toLocaleString();
     button.append(label, count);
     col.append(button);
+
+    // Petit bouton rond « à réparer » (à côté de la tuile, pas dedans : un bouton ne peut
+    // pas en contenir un autre).
+    const alert = getOptionAlert(key, option.value);
+    if (alert) {
+      col.classList.add('position-relative');
+      const fix = document.createElement('button');
+      fix.type = 'button';
+      fix.className = 'facet-option-alert song-flag is-warning';
+      fix.title = alert;
+      fix.setAttribute('aria-label', alert);
+      const icon = warningIconElement('*');
+      icon.setAttribute('class', 'bi'); // centrée dans le rond
+      fix.append(icon);
+      fix.addEventListener('click', () => onOptionAlert(key, option.value));
+      col.append(fix);
+    }
     return col;
   }
 

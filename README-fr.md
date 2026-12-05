@@ -9,10 +9,13 @@ local.
 Node.js + Express 5 côté serveur, Bootstrap 5 et modules ES natifs dans le navigateur (aucun
 framework, aucune étape de build).
 
+![UltraStarWebManager : menu, recherche, filtres et grille de pochettes (artiste, titre et année sur chaque pochette)](img/Accueil.png)
+
 ## Fonctionnalités
 
-- **Grille des chansons** avec pochettes, artiste et titre en surimpression, badges pour les
-  duos, les vidéos et les problèmes de fichiers.
+- **Grille des chansons** avec pochettes : artiste, titre et année en haut de chaque pochette,
+  icônes rondes pour les vidéos, les avertissements (icône outils) et les duos, et boutons pour la
+  fenêtre Info et les playlists.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
   accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos** et
@@ -35,7 +38,9 @@ framework, aucune étape de build).
 - **Playlists** : les fichiers `.upl` de `PLAYLIST_DIR` deviennent un filtre **Playlists**, chacun
   illustré par une mosaïque de ses premières pochettes. Pendant la lecture, le bouton **Playlists**
   de la barre du bas les liste, cochées quand elles contiennent la chanson : cocher l'ajoute,
-  décocher la retire (niveau écriture).
+  décocher la retire (niveau écriture) ; le bouton playlist de chaque pochette fait de même.
+  **Nouvelle playlist** (niveau écriture), dans le filtre Playlists, demande son nom et son nom de
+  fichier.
 - **MusicBrainz et Discogs** (niveau écriture) : chercher l'écriture exacte de **l'artiste et du
   titre**, **l'année, la langue et le genre** d'une chanson sur
   [MusicBrainz](https://musicbrainz.org/) ou [Discogs](https://www.discogs.com/) (année de
@@ -47,7 +52,7 @@ framework, aucune étape de build).
   duo, les **noms des chanteurs (P1 / P2)** dans la fenêtre Info pour les modifier sur place, en
   choisissant une valeur existante ou en en créant une ; sauvegarde datée, encodage d'origine
   conservé.
-- **Corrections en masse** (niveau écriture, bouton boîte à outils de la barre du haut) : simuler
+- **Corrections en masse** (niveau écriture, menu ☰ › _Corrections en masse_) : simuler
   d'abord, choisir les fichiers, puis appliquer avec une barre de progression. Outils :
   conversion en UTF-8 sans BOM ; conversion des vidéos en MP4 H.264 par lots en tâche de fond ;
   **conversion de la musique en MP3** (M4A, OGG, FLAC, WAV ou WAV renommé `.mp3` ; une ligne par
@@ -57,8 +62,8 @@ framework, aucune étape de build).
   mode relatif laissés de côté), avec la liste des changements de chaque fichier. Cet onglet
   n'apparaît que si l'avertissement **Format antérieur à 1.1** est activé dans Préférences ›
   Avertissements (désactivé par défaut). UltraStar World Party refuse les fichiers 1.1.0.
-- **Réparation des playlists** (niveau écriture, Corrections en masse › _Playlists_, ou la pastille
-  ⚠ à côté du filtre Playlists, qui compte les lignes sans chanson) : pour chaque ligne cassée,
+- **Réparation des playlists** (niveau écriture, Corrections en masse › _Playlists_, ou le petit bouton
+  rond outils sur la vignette d'une playlist dans le filtre Playlists, quand elle a des lignes sans chanson) : pour chaque ligne cassée,
   les chansons les plus proches sont proposées avec un score de ressemblance (accents,
   ponctuation, parenthèses, marque de duo et mots de liaison comme `feat.`, `&`, `et` ignorés ; la
   meilleure est choisie d'office à partir de 85 %). Choisir une suggestion ou **Autre chanson…**
@@ -85,7 +90,7 @@ framework, aucune étape de build).
   En bas de l'onglet Playlists, un lien discret **crée ou met à jour `all.upl`**, la playlist de
   toutes les chansons (une ligne par artiste/titre, écriture exacte, triées par artiste puis
   titre ; en-tête et nom conservés, sauvegarde avant), après avoir affiché le bilan.
-- **Préférences** (admin, bouton roue dentée de la barre du haut) : **norme de nommage** de chaque
+- **Préférences** (admin, menu ☰ › _Paramètres_) : **norme de nommage** de chaque
   élément (dossier, `.txt`, `.txt` de duo, audio, vidéo, pochette, fond, voix, instrumental), avec
   un interrupteur, un modèle modifiable comme `{artist} - {title} [CO]` et un exemple en direct ;
   **sauvegardes** ; **avertissements** détectés ou non.
@@ -97,10 +102,13 @@ framework, aucune étape de build).
   **journal** liste les avertissements et erreurs de la dernière session d'UltraStar Deluxe
   (`Error.log`), avec un lien vers chaque chanson concernée, et les scores dont la chanson n'est
   plus retrouvée (renommée ou supprimée).
+- **Paroles synchronisées** : toutes les phrases de la chanson, la syllabe chantée en surbrillance
+  au rythme de la musique, pour repérer un décalage ; tester un décalage de ± 10 / 50 ms, puis
+  l'appliquer à `#GAP` (niveau écriture).
 - Bouton **Actualiser** pour relire la bibliothèque sans redémarrer le serveur.
 - **Niveaux d'accès** pour le partage sur le réseau local : lecture (peut être publique) <
   écriture < admin.
-- Interface **anglaise et française**, adaptée au téléphone : barre du haut compacte (langue en drapeau), bouton « Filtres » qui déplie les
+- Interface **anglaise et française**, adaptée au téléphone : barre du haut compacte (logo et menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres avec la langue, connexion / déconnexion), bouton « Filtres » qui déplie les
   pastilles sur téléphone, zones tactiles de 44 px, bouton de lecture toujours visible sur écran tactile.
 
 ## Prérequis
@@ -152,9 +160,17 @@ Si `SONG_DIR` est vide, l'outil prend `SongDir1` du `config.ini` d'UltraStar Del
 
 ## Utilisation de l'interface
 
+**Barre du haut** — Le menu ☰ à gauche regroupe **À propos** (état du serveur, niveau d'accès et
+version, aussi ouvert par le logo à droite), **Corrections en masse**, le **journal d'UltraStar
+Deluxe** et les **Paramètres** (normes de nommage, sauvegardes, avertissements, langue), plus la
+connexion / déconnexion. Un point rouge sur le menu signale un serveur injoignable ou des playlists
+à réparer. Le champ de recherche est au milieu.
+
+![Le menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres et langue](img/menu.png)
+
 **Filtres** — Les puces ouvrent une fenêtre de tuiles (toucher pour choisir plusieurs valeurs).
 Plusieurs valeurs d'une même puce se combinent avec OU, des puces différentes avec ET : _French OU
-English, ET années 1990_. **Duos** et **⚠ Avertissements** s'activent ou se désactivent ;
+English, ET années 1990_. **Duos** et **Avertissements** s'activent ou se désactivent ;
 **Réinitialiser** efface tout sauf le tri. À côté du menu de tri : l'interrupteur **Vidéos** et le
 bouton **Actualiser** (niveau écriture).
 **Tri** : artiste, titre, année, **Ajoutées récemment** (date de création du dossier : un dossier
@@ -163,6 +179,8 @@ récemment** (dernière modification du `.txt`, y compris par cet outil) ou **Le
 (passages dans UltraStar Deluxe, puis meilleur score ; proposé quand `Ultrastar.db` est lisible).
 UltraStar Deluxe reconnaît une chanson à son artiste et à son titre : les renommer détache son
 historique.
+
+![Le filtre Décennie : tuiles avec les images de catégories d'UltraStar Deluxe et leur nombre de chansons](img/Filtres.png)
 
 **Images de catégories** — Avec `ULTRASTAR_DIR`, les tuiles et la fenêtre Info affichent les
 images d'UltraStar Deluxe ; sinon des initiales :
@@ -188,15 +206,32 @@ déplacer — un nouvel extrait commence à cet endroit. `Échap` arrête la lec
 l'extrait, à _temps de la chanson + `#VIDEOGAP`_ comme UltraStar Deluxe. Les navigateurs ne lisent
 pas `.avi`, `.mkv`, `.mpg` ni l'ancien MPEG-4 Part 2 : pas de vidéo pour ces chansons.
 
+![Une chanson en lecture : vidéo sans le son au-dessus de la barre de lecture, pochette jouée encadrée](img/Video.png)
+
 **Fenêtre Info** — Le bouton **(i)** en bas à gauche d'une pochette ouvre une fenêtre, relue dans
 le `.txt` à chaque ouverture : informations (langues, éditions, tags avec leurs images, année,
 créateur, chanteurs d'un duo), synchronisation (BPM, GAP, VIDEOGAP, début de l'extrait, medley,
 START/END), fichiers (✔ présent, ✘ absent) et version du format, statistiques (notes, phrases),
 avertissements et tous les autres en-têtes.
 
-**Avertissements** — Le badge ⚠ d'une pochette compte les problèmes trouvés dans son `.txt`
-(survoler, ou ouvrir la fenêtre Info). La puce **⚠ Avertissements** ouvre la liste des types
+![Fenêtre Info : pochette, badges année, duo, vidéo et avertissements, puis les informations modifiables](img/Infos.png)
+
+**Avertissements** — Une icône ronde **outils** sur une pochette (sous l'icône vidéo) signale des
+problèmes dans son `.txt` : la survoler pour la liste, ou ouvrir la fenêtre Info. La puce
+**Avertissements** ouvre la liste des types
 d'avertissement (avec **Tous les avertissements** en tête), chacun avec son nombre de chansons.
+
+![Avertissements d'une chanson dans la fenêtre Info, avec les boutons de conversion](img/Infos_correction.png)
+
+**Paroles** — Le bouton **Paroles** de la fenêtre Info joue la chanson entière et affiche toutes les
+phrases, la syllabe chantée en surbrillance au moment prévu par le fichier (BPM, `#GAP`) : un
+décalage avec la musique se voit tout de suite. Les boutons **Décalage testé** (−50, −10, +10,
++50 ms) déplacent la surbrillance sans rien écrire ; **Appliquer au GAP** (niveau écriture)
+enregistre le nouveau `#GAP`, avec sauvegarde avant. Cliquer sur une phrase la fait écouter
+depuis juste avant. Les notes dorées sont en jaune, le freestyle et le rap en italique ; les phrases
+d'un duo indiquent P1 ou P2.
+
+![Fenêtre Paroles : la phrase chantée en gras, sa syllabe en cours en surbrillance](img/Lyrics.png)
 
 **Playlists** — Indiquer dans `PLAYLIST_DIR` le dossier des playlists UltraStar (ou
 `ULTRASTAR_DIR`). Chaque fichier `.upl` (lignes `Artiste : Titre`) est relié à la bibliothèque par
@@ -364,8 +399,10 @@ selon ceux utilisés par le fichier ; la vidéo n'est pas touchée et peut ensui
 normalement. Quand une autre version de la chanson dans le même dossier (par exemple `[DUET]`) a
 déjà créé ce MP3, il est simplement réutilisé.
 
-**Corrections en masse** (niveau écriture) — Le bouton boîte à outils de la barre du haut ouvre
-la fenêtre des corrections en masse. Chaque outil fonctionne en trois temps :
+**Corrections en masse** (niveau écriture) — Le menu ☰ › _Corrections en masse_ ouvre
+la fenêtre des corrections en masse (son badge compte les lignes de playlist à réparer). Chaque outil fonctionne en trois temps :
+
+![Fenêtre des corrections en masse : un onglet par outil, ici ReplayGain après une simulation](img/Bulks_corrections.png)
 
 1. **Simuler** : liste les fichiers concernés ; rien n'est écrit.
 2. **Choisir** : tous les fichiers sont cochés ; décocher ceux à laisser.
@@ -394,6 +431,14 @@ Outils (un onglet chacun) :
   dans les sauvegardes avant l'écriture de son tag ID3. Traitement en tâche de fond par lots.
 - **Playlists** — réparation des lignes cassées, éditeur de playlist et mise à jour de `all.upl`
   (voir plus haut).
+- **Renommage** — renomme les dossiers et fichiers des chansons signalées « nommage », comme
+  **Renommer** dans la fenêtre Info : ancien → nouveau nom pour chaque dossier, par lots de 20, et
+  **Annuler ce renommage** juste après. Les chansons qui prendraient le même nom de dossier (souvent
+  des doublons) sont laissées à renommer à la main.
+- **Doublons** — rapport seulement : chansons présentes plusieurs fois (même artiste et même titre,
+  accents et casse ignorés ; un duo et sa version solo ne comptent pas). **Comparer** affiche les
+  exemplaires côte à côte et recommande celui à garder (audio présent, dossier normal, moins
+  d'avertissements, partition plus complète…).
 - **Format 1.1.0** — visible quand l'avertissement correspondant est activé (voir plus haut).
 
 Un seul lot ffmpeg tourne à la fois.
@@ -457,8 +502,8 @@ dans `BACKUP_DIR/renames/`, et **Annuler ce renommage** rétablit les noms et le
 à condition que rien n'ait changé entre-temps. Les playlists et les scores d'UltraStar Deluxe ne
 sont pas concernés.
 
-**Préférences** (admin) — Le bouton roue dentée de la barre du haut ouvre un menu dont chaque
-entrée ouvre sa fenêtre : **Norme de nommage**, **Sauvegardes** et **Avertissements**.
+**Préférences** (admin) — Le menu ☰ › _Paramètres_ liste les entrées, chacune
+ouvrant sa fenêtre : **Norme de nommage**, **Sauvegardes** et **Avertissements**.
 **Norme de nommage** liste chaque élément contrôlé par les avertissements de nommage : dossier,
 `.txt`, `.txt` de duo, audio, vidéo, pochette, fond, voix et instrumental. Pour chacun : une case
 pour activer ou non le contrôle, le modèle du nom attendu (`{artist}` et `{title}` viennent de
@@ -471,7 +516,7 @@ de fichiers Windows sont refusés.
 **Avertissements** liste chaque type d'avertissement (année absente, langue absente, édition
 absente, nommage, pas de ReplayGain, format antérieur à 1.1…) avec un interrupteur **Détecter** :
 un type désactivé n'est plus cherché et disparaît de la fenêtre Info, du filtre Avertissements et
-des compteurs ⚠ (la bibliothèque est relue à l'enregistrement).
+des icônes outils (la bibliothèque est relue à l'enregistrement).
 
 **Sauvegardes** liste ce qui est copié dans `BACKUP_DIR` avant une écriture. Les `.txt` et les
 playlists sont **toujours** sauvegardés (non réglable). Les sauvegardes de gros fichiers peuvent

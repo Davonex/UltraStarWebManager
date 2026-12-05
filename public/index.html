@@ -20,131 +20,138 @@
       Toute chaîne visible doit avoir un attribut data-i18n* (voir public/js/i18n.js).
     -->
     <nav class="navbar bg-body-tertiary border-bottom sticky-top">
-      <!-- Téléphone (< 576 px) : logo seul, état du serveur en pastille, rôle lu par les lecteurs
-           d'écran seulement (voir app.css, « Barre du haut sur téléphone ») -->
+      <!-- Première ligne : menu hamburger, recherche, logo (ouvre « À propos ») -->
       <div class="container-fluid gap-2 flex-nowrap app-navbar">
-        <span class="navbar-brand me-auto text-truncate d-flex align-items-center gap-2">
-          <img src="/img/favicon.svg" alt="" width="24" height="24" />
-          <span class="navbar-brand-text" data-i18n="app.title">UltraStarWebManager</span>
-        </span>
-        <span id="server-status" class="badge text-bg-secondary">Connecting…</span>
-        <span id="role-badge" class="badge text-bg-secondary" hidden></span>
-        <!-- Préférences (admin) : menu, chaque entrée ouvre sa fenêtre (public/js/preferencesView.js) -->
-        <div id="preferences-menu" class="dropdown" hidden>
+        <!-- Menu principal (hamburger) : tout ce qui était dans la barre (public/js/main.js) -->
+        <div class="dropdown">
           <button
-            id="preferences-button"
+            id="main-menu-button"
             type="button"
-            class="btn btn-sm btn-outline-secondary"
-            title="Preferences"
-            aria-label="Preferences"
+            class="btn btn-outline-secondary main-menu-button position-relative"
+            title="Menu"
+            aria-label="Menu"
             aria-expanded="false"
-            data-i18n-title="preferences.title"
-            data-i18n-aria-label="preferences.title"
+            data-i18n-title="nav.menu"
+            data-i18n-aria-label="nav.menu"
             data-bs-toggle="dropdown"
           >
-            <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#gear" /></svg>
+            <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#list" /></svg>
+            <!-- Point rouge : serveur injoignable -->
+            <span class="main-menu-alert" data-part="alert" hidden></span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end">
+          <ul id="main-menu" class="dropdown-menu main-menu">
             <li>
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#about-modal">
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#info-lg" /></svg>
+                <span data-i18n="about.menu">About</span>
+              </button>
+            </li>
+            <li data-requires="write"><hr class="dropdown-divider" /></li>
+            <li>
+              <button
+                id="bulk-button"
+                type="button"
+                class="dropdown-item d-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#bulk-modal"
+                hidden
+              >
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
+                <span data-i18n="bulk.title">Bulk corrections</span>
+                <!-- Lignes de playlist à réparer -->
+                <span data-part="count" class="badge rounded-pill text-bg-warning ms-auto" hidden></span>
+              </button>
+            </li>
+            <li>
+              <!-- Journal d'UltraStar Deluxe (public/js/usdxLogView.js), si ULTRASTAR_DIR est configuré -->
+              <button
+                id="usdx-log-button"
+                type="button"
+                class="dropdown-item d-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#usdx-log-modal"
+                hidden
+              >
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#journal-text" /></svg>
+                <span data-i18n="usdxLog.open">UltraStar Deluxe log</span>
+                <span data-part="count" class="badge rounded-pill text-bg-danger ms-auto" hidden></span>
+              </button>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><h6 class="dropdown-header" data-i18n="nav.settings">Settings</h6></li>
+            <!-- Préférences (admin) : chaque entrée ouvre sa partie (public/js/preferencesView.js) -->
+            <li data-requires="admin" hidden>
               <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-preferences-section="naming">
                 <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#input-cursor-text" /></svg>
                 <span data-i18n="preferences.namingMenu">Naming rules</span>
               </button>
             </li>
-            <li>
+            <li data-requires="admin" hidden>
               <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-preferences-section="backups">
                 <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#archive" /></svg>
                 <span data-i18n="preferences.backupsMenu">Backups</span>
               </button>
             </li>
-            <li>
+            <li data-requires="admin" hidden>
               <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-preferences-section="warnings">
-                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#exclamation-triangle-fill" /></svg>
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
                 <span data-i18n="preferences.warningsMenu">Warnings</span>
+              </button>
+            </li>
+            <!-- Langue : une entrée par langue, la langue en cours cochée (public/js/languageSelector.js) -->
+            <li id="language-menu"></li>
+            <li data-part="auth-divider"><hr class="dropdown-divider" /></li>
+            <li>
+              <button id="login-button" type="button" class="dropdown-item d-flex align-items-center gap-2" hidden>
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#box-arrow-in-right" /></svg>
+                <span data-i18n="auth.signInHint">Sign in</span>
+              </button>
+            </li>
+            <li>
+              <button id="logout-button" type="button" class="dropdown-item d-flex align-items-center gap-2" hidden>
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#box-arrow-right" /></svg>
+                <span data-i18n="auth.logout">Sign out</span>
               </button>
             </li>
           </ul>
         </div>
-        <button
-          id="bulk-button"
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          title="Bulk corrections"
-          aria-label="Bulk corrections"
-          data-i18n-title="bulk.title"
-          data-i18n-aria-label="bulk.title"
-          data-bs-toggle="modal"
-          data-bs-target="#bulk-modal"
-          hidden
-        >
-          <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
-        </button>
-        <!-- Journal d'UltraStar Deluxe (public/js/usdxLogView.js), si ULTRASTAR_DIR est configuré -->
-        <button
-          id="usdx-log-button"
-          type="button"
-          class="btn btn-sm btn-outline-secondary position-relative"
-          title="UltraStar Deluxe log"
-          aria-label="UltraStar Deluxe log"
-          data-i18n-title="usdxLog.open"
-          data-i18n-aria-label="usdxLog.open"
-          data-bs-toggle="modal"
-          data-bs-target="#usdx-log-modal"
-          hidden
-        >
-          <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#journal-text" /></svg>
-          <span data-part="count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger" hidden></span>
-        </button>
-        <button
-          id="login-button"
-          type="button"
-          class="btn btn-sm btn-outline-primary"
-          title="Sign in"
-          aria-label="Sign in"
-          data-i18n-title="auth.signInHint"
-          data-i18n-aria-label="auth.signInHint"
-          hidden
-        >
-          <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#box-arrow-in-right" /></svg>
-        </button>
-        <button
-          id="logout-button"
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          title="Sign out"
-          aria-label="Sign out"
-          data-i18n-title="auth.logout"
-          data-i18n-aria-label="auth.logout"
-          hidden
-        >
-          <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#box-arrow-right" /></svg>
-        </button>
-        <select
-          id="language-select"
-          class="form-select form-select-sm w-auto"
-          aria-label="Language"
-          data-i18n-aria-label="nav.language"
-          data-i18n-title="nav.language"
-        ></select>
-      </div>
-    </nav>
-
-    <main class="container-fluid pt-3">
-      <search>
-        <form id="filters" class="mb-3">
-          <!-- Le compteur court ne s'affiche que sur téléphone, dans le champ de recherche -->
-          <div class="search-field position-relative mb-2">
+        <!-- Recherche : champ du formulaire des filtres (attribut form), loupe au bout à droite.
+             Le compteur court ne s'affiche que sur téléphone, dans le champ. -->
+        <search class="search-field position-relative flex-grow-1">
           <input
+            form="filters"
             name="q"
             type="search"
-            class="form-control form-control-lg rounded-pill"
+            class="form-control rounded-pill"
             autocomplete="off"
             placeholder="Search artist or title…"
             data-i18n-placeholder="filters.search"
             data-i18n-aria-label="filters.search"
           />
           <span id="results-count-short" class="results-count-short" aria-hidden="true"></span>
-          </div>
+          <svg class="bi search-icon" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#search" /></svg>
+        </search>
+        <!-- Logo et nom : ouvre « À propos » -->
+        <button
+          type="button"
+          class="navbar-brand about-button d-flex align-items-center gap-2"
+          title="About"
+          aria-label="About"
+          data-i18n-title="about.menu"
+          data-i18n-aria-label="about.menu"
+          data-bs-toggle="modal"
+          data-bs-target="#about-modal"
+        >
+          <img src="/img/favicon.svg" alt="" width="28" height="28" />
+          <span class="navbar-brand-text" data-i18n="app.title">UltraStarWebManager</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="container-fluid pt-3">
+      <!-- Filtres ; le champ de recherche est dans la première ligne (attribut form="filters") -->
+      <div>
+        <form id="filters" class="mb-3">
 
           <!-- Pastilles + tri : une seule ligne défilante sur téléphone (icônes seules) -->
           <div class="filters-bar">
@@ -191,7 +198,7 @@
               data-i18n-title="bulk.playlists.alert"
               hidden
             >
-              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#exclamation-triangle-fill" /></svg>
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
               <span data-part="count"></span>
             </button>
             <button type="button" class="facet-chip" data-action="duet" aria-pressed="false">
@@ -200,7 +207,7 @@
             </button>
             <!-- Avertissements : fenêtre de choix par type (« Tous » en tête) -->
             <button type="button" class="facet-chip facet-chip-warning" data-facet="warning" aria-pressed="false">
-              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#exclamation-triangle-fill" /></svg>
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
               <span data-i18n="filters.withWarnings">Warnings</span>
               <span class="facet-chip-count badge rounded-pill" hidden></span>
             </button>
@@ -306,7 +313,7 @@
           </div>
           </div>
         </form>
-      </search>
+      </div>
 
       <div id="song-grid" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 row-cols-xxl-8 g-3"></div>
       <div id="song-grid-sentinel" aria-hidden="true"></div>
@@ -318,7 +325,7 @@
         <article class="card song-card overflow-hidden">
           <div class="position-relative">
             <img class="song-cover d-block w-100" loading="lazy" decoding="async" alt="" />
-            <div class="song-badges"></div>
+            <!-- Indicateurs en colonne, en haut à droite : vidéo, avertissements, duo -->
             <div class="song-flags"></div>
             <button
               type="button"
@@ -345,15 +352,52 @@
             >
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#music-note-list" /></svg>
             </button>
-            <!-- Artiste et titre en surimpression au bas de la pochette -->
+            <!-- Artiste et titre en surimpression en haut de la pochette (le bas garde les boutons) -->
             <div class="song-caption">
               <p class="song-artist text-truncate mb-0"></p>
               <h2 class="song-title text-truncate mb-0">Title</h2>
+              <p class="song-year mb-0"></p>
             </div>
           </div>
         </article>
       </div>
     </template>
+
+    <!-- À propos : présentation, état du serveur, accès, version -->
+    <div id="about-modal" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="about-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="about-modal-title" class="modal-title h5" data-i18n="about.menu">About</h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="common.close"
+            ></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="/img/favicon.svg" alt="" width="72" height="72" class="mb-2" />
+            <h3 class="h4 mb-1">UltraStarWebManager</h3>
+            <p class="text-body-secondary mb-3" data-i18n="about.tagline">
+              A web manager for your UltraStar karaoke library: browse, listen, fix your songs from any
+              browser on your PC or local network.
+            </p>
+            <dl class="about-facts row text-start small mb-3">
+              <dt class="col-5" data-i18n="about.server">Server</dt>
+              <dd class="col-7"><span id="server-status" class="badge text-bg-secondary">Connecting…</span></dd>
+              <dt class="col-5" data-i18n="about.access">Access</dt>
+              <dd class="col-7"><span id="role-badge" class="badge text-bg-secondary" hidden></span></dd>
+            </dl>
+            <p class="small text-body-secondary mb-0">
+              <span data-i18n="about.license">MIT licence · Didier MATHIEU</span> ·
+              <a href="https://github.com/Davonex/UltraStarWebManager" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Fenêtre de choix d'une facette (plein écran sur mobile) -->
     <div
