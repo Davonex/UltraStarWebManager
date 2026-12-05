@@ -3,6 +3,8 @@
     "title": "UltraStarWebManager"
   },
   "nav": {
+    "settings": "Settings",
+    "menu": "Menu",
     "language": "Language"
   },
   "status": {
@@ -31,7 +33,7 @@
     "duetOnly": "Duets",
     "reset": "Reset",
     "searchIn": "Search in {facet}…",
-    "clearFacet": "Clear",
+    "clearFacet": "Deselect all",
     "showResults": {
       "one": "Show {count} song",
       "other": "Show {count} songs"
@@ -57,7 +59,11 @@
     "unknownArtist": "Unknown artist",
     "coverAlt": "Cover of {title} by {artist}",
     "duet": "Duet",
-    "hasVideo": "Video available"
+    "hasVideo": "Video available",
+    "warningsFlag": {
+      "one": "{count} warning:",
+      "other": "{count} warnings:"
+    }
   },
   "errors": {
     "ROUTE_NOT_FOUND": "Unknown API route",
@@ -798,7 +804,7 @@
     "namingMenu": "Naming rules",
     "backupsMenu": "Backups",
     "warningsMenu": "Warnings",
-    "warningsIntro": "Choose which warnings are detected and shown (details window, Warnings filter, ⚠ counter). A disabled warning is no longer looked for in the library.",
+    "warningsIntro": "Choose which warnings are detected and shown (details window, Warnings filter, tools icon on the cards). A disabled warning is no longer looked for in the library.",
     "warning": "Warning",
     "detect": "Detect",
     "missingFile": "File not found (audio, video, cover, background…)",
@@ -1029,5 +1035,12 @@
     "empty": "No lyrics to show (no notes, or BPM missing).",
     "tempoChanges": "This file changes tempo during the song: the highlight may drift after the change.",
     "jump": "Listen from {time}"
+  },
+  "about": {
+    "license": "MIT licence · Didier MATHIEU",
+    "access": "Access",
+    "server": "Server",
+    "tagline": "A web manager for your UltraStar karaoke library: browse, listen to and fix your songs from any browser on your PC or local network.",
+    "menu": "About"
   }
 }

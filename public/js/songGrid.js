@@ -30,17 +30,30 @@ function warningText(warning) {
   return text === key ? warning.message : text;
 }
 
+/** Sprite des icônes Bootstrap (sous-ensemble local). */
+const ICONS = '/img/vendor/bootstrap-icons/icons.svg';
+
 /**
- * @param {string} text
+ * Indicateur rond de la colonne de droite (avertissements, duo) : une icône, sans chiffre ;
+ * le détail est dans l'infobulle et le libellé lu par les lecteurs d'écran.
+ * @param {string} icon  Identifiant dans le sprite (« tools », « people-fill »).
  * @param {string} className
- * @param {string} [title]
+ * @param {string} label
  */
-function badge(text, className, title) {
-  const el = document.createElement('span');
-  el.className = `badge ${className}`;
-  el.textContent = text;
-  if (title) el.title = title;
-  return el;
+function roundFlag(icon, className, label) {
+  const flag = document.createElement('span');
+  flag.className = `song-flag ${className}`;
+  flag.setAttribute('role', 'img');
+  flag.setAttribute('aria-label', label);
+  flag.title = label;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'bi');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `${ICONS}#${icon}`);
+  svg.append(use);
+  flag.append(svg);
+  return flag;
 }
 
 /** @typedef {import('./previewPlayer.js').PlayerStatus} PlayerStatus */
@@ -111,13 +124,16 @@ export function createSongGrid({
     const img = /** @type {HTMLImageElement} */ (fragment.querySelector('.song-cover'));
     const title = /** @type {HTMLElement} */ (fragment.querySelector('.song-title'));
     const artist = /** @type {HTMLElement} */ (fragment.querySelector('.song-artist'));
-    const badges = /** @type {HTMLElement} */ (fragment.querySelector('.song-badges'));
+    const flags = /** @type {HTMLElement} */ (fragment.querySelector('.song-flags'));
 
     card.dataset.songId = song.id;
     title.textContent = song.title ?? t('songs.unknownTitle');
     title.title = title.textContent;
     artist.textContent = song.artist ?? t('songs.unknownArtist');
     artist.title = artist.textContent;
+    const year = /** @type {HTMLElement} */ (fragment.querySelector('.song-year'));
+    if (song.year) year.textContent = String(song.year);
+    else year.remove();
 
     img.alt = t('songs.coverAlt', { title: title.textContent, artist: artist.textContent });
     img.addEventListener(
@@ -144,7 +160,7 @@ export function createSongGrid({
       icon.title = icon.alt;
       icon.width = 16;
       icon.height = 16;
-      /** @type {HTMLElement} */ (fragment.querySelector('.song-flags')).append(icon);
+      flags.append(icon);
     }
 
     const playButton = /** @type {HTMLButtonElement} */ (fragment.querySelector('.song-play'));
@@ -156,16 +172,20 @@ export function createSongGrid({
       playButton.setAttribute('aria-label', playButton.title);
     }
 
-    if (song.isDuet) badges.append(badge(t('songs.duet'), 'text-bg-info'));
+    // Sous l'icône vidéo : avertissements (outils), puis duo.
     if (song.warnings.length > 0) {
-      badges.append(
-        badge(
-          `⚠ ${song.warnings.length}`,
-          'text-bg-warning',
-          song.warnings.map(warningText).join('\n'),
+      flags.append(
+        roundFlag(
+          'tools',
+          'is-warning',
+          [
+            t('songs.warningsFlag', { count: song.warnings.length }),
+            ...song.warnings.map(warningText),
+          ].join('\n'),
         ),
       );
     }
+    if (song.isDuet) flags.append(roundFlag('people-fill', 'is-duet', t('songs.duet')));
     return fragment;
   }
 

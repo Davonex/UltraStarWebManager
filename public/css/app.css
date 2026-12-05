@@ -238,6 +238,35 @@ body:has(#player-bar:not([hidden])) main {
   font-size: clamp(1rem, 4.5vw, 1.25rem);
 }
 
+/* Logo et nom à droite de la première ligne : un bouton qui ouvre « À propos ». */
+.about-button {
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+/* Recherche de la première ligne : loupe au bout à droite du champ. */
+.search-field {
+  min-width: 0;
+  max-width: 48rem;
+}
+
+.search-field .form-control {
+  padding-right: 2.6rem;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
 /* Vignette des tuiles (images des catégories d'UltraStar Deluxe ou initiales). */
 .facet-option-thumb {
   display: flex;
@@ -262,18 +291,18 @@ body:has(#player-bar:not([hidden])) main {
   background-color: #fff;
 }
 
-/* --- Carte chanson : artiste et titre en surimpression, badges en haut à gauche ------ */
+/* --- Carte chanson : artiste et titre en haut, indicateurs à droite, boutons en bas -- */
 
 .song-caption {
   position: absolute;
+  top: 0;
   right: 0;
-  bottom: 0;
   left: 0;
-  padding: 1.25rem 2.4rem 0.4rem; /* place pour le bouton « i » */
-  text-align: center;
+  padding: 0.45rem 2.6rem 1.4rem 0.6rem; /* à droite : place pour les indicateurs */
+  text-align: left;
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
-  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 55%) 35%, rgb(0 0 0 / 80%));
+  background: linear-gradient(to top, transparent, rgb(0 0 0 / 55%) 35%, rgb(0 0 0 / 80%));
   pointer-events: none; /* le clic traverse vers la carte */
 }
 
@@ -290,21 +319,10 @@ body:has(#player-bar:not([hidden])) main {
   opacity: 0.9;
 }
 
-.song-badges {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.song-badges:empty {
-  display: none;
-}
-
-.song-badges .badge {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+.song-year {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  opacity: 0.75;
 }
 
 /* Barre de lecture : chanson entière, zone de l'extrait en clair, position en bleu. */
@@ -349,13 +367,16 @@ body:has(#player-bar:not([hidden])) main {
   transition: none;
 }
 
-/* Indicateurs en haut à droite de la pochette (ex. vidéo disponible). */
+/* Indicateurs en colonne en haut à droite : vidéo, avertissements, duo. */
 .song-flags {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
+  z-index: 1;
   display: flex;
-  gap: 0.25rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .song-flags:empty {
@@ -368,6 +389,26 @@ body:has(#player-bar:not([hidden])) main {
   background-color: rgb(255 255 255 / 90%);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+/* Avertissements et duo : rond comme les boutons « i » et playlist, sans chiffre (le détail
+   est dans l'infobulle et dans la fiche). */
+.song-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.85rem;
+  color: #fff;
+  background-color: rgb(33 37 41 / 55%);
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
+.song-flag.is-warning {
+  color: var(--bs-warning);
 }
 
 /* Icônes Bootstrap Icons (sprite public/img/vendor/bootstrap-icons/icons.svg). */
@@ -578,8 +619,10 @@ summary.details-heading {
 }
 
 .details-row {
+  /* Conteneur : le libellé s'adapte à la largeur de la carte, pas à celle de l'écran. */
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(7.5rem, 40%) 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
   padding: 0.35rem 0.5rem;
@@ -593,8 +636,30 @@ summary.details-heading {
   display: flex;
   gap: 0.45rem;
   align-items: center;
+  /* Libellé : environ un quart de la carte, jamais plus de 8,5 rem. */
+  width: clamp(5.5rem, 28cqi, 8.5rem);
   font-weight: 600;
   color: var(--bs-secondary-color);
+}
+
+/* Carte étroite : l'icône seule (le libellé reste en infobulle et pour les lecteurs
+   d'écran). */
+@container (max-width: 20rem) {
+  .details-row dt {
+    width: auto;
+  }
+
+  .details-row-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .details-row-icon {
@@ -735,7 +800,6 @@ summary.details-heading {
 /* Artiste ou titre en cours de modification : la ligne prend toute la largeur */
 .details-row:has(.details-inline-hint) {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(7.5rem, 20%) 1fr;
 }
 
 .chips-input {
@@ -973,9 +1037,8 @@ summary.details-heading {
 /* --- Téléphone et écrans tactiles (audit /impeccable adapt) ------------------------- */
 
 /*
- * Barre du haut sur téléphone : elle débordait de 60 à 90 px (sélecteur de langue coupé).
- * Logo seul, état du serveur réduit à une pastille de couleur (texte en infobulle et pour les
- * lecteurs d'écran), rôle gardé pour les lecteurs d'écran seulement, langue plus compacte.
+ * Barre du haut sur téléphone : logo seul (le nom reste lu par les lecteurs d'écran) et
+ * menu hamburger.
  */
 @media (max-width: 575.98px) {
   .app-navbar {
@@ -983,8 +1046,7 @@ summary.details-heading {
     padding-inline: 0.5rem;
   }
 
-  .navbar-brand-text,
-  #role-badge {
+  .navbar-brand-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -995,41 +1057,32 @@ summary.details-heading {
     white-space: nowrap;
     border: 0;
   }
+}
 
-  #server-status {
-    flex-shrink: 0;
-    width: 0.75rem;
-    height: 0.75rem;
-    padding: 0;
-    overflow: hidden;
-    font-size: 0; /* .text-bg-* impose la couleur en !important : on masque le texte ainsi */
-    color: transparent;
-    white-space: nowrap;
-    border-radius: 50%;
-  }
+/* Menu principal (hamburger). */
+.main-menu {
+  min-width: 15rem;
+}
 
-  /* Langue : le drapeau seul remplace le nom (la liste déroulante garde les noms).
-   * La langue choisie est lue avec :has() — aucun JavaScript nécessaire. */
-  #language-select {
-    width: 2.75rem !important; /* .w-auto de Bootstrap est en !important */
-    padding: 0;
-    color: transparent;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 1.5rem 1rem;
-  }
+/* Point rouge : serveur injoignable ou playlists à réparer. */
+.main-menu-alert {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background-color: var(--bs-danger);
+  border-radius: 50%;
+}
 
-  #language-select option {
-    color: var(--bs-body-color);
-  }
+/* Séparateur avant Connexion / Déconnexion : seulement si l'une des deux est proposée. */
+.main-menu li[data-part="auth-divider"]:not(:has(~ li > button:not([hidden]))) {
+  display: none;
+}
 
-  #language-select:has(option[value="en"]:checked) {
-    background-image: url("/img/flags/en.svg");
-  }
-
-  #language-select:has(option[value="fr"]:checked) {
-    background-image: url("/img/flags/fr.svg");
-  }
+/* À propos : état et accès alignés. */
+.about-facts dd {
+  margin-bottom: 0.4rem;
 }
 
 /* Compteur court : seulement sur téléphone (voir ci-dessous) */
@@ -1051,13 +1104,14 @@ summary.details-heading {
  */
 @media (max-width: 575.98px) {
   .search-field .form-control {
-    padding-right: 5.5rem;
+    padding-right: 6.6rem;
   }
 
+  /* Compteur court à gauche de la loupe. */
   .results-count-short {
     position: absolute;
     top: 50%;
-    right: 1.1rem;
+    right: 2.6rem;
     display: block;
     font-size: 0.8125rem;
     color: var(--bs-secondary-color);
@@ -1138,12 +1192,9 @@ summary.details-heading {
     height: 40px;
   }
 
-  /* Cartes étroites au toucher : les deux boutons (44 px) occupent le bas de la carte,
-   * le titre passe donc au-dessus d'eux sur toute la largeur. */
-  @media (pointer: coarse) {
-    .song-card .song-caption {
-      padding: 1.25rem 0.4rem 3.4rem;
-    }
+  /* Cartes étroites : un peu moins de marge autour du titre. */
+  .song-card .song-caption {
+    padding: 0.35rem 2.4rem 1.25rem 0.45rem;
   }
 }
 
@@ -1155,21 +1206,14 @@ summary.details-heading {
   }
 }
 
-@media (max-width: 359.98px) {
-  .app-navbar {
-    flex-wrap: wrap !important;
-    justify-content: flex-end;
-    row-gap: 0.25rem !important;
-  }
-}
-
 /*
  * Pointeur grossier (doigt) : cibles d'au moins 44 × 44 px, au lieu de 30 à 33 px.
  * La souris garde les tailles compactes.
  */
 @media (pointer: coarse) {
   .app-navbar .btn-sm,
-  .app-navbar .form-select-sm {
+  .app-navbar .form-select-sm,
+  .app-navbar .search-field .form-control {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
@@ -1194,10 +1238,6 @@ summary.details-heading {
     height: 2.75rem;
     bottom: 0.3rem;
     left: 0.3rem;
-  }
-
-  .song-caption {
-    padding-inline: 3.1rem; /* place pour le bouton « i » agrandi */
   }
 }
 
@@ -1342,14 +1382,53 @@ summary.details-heading {
 }
 
 /* Sans survol, le bouton de lecture occupe le coin bas droit : le bouton playlist se met à
-   sa gauche, et le titre lui laisse la place. */
+   sa gauche. */
 @media (hover: none) and (pointer: coarse) {
   .song-playlists {
     right: 3.4rem;
     left: auto;
   }
+}
 
-  .can-edit-playlists .song-caption {
-    padding-right: 6.4rem;
+/* Filtre Playlists : petit rond « à réparer » en haut à droite de la tuile. */
+.facet-option-alert {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.facet-option-alert:hover,
+.facet-option-alert:focus-visible {
+  background-color: var(--bs-warning);
+  color: var(--bs-dark);
+  outline: none;
+}
+
+/* Fenêtre Info : plus large, et petites marges quand l'écran est juste (Bootstrap la
+   limite sinon à 500 px entre 576 et 992 px de large). Plein écran sur téléphone. */
+@media (min-width: 576px) {
+  #song-modal .modal-dialog {
+    max-width: min(64rem, calc(100vw - 1rem));
+    margin-inline: auto;
   }
+}
+
+@media (min-width: 576px) and (max-width: 991.98px) {
+  #song-modal {
+    --bs-modal-margin: 0.5rem; /* marge haute et basse (Bootstrap : 1,75 rem) */
+  }
+}
+
+/*
+ * Attribut hidden toujours respecté. Les utilitaires Bootstrap (.d-flex, .d-block…) sont en
+ * display: !important et passent après la règle [hidden] de Bootstrap : un élément .d-flex
+ * masqué par le code restait affiché (ex. Connexion et Déconnexion ensemble dans le menu).
+ * Cette feuille est chargée après Bootstrap : à spécificité égale, elle l'emporte.
+ */
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: doit battre les utilitaires !important */
+  display: none !important;
 }

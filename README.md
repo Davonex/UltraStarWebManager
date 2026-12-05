@@ -8,10 +8,12 @@ your songs from any browser on your PC or local network.
 Node.js + Express 5 on the server, Bootstrap 5 and plain ES modules in the browser (no framework,
 no build step).
 
+![UltraStarWebManager: menu, search, filters and the cover grid (artist, title and year on each cover)](img/Accueil.png)
+
 ## Features
 
-- **Song grid** with covers, artist and title overlaid on each cover, badges for duets, videos
-  and file problems.
+- **Song grid** with covers: artist, title and year at the top of each cover, round icons for
+  videos, warnings (tools icon) and duets, and buttons for the details and the playlists.
 - **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
   multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
   UltraStar category images, plus **Duets** and **Warnings** (by type) filters. Filters are kept in the URL.
@@ -29,7 +31,9 @@ no build step).
   garbled characters such as `Ã©` instead of `é`, folder or file names not following `Artist - Title [suffix]`…).
 - **Playlists**: the `.upl` files of `PLAYLIST_DIR` become a **Playlists** filter, each one shown
   with a mosaic of its first covers. While a song plays, the **Playlists** button of the bottom bar
-  lists them, ticked when they contain the song: tick to add it, untick to remove it (write access).
+  lists them, ticked when they contain the song: tick to add it, untick to remove it (write access);
+  the playlist button of each cover does the same. **New playlist** (write access) in the Playlists
+  filter asks for its name and file name.
 - **MusicBrainz** (write access): look up the exact **artist and title**, the **year, language
   and genre** of a song on
   [MusicBrainz](https://musicbrainz.org/) or [Discogs](https://www.discogs.com/) (year of first
@@ -38,7 +42,7 @@ no build step).
   Edition, Tags, Creator**, its **timing** (BPM, GAP, VIDEOGAP, preview start, medley start and
   end, START, END) or, for duets, **singer names (P1 / P2)** in the details window to edit it in place,
   picking existing values or creating new ones; dated backup, original encoding kept.
-- **Bulk corrections** (write access, toolbox button in the top bar): simulate first, pick the
+- **Bulk corrections** (write access, ☰ menu › _Bulk corrections_): simulate first, pick the
   files, then apply with a progress bar. Tools: convert every file to UTF-8 without BOM; convert
   videos to MP4 H.264 in batches (10 by default) in the background; **convert the music to MP3**
   (M4A, OGG, FLAC, WAV or WAV renamed `.mp3`; one line per file, a duet's shared music is converted
@@ -48,8 +52,8 @@ no build step).
   are skipped), with the header diff of each file. This tab appears only when the **Format older
   than 1.1** warning is enabled in Preferences › Warnings (off by default). UltraStar World Party
   refuses 1.1.0 files.
-- **Repair playlists** (write access, bulk corrections › _Playlists_, or the ⚠ badge next to the
-  Playlists filter, which counts the playlist lines matching no song): for each broken line,
+- **Repair playlists** (write access, bulk corrections › _Playlists_, or the round tools button on
+  a playlist tile in the Playlists filter, shown when it has lines matching no song): for each broken line,
   the closest songs are suggested with a similarity score (accents, punctuation, brackets, duet
   marks and join words such as `feat.`, `&`, `et` ignored; the best one is pre-selected from
   85 %). Choose a suggestion or **Another song…** (search in the library) — the line takes the
@@ -74,7 +78,7 @@ no build step).
   At the bottom of the Playlists tab, a discreet link **creates or updates `all.upl`**, the
   playlist of every song (one line per artist/title, exact spelling, sorted by artist then
   title; header and name kept, backup first), after showing the change count.
-- **Preferences** (admin, gear button in the top bar): the expected **file naming** of each item
+- **Preferences** (admin, ☰ menu › _Settings_): the expected **file naming** of each item
   (folder, `.txt`, duet `.txt`, audio, video, cover, background, vocals, instrumental), each one
   with an on/off switch, an editable pattern such as `{artist} - {title} [CO]` and a live example.
 - **Rename to the naming rules** (write access): from the naming warning of a song, a window
@@ -86,10 +90,14 @@ no build step).
   each song concerned, and the scores whose song is no longer found (renamed or removed).
 - **Refresh** button to re-read the library without restarting the server.
 - **Access levels** for sharing on a local network: read (can be public) < write < admin.
-- **English and French** interface, mobile-friendly: compact top bar (language shown as a flag) and a “Filters” button that unfolds the filter chips on
+- **English and French** interface, mobile-friendly: compact top bar (logo and ☰ menu: About, Bulk corrections, UltraStar Deluxe log, Settings with the language, sign in / out) and a “Filters” button that unfolds the filter chips on
   phones, 44 px touch targets, play button always visible on touch screens.
 
-**Roadmap** — next: more editable fields, creating and renaming playlists, then
+- **Synchronised lyrics**: every line of the song, the syllable being sung highlighted in time
+  with the music, to spot an offset; test an offset of ± 10 / 50 ms, then apply it to `#GAP`
+  (write access).
+
+**Roadmap** — next: more editable fields, renaming playlists, then
 more bulk correction tools (tags, covers, preview start, video conversion…) with dry-run.
 
 ## Requirements
@@ -140,15 +148,24 @@ When `SONG_DIR` is empty, the tool uses `SongDir1` from UltraStar Deluxe's `conf
 
 ## Using the interface
 
+**Top bar** — The ☰ menu on the left gathers **About** (status, access level and version, also
+opened by the logo on the right), **Bulk corrections**, the **UltraStar Deluxe log** and
+**Settings** (naming rules, backups, warnings, language), plus sign in / out. A red dot on the menu
+means the server is unreachable or playlists need repairing. The search field sits in the middle.
+
+![The ☰ menu: About, Bulk corrections, UltraStar Deluxe log, Settings and the language](img/menu.png)
+
 **Filters** — The chips open a window of tiles (tap to select several values). Several values of
 the same chip are combined with OR, different chips with AND: _French OR English, AND 1990s_.
-**Duets** and **⚠ Warnings** are on/off toggles; **Reset** clears everything but the sort.
+**Duets** and **Warnings** are on/off toggles; **Reset** clears everything but the sort.
 Next to the sort menu: the **Videos** switch and the **Refresh** button (write access).
 **Sort**: artist, title, year, **Recently added** (creation date of the song folder: a copied
 folder is dated from the copy, even if its files keep their old dates) or **Recently modified**
 (last change of the `.txt`, including changes made by this tool), or **Most sung** (times sung in
 UltraStar Deluxe, then best score; shown when `Ultrastar.db` is readable). UltraStar Deluxe
 identifies a song by its artist and title: renaming them detaches its history.
+
+![The Decade filter: tiles with the UltraStar Deluxe category images and their song counts](img/Filtres.png)
 
 **Category images** — With `ULTRASTAR_DIR` set, tiles and details show the UltraStar Deluxe
 images; otherwise initials:
@@ -173,13 +190,28 @@ excerpt highlighted: click, drag or use the arrow keys to jump — a new excerpt
 _song time + `#VIDEOGAP`_ like UltraStar Deluxe. Browsers cannot play `.avi`, `.mkv`, `.mpg`
 or old MPEG-4 Part 2 videos: no video window for those songs.
 
+![A song playing: muted video above the player bar, the played cover outlined](img/Video.png)
+
 **Song details** — The **(i)** button at the bottom left of a cover opens a window, re-read from
 the `.txt` each time: information (languages, editions, tags with their images, year, creator,
 duet singers), timing (BPM, GAP, VIDEOGAP, preview start, medley, START/END), files (✔ present,
 ✘ missing), statistics (notes, phrases), warnings and all other headers.
 
-**Warnings** — The ⚠ badge on a cover counts the problems found in its `.txt` (hover it, or open
-the details). The **⚠ Warnings** chip opens the list of warning types (with **All warnings** first), each with its number of songs: pick one or several types.
+![Details window: cover, year, duet, video and warning badges, then the editable information](img/Infos.png)
+
+**Warnings** — A round **tools** icon on a cover (under the video icon) means its `.txt` has
+problems: hover it for the list, or open the details. The **Warnings** chip opens the list of warning types (with **All warnings** first), each with its number of songs: pick one or several types.
+
+![Warnings of a song in the details window, with the conversion buttons](img/Infos_correction.png)
+
+**Lyrics** — The **Lyrics** button of the details window plays the whole song and shows every
+line, the syllable being sung highlighted when the file says it should be (BPM, `#GAP`): an offset
+with the music is visible at once. The **Tested offset** buttons (−50, −10, +10, +50 ms) move the
+highlight without writing anything; **Apply to GAP** (write access) saves the new `#GAP`, backed up
+first. Click a line to listen from just before it. Golden notes are in yellow, freestyle and rap in
+italics; duet lines show P1 or P2.
+
+![Lyrics window: the line being sung in bold, its current syllable highlighted](img/Lyrics.png)
 
 **Playlists** — Set `PLAYLIST_DIR` to your UltraStar playlists folder. Each `.upl` file
 (lines `Artist : Title`) is linked to the library by artist and title (case, accents and extra
@@ -328,8 +360,10 @@ LAME VBR quality 2) and points `#AUDIO` and/or `#MP3` to it, whichever the file 
 not touched and can then be converted normally. When another version of the song in the same folder
 (e.g. `[DUET]`) already created that MP3, it is simply reused.
 
-**Bulk corrections** (write access) — The toolbox button in the top bar opens the bulk
-corrections window. Each tool works in three steps:
+**Bulk corrections** (write access) — The ☰ menu › _Bulk corrections_ opens the bulk
+corrections window (its badge counts the playlist lines to repair). Each tool works in three steps:
+
+![Bulk corrections window: one tab per tool, here ReplayGain after a simulation](img/Bulks_corrections.png)
 
 1. **Simulate**: lists the files concerned; nothing is written.
 2. **Choose**: every file is checked; untick the ones to leave alone.
@@ -357,6 +391,13 @@ Tools (one tab each):
   (same steps as **Create the MP3** in the details window), one after the other in the
   background, with **Stop after the current song**. When a solo and a duet `.txt` share the same
   video, the MP3 is created once and reused. Only one ffmpeg batch runs at a time.
+- **Renaming** — renames the folders and files of the songs flagged “naming”, like **Rename** in
+  the details window: current → new name for each folder, batches of 20, and **Undo this renaming**
+  right after. Songs that would get the same folder name (often duplicates) are left to rename by
+  hand.
+- **Duplicates** — report only: songs found several times (same artist and title, accents and
+  case ignored; a duet and its solo version do not count). **Compare** shows the copies side by
+  side and recommends the one to keep (audio present, normal folder, fewer warnings, fuller chart…).
 
 ## Sharing on the local network
 
@@ -411,7 +452,7 @@ is written to `BACKUP_DIR/renames/`, and **Undo this rename** restores the names
 contents, provided nothing changed in the meantime. Playlists (`.upl`, "Artist : Title") and
 UltraStar Deluxe scores (artist and title) are not affected.
 
-**Preferences** (admin) — The gear button in the top bar opens a menu with two entries, each
+**Preferences** (admin) — The ☰ menu › _Settings_ lists the entries, each
 opening its own window: **Naming rules** and **Backups**. **Naming rules** lists each item checked by the naming warnings: folder, song `.txt`, duet `.txt`,
 audio, video, cover, background, vocals and instrumental. For each one: a box to turn the check on
 or off, the pattern of the expected name (`{artist}` and `{title}` come from `#ARTIST` and
@@ -422,7 +463,7 @@ new patterns at once. Characters forbidden in Windows file names are refused.
 
 **Warnings** lists every type of warning (missing year, missing language, missing edition, naming, no
 ReplayGain…) with a **Detect** switch: a type turned off is no longer looked for, so it disappears
-from the details window, the Warnings filter and the ⚠ counters (the library is re-read on save).
+from the details window, the Warnings filter and the tools icons (the library is re-read on save).
 
 **Backups** lists what is copied to `BACKUP_DIR` before a write. Song `.txt` files and
 playlists are **always** backed up (not adjustable). Two large-file backups can be turned off:

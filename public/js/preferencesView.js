@@ -28,7 +28,7 @@ import { warningIcon } from './warningIcons.js';
 const SECTIONS = Object.freeze({
   naming: { title: 'preferences.namingMenu', icon: 'input-cursor-text' },
   backups: { title: 'preferences.backupsMenu', icon: 'archive' },
-  warnings: { title: 'preferences.warningsMenu', icon: 'exclamation-triangle-fill' },
+  warnings: { title: 'preferences.warningsMenu', icon: 'tools' },
 });
 
 /**

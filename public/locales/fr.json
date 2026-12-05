@@ -3,6 +3,8 @@
     "title": "UltraStarWebManager"
   },
   "nav": {
+    "settings": "Paramètres",
+    "menu": "Menu",
     "language": "Langue"
   },
   "status": {
@@ -31,7 +33,7 @@
     "duetOnly": "Duos",
     "reset": "Réinitialiser",
     "searchIn": "Rechercher dans {facet}…",
-    "clearFacet": "Effacer",
+    "clearFacet": "Tout désélectionner",
     "showResults": {
       "one": "Voir {count} chanson",
       "other": "Voir {count} chansons"
@@ -57,7 +59,11 @@
     "unknownArtist": "Artiste inconnu",
     "coverAlt": "Pochette de {title} par {artist}",
     "duet": "Duo",
-    "hasVideo": "Vidéo disponible"
+    "hasVideo": "Vidéo disponible",
+    "warningsFlag": {
+      "one": "{count} avertissement :",
+      "other": "{count} avertissements :"
+    }
   },
   "errors": {
     "ROUTE_NOT_FOUND": "Route API inconnue",
@@ -798,7 +804,7 @@
     "namingMenu": "Norme de nommage",
     "backupsMenu": "Les sauvegardes",
     "warningsMenu": "Avertissements",
-    "warningsIntro": "Choisissez les avertissements détectés et affichés (fiches, filtre « Avertissements », compteur ⚠). Un avertissement désactivé n’est plus cherché dans la bibliothèque.",
+    "warningsIntro": "Choisissez les avertissements détectés et affichés (fiches, filtre « Avertissements », icône outils des vignettes). Un avertissement désactivé n’est plus cherché dans la bibliothèque.",
     "warning": "Avertissement",
     "detect": "Détecter",
     "missingFile": "Fichier introuvable (audio, vidéo, pochette, fond…)",
@@ -1029,5 +1035,12 @@
     "empty": "Aucune parole à afficher (pas de notes, ou BPM manquant).",
     "tempoChanges": "Ce fichier change de tempo en cours de chanson : la surbrillance peut dériver après le changement.",
     "jump": "Écouter à partir de {time}"
+  },
+  "about": {
+    "license": "Licence MIT · Didier MATHIEU",
+    "access": "Accès",
+    "server": "Serveur",
+    "tagline": "Un gestionnaire web pour votre bibliothèque de karaoké UltraStar : parcourir, écouter et corriger vos chansons depuis n’importe quel navigateur du PC ou du réseau local.",
+    "menu": "À propos"
   }
 }

@@ -29,7 +29,7 @@ import { createBulkVideoTool } from './bulkVideoTool.js';
 import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
-import { initLanguageSelector } from './languageSelector.js';
+import { initLanguageMenu } from './languageSelector.js';
 import { createLyricsView } from './lyricsView.js';
 import { createPlayerBar } from './playerBar.js';
 import { pickMosaicSongs } from './playlistCovers.js';
@@ -67,12 +67,15 @@ const videoPanel = createVideoPanel(byId('video-panel'));
 const videoSwitch = /** @type {HTMLInputElement} */ (byId('video-switch'));
 const rescanButton = /** @type {HTMLButtonElement} */ (byId('rescan-button'));
 const bulkButton = /** @type {HTMLButtonElement} */ (byId('bulk-button'));
-const preferencesMenu = byId('preferences-menu');
+/** Menu principal (hamburger) : entrées visibles selon le niveau d'accès (data-requires). */
+const mainMenu = byId('main-menu');
+const mainMenuAlert = /** @type {HTMLElement} */ (
+  byId('main-menu-button').querySelector('[data-part="alert"]')
+);
 const sortPlayedItem = /** @type {HTMLElement} */ (
   document.querySelector('[data-part="sort-played"]')
 );
 const playlistChip = /** @type {HTMLElement} */ (document.querySelector('[data-facet="playlist"]'));
-const playlistAlert = /** @type {HTMLButtonElement} */ (byId('playlist-alert'));
 /** Niveaux d'accès, du plus faible au plus fort (comme côté serveur). */
 const ROLE_ORDER = ['read', 'write', 'admin'];
 
@@ -175,6 +178,21 @@ const filters = createFiltersView(
       ).hide();
     },
     getFooterAction: (key, selected) => allPlaylistAction(key, selected),
+    // Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    getOptionAlert(key, value) {
+      if (key !== 'playlist' || !hasWriteAccess()) return null;
+      const playlist = state.playlists.find((p) => p.name === value);
+      const count = playlist ? playlistProblems(playlist) : 0;
+      return count > 0 ? t('bulk.playlists.alertCount', { count }) : null;
+    },
+    onOptionAlert() {
+      byId('facet-modal').addEventListener('hidden.bs.modal', () => bulkPlaylistTool.open(), {
+        once: true,
+      });
+      /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(
+        byId('facet-modal'),
+      ).hide();
+    },
   },
 );
 
@@ -276,8 +294,7 @@ function renderStatus() {
     statusBadge.textContent = t('status.unreachable');
     statusBadge.className = 'badge text-bg-danger';
   }
-  // Sur téléphone la pastille n'affiche que sa couleur : le texte reste en infobulle.
-  statusBadge.title = statusBadge.textContent ?? '';
+  renderMenuAlert();
 }
 
 /** Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres. */
@@ -428,22 +445,35 @@ function linkSongsToPlaylists() {
 }
 
 /**
- * Pastille « ⚠ n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau
+ * Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau
  * écriture) ; un clic ouvre leur réparation.
  */
 function renderPlaylistAlert() {
   // Lignes introuvables, plus celles qu'UltraStar Deluxe a refusées (journal) alors que la
-  // chanson existe.
+  // chanson existe. Compteur sur « Corrections en masse » du menu ; chaque playlist
+  // concernée est aussi signalée sur sa vignette, dans le filtre Playlists.
   const broken =
-    state.playlists.reduce(
-      (n, playlist) => n + playlist.missing.length + (playlist.misspelled?.length ?? 0),
-      0,
-    ) + state.usdxPlaylistRejects;
-  const canWrite = ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write');
-  playlistAlert.hidden = broken === 0 || !canWrite;
-  /** @type {HTMLElement} */ (playlistAlert.querySelector('[data-part="count"]')).textContent =
-    String(broken);
-  playlistAlert.setAttribute('aria-label', t('bulk.playlists.alertCount', { count: broken }));
+    state.playlists.reduce((n, playlist) => n + playlistProblems(playlist), 0) +
+    state.usdxPlaylistRejects;
+  const count = /** @type {HTMLElement} */ (bulkButton.querySelector('[data-part="count"]'));
+  count.hidden = broken === 0 || !hasWriteAccess();
+  count.textContent = String(broken);
+  count.title = t('bulk.playlists.alertCount', { count: broken });
+  renderMenuAlert();
+}
+
+/**
+ * Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+ * @param {import('./api.js').Playlist} playlist
+ */
+function playlistProblems(playlist) {
+  return playlist.missing.length + (playlist.misspelled?.length ?? 0);
+}
+
+/** Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture). */
+function renderMenuAlert() {
+  const count = /** @type {HTMLElement} */ (bulkButton.querySelector('[data-part="count"]'));
+  mainMenuAlert.hidden = state.server !== 'error' && count.hidden;
 }
 
 /** Menu « Playlists » de la barre de lecture : ajout / retrait de la chanson en cours. */
@@ -663,7 +693,6 @@ const playlistEditor = createPlaylistEditor({
     bulkPlaylistTool.open();
   },
 });
-playlistAlert.addEventListener('click', () => bulkPlaylistTool.open());
 /** Renommage selon les normes, en masse (annulable). */
 const bulkRenameTool = createBulkRenameTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 /** Doublons de la bibliothèque : rapport seulement. */
@@ -686,7 +715,7 @@ const preferencesView = createPreferencesView({
 });
 // Menu ⚙ : « Norme de nommage », « Les sauvegardes » ou « Avertissements » ouvre la fenêtre
 // sur sa partie.
-for (const item of preferencesMenu.querySelectorAll('[data-preferences-section]')) {
+for (const item of mainMenu.querySelectorAll('[data-preferences-section]')) {
   item.addEventListener('click', () =>
     preferencesView.open(
       /** @type {'naming' | 'backups' | 'warnings'} */ (
@@ -732,7 +761,7 @@ async function loadFacetImages() {
 
 async function init() {
   await initI18n();
-  initLanguageSelector(byId('language-select'));
+  initLanguageMenu(byId('language-menu'));
   state.criteria = criteriaFromParams(new URLSearchParams(location.search));
   filters.update(state.criteria, 0);
   renderStatus();
@@ -778,8 +807,13 @@ async function init() {
   const canWrite = ROLE_ORDER.indexOf(me.role ?? '') >= ROLE_ORDER.indexOf('write');
   rescanButton.hidden = !canWrite;
   bulkButton.hidden = !canWrite;
+  // Entrées réservées à un niveau d'accès (séparateurs compris).
+  for (const item of mainMenu.querySelectorAll('[data-requires]')) {
+    const needed = /** @type {HTMLElement} */ (item).dataset.requires ?? 'admin';
+    /** @type {HTMLElement} */ (item).hidden =
+      ROLE_ORDER.indexOf(me.role ?? '') < ROLE_ORDER.indexOf(needed);
+  }
   renderPlaylistAlert();
-  preferencesMenu.hidden = ROLE_ORDER.indexOf(me.role ?? '') < ROLE_ORDER.indexOf('admin');
   if (!me.role) {
     await checkServer();
     authView.showLogin(loginError);
