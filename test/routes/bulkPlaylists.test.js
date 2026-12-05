@@ -20,8 +20,10 @@ const UPL = Buffer.from(
 /**
  * @param {NodeJS.ProcessEnv} env
  * @param {unknown} [usdx]  Faux journal d'UltraStar Deluxe.
+ * @param {{ playlist?: Buffer, usdxCopy?: Buffer }} [files]  Autre contenu de la playlist ;
+ *   copie dans le dossier d'UltraStar Deluxe (ULTRASTAR_DIR est alors configuré).
  */
-async function setup(env, usdx) {
+async function setup(env, usdx, files = {}) {
   const library = await createSongLibrary({
     'songs/zen/zen.txt': songTxt({ TITLE: 'Zen', ARTIST: 'Zazie', MP3: 'zen.mp3', BPM: '300' }),
     'songs/dassin/d.txt': songTxt({
@@ -30,7 +32,8 @@ async function setup(env, usdx) {
       MP3: 'd.mp3',
       BPM: '300',
     }),
-    'playlists/soiree.upl': UPL,
+    'playlists/soiree.upl': files.playlist ?? UPL,
+    ...(files.usdxCopy ? { 'usdx/playlists/soiree.upl': files.usdxCopy } : {}),
   });
   const catalog = createCatalog({
     songDir: path.join(library.root, 'songs'),
@@ -41,6 +44,7 @@ async function setup(env, usdx) {
     ...env,
     PLAYLIST_DIR: path.join(library.root, 'playlists'),
     BACKUP_DIR: path.join(library.root, 'backups'),
+    ...(files.usdxCopy ? { ULTRASTAR_DIR: path.join(library.root, 'usdx') } : {}),
   });
   const server = createApp(config, {
     catalog,
@@ -51,6 +55,7 @@ async function setup(env, usdx) {
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
   return {
     uplPath: path.join(library.root, 'playlists/soiree.upl'),
+    usdxCopyPath: path.join(library.root, 'usdx/playlists/soiree.upl'),
     catalog,
     /** @param {unknown} body */
     post: (body) =>
@@ -182,6 +187,125 @@ describe('POST /api/bulk/playlists', () => {
       assert.deepEqual(
         data.usdxRejected.map((/** @type {any} */ r) => [r.file, r.title, r.songId]),
         [['soiree.upl', 'Zen', zenId]],
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('copie d’UltraStar Deluxe pas à jour : ses lignes refusées ne visent pas la chanson', async () => {
+    // UltraStar a lu une ancienne version de la playlist (« Zen » mal écrit).
+    const oldCopy = Buffer.from('#Name: Soirée\r\nZazie : Zenn\r\n', 'latin1');
+    const usdx = {
+      getLog: async () => ({
+        available: true,
+        startedAt: '2026-12-02 15:01:01',
+        entries: [
+          { playlistMiss: { file: 'soiree.upl', artist: 'Zazie', title: 'Zenn' }, songId: 'zen' },
+        ],
+      }),
+    };
+    const app = await setup({}, usdx, { usdxCopy: oldCopy });
+    try {
+      const { data } = (await app.post({ dryRun: true })).json;
+      assert.equal(data.usdxCopies.configured, true);
+      assert.deepEqual(
+        data.usdxCopies.items.map((/** @type {any} */ i) => [i.file, i.name]),
+        [['soiree.upl', 'Soirée']],
+      );
+      assert.deepEqual(data.usdxRejected, []);
+      assert.deepEqual(
+        data.usdxStale.map((/** @type {any} */ l) => [l.file, l.title]),
+        [['soiree.upl', 'Zenn']],
+      );
+      // Lecture seule : la copie d'UltraStar Deluxe n'est pas touchée.
+      assert.deepEqual(await readFile(app.usdxCopyPath), oldCopy);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('copie d’UltraStar Deluxe identique : rien à signaler', async () => {
+    const app = await setup({}, undefined, { usdxCopy: UPL });
+    try {
+      const { data } = (await app.post({ dryRun: true })).json;
+      assert.deepEqual(data.usdxCopies, { configured: true, items: [] });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('ligne répétée : signalée, puis seules les répétitions sont retirées', async () => {
+    const playlist = Buffer.from(
+      '#Name: Soirée\r\nZazie : Zen\r\nJoe Dassin : Champs Elysees\r\nZazie : Zen\r\nZazie : Zen\r\n',
+      'latin1',
+    );
+    const app = await setup({}, undefined, { playlist });
+    try {
+      const { data } = (await app.post({ dryRun: true })).json;
+      assert.deepEqual(
+        data.items[0].missing.map((/** @type {any} */ m) => [m.title, m.repeated]),
+        [['Zen', 3]],
+      );
+      const { mtimeMs } = await stat(app.uplPath);
+      const res = await app.post({
+        items: [
+          {
+            file: 'soiree.upl',
+            expectedModifiedAt: mtimeMs,
+            changes: [{ artist: 'Zazie', title: 'Zen', songId: null, keepFirst: true }],
+          },
+        ],
+      });
+      assert.equal(res.json.data.results[0].removed, 2);
+      assert.deepEqual(
+        await readFile(app.uplPath),
+        Buffer.from('#Name: Soirée\r\nZazie : Zen\r\nJoe Dassin : Champs Elysees\r\n', 'latin1'),
+      );
+      // keepFirst n'a de sens que pour un retrait.
+      const invalid = await app.post({
+        items: [
+          {
+            file: 'soiree.upl',
+            expectedModifiedAt: 1,
+            changes: [{ artist: 'Zazie', title: 'Zen', songId: 'x', keepFirst: true }],
+          },
+        ],
+      });
+      assert.equal(invalid.status, 400);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('ligne « Artiste - Titre » : chanson retrouvée, ligne réécrite au bon format', async () => {
+    const playlist = Buffer.from('#Name: Soirée\r\nZazie - Zen\r\n', 'latin1');
+    const app = await setup({}, undefined, { playlist });
+    try {
+      const { data } = (await app.post({ dryRun: true })).json;
+      const [entry] = data.items[0].missing;
+      assert.equal(entry.separator, true);
+      assert.equal(entry.line, 'Zazie - Zen');
+      assert.deepEqual(
+        entry.suggestions.map((/** @type {any} */ s) => [s.title, s.score]),
+        [['Zen', 100]],
+      );
+      const { mtimeMs } = await stat(app.uplPath);
+      const res = await app.post({
+        items: [
+          {
+            file: 'soiree.upl',
+            expectedModifiedAt: mtimeMs,
+            changes: [
+              { artist: 'Zazie', title: 'Zen', songId: entry.suggestions[0].id, line: entry.line },
+            ],
+          },
+        ],
+      });
+      assert.equal(res.json.data.results[0].replaced, 1);
+      assert.deepEqual(
+        await readFile(app.uplPath),
+        Buffer.from('#Name: Soirée\r\nZazie : Zen\r\n', 'latin1'),
       );
     } finally {
       await app.close();

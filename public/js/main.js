@@ -14,20 +14,26 @@ import {
   getUsdxLog,
   getUsdxStats,
   rescanCatalog,
+  syncAllPlaylist,
 } from './api.js';
 import { createAuthView } from './authView.js';
 import { createBulkAudioTool } from './bulkAudioTool.js';
+import { createBulkDuplicatesTool } from './bulkDuplicatesTool.js';
 import { createBulkFormatTool } from './bulkFormatTool.js';
 import { createBulkMp3Tool } from './bulkMp3Tool.js';
 import { createBulkPlaylistTool } from './bulkPlaylistTool.js';
+import { createBulkRenameTool } from './bulkRenameTool.js';
 import { createBulkReplayGainTool } from './bulkReplayGainTool.js';
 import { createBulkTools } from './bulkTools.js';
 import { createBulkVideoTool } from './bulkVideoTool.js';
+import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { initLanguageSelector } from './languageSelector.js';
+import { createLyricsView } from './lyricsView.js';
 import { createPlayerBar } from './playerBar.js';
 import { pickMosaicSongs } from './playlistCovers.js';
+import { createPlaylistCreateDialog } from './playlistCreateDialog.js';
 import { createPlaylistEditor } from './playlistEditor.js';
 import { createPlaylistMenu } from './playlistMenu.js';
 import { createPreferencesView } from './preferencesView.js';
@@ -55,6 +61,7 @@ const byId = (id) => /** @type {T} */ (document.getElementById(id));
 
 const statusBadge = byId('server-status');
 const resultsCount = byId('results-count');
+const resultsCountShort = byId('results-count-short');
 
 const videoPanel = createVideoPanel(byId('video-panel'));
 const videoSwitch = /** @type {HTMLInputElement} */ (byId('video-switch'));
@@ -115,6 +122,28 @@ const grid = createSongGrid({
     const song = state.songs.find((s) => s.id === songId);
     if (song) songDetails.open(song);
   },
+  onPlaylists(songId, button) {
+    const song = state.songs.find((s) => s.id === songId);
+    if (song) cardPlaylistPopup.toggle(button, song);
+  },
+});
+
+/**
+ * Playlists d'une vignette. La grille n'est redessinée que si le filtre Playlists est actif :
+ * sinon les vignettes ne changent pas, et la fenêtre reste ouverte pour cocher plusieurs cases.
+ */
+const cardPlaylistPopup = createCardPlaylistPopup({
+  getPlaylists: () => state.playlists,
+  canEdit: () => hasWriteAccess(),
+  onChanged(playlist) {
+    state.playlists = state.playlists.map((p) => (p.file === playlist.file ? playlist : p));
+    linkSongsToPlaylists();
+    if (state.criteria.playlist.length > 0) applyFilters();
+  },
+  async onCreated() {
+    await loadPlaylists();
+    if (state.criteria.playlist.length > 0) applyFilters();
+  },
 });
 
 const filters = createFiltersView(
@@ -124,11 +153,84 @@ const filters = createFiltersView(
       state.criteria = criteria;
       applyFilters();
     },
-    getFacetOptions: (key) => facetOptions(state.songs, state.criteria, key, getLanguage()),
+    // Playlists : toutes, même vides (une playlist tout juste créée n'a aucune chanson).
+    getFacetOptions: (key) =>
+      facetOptions(
+        state.songs,
+        state.criteria,
+        key,
+        getLanguage(),
+        key === 'playlist' ? state.playlists.map((p) => p.name) : [],
+      ),
     getImageUrl: (key, value) => imageUrlFor(key, value),
     getMosaicUrls: (key, value) => (key === 'playlist' ? playlistCovers(value) : []),
+    canCreate: (key) => key === 'playlist' && hasWriteAccess() && state.playlistsConfigured,
+    onCreate() {
+      // Bootstrap n'empile pas les fenêtres : le filtre se ferme, puis rouvre après.
+      byId('facet-modal').addEventListener('hidden.bs.modal', () => playlistCreateDialog.open(), {
+        once: true,
+      });
+      /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(
+        byId('facet-modal'),
+      ).hide();
+    },
+    getFooterAction: (key, selected) => allPlaylistAction(key, selected),
   },
 );
+
+/** Niveau écriture (ou admin) ? */
+function hasWriteAccess() {
+  return ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write');
+}
+
+/**
+ * « Toutes les chansons » (all.upl) choisie dans le filtre : bouton pour la remettre à jour
+ * avec toutes les chansons de la bibliothèque. Premier clic : bilan (+ / −), second clic :
+ * écriture (sauvegarde avant).
+ * @type {{ plan: { added: number, removed: number, moved: boolean } | null }}
+ */
+const allPlaylist = { plan: null };
+
+/**
+ * @param {import('./songFilters.js').FacetKey} key
+ * @param {string[]} selected
+ * @returns {import('./filtersView.js').FacetAction | null}
+ */
+function allPlaylistAction(key, selected) {
+  const all = state.playlists.find((p) => p.file.toLowerCase() === 'all.upl');
+  if (key !== 'playlist' || !hasWriteAccess() || !all || !selected.includes(all.name)) return null;
+  const { plan } = allPlaylist;
+  if (!plan) {
+    return {
+      label: t('filters.allReset'),
+      async run() {
+        try {
+          const { data } = await syncAllPlaylist({ dryRun: true });
+          allPlaylist.plan = data;
+        } catch (error) {
+          console.error(error);
+        }
+      },
+    };
+  }
+  const changes = plan.added > 0 || plan.removed > 0 || plan.moved;
+  return {
+    label: changes
+      ? t('filters.allConfirm', { added: plan.added, removed: plan.removed })
+      : t('filters.allUpToDate'),
+    disabled: !changes,
+    async run() {
+      try {
+        await syncAllPlaylist({ dryRun: false });
+        allPlaylist.plan = null;
+        await loadPlaylists();
+        applyFilters();
+      } catch (error) {
+        console.error(error);
+      }
+    },
+  };
+}
 
 /** @typedef {import('./api.js').Song} Song */
 
@@ -143,6 +245,8 @@ const state = {
   facetImages: {},
   /** Playlists .upl (PLAYLIST_DIR). @type {import('./api.js').Playlist[]} */
   playlists: [],
+  /** Dossier de playlists configuré (création possible). */
+  playlistsConfigured: false,
   /** Passages et scores d'UltraStar Deluxe (Ultrastar.db). @type {import('./api.js').UsdxStats | null} */
   usdxStats: null,
   /** Lignes de playlist refusées par UltraStar Deluxe alors que la chanson existe (journal). */
@@ -172,6 +276,8 @@ function renderStatus() {
     statusBadge.textContent = t('status.unreachable');
     statusBadge.className = 'badge text-bg-danger';
   }
+  // Sur téléphone la pastille n'affiche que sa couleur : le texte reste en infobulle.
+  statusBadge.title = statusBadge.textContent ?? '';
 }
 
 /** Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres. */
@@ -185,6 +291,7 @@ function applyFilters() {
   if (state.catalogError) {
     grid.showError(t(`errors.${state.catalogError}`));
     resultsCount.textContent = '';
+    resultsCountShort.textContent = '';
     filters.update(state.criteria, 0);
     return;
   }
@@ -196,6 +303,11 @@ function applyFilters() {
   grid.render(visible);
   resultsCount.textContent = t('songs.shown', {
     count: visible.length,
+    total: state.songs.length,
+  });
+  // Version courte pour téléphone (« shown » et non « count » : pas de pluriel ici)
+  resultsCountShort.textContent = t('songs.shownShort', {
+    shown: visible.length,
     total: state.songs.length,
   });
   filters.update(state.criteria, visible.length);
@@ -292,7 +404,9 @@ async function loadPlaylists() {
   try {
     const { data, meta } = await getPlaylists();
     state.playlists = data;
+    state.playlistsConfigured = meta.configured;
     playlistMenu.setVisible(meta.configured);
+    grid.setPlaylistButtons(meta.configured && hasWriteAccess());
   } catch (error) {
     console.error(error);
     state.playlists = [];
@@ -342,6 +456,10 @@ const playlistMenu = createPlaylistMenu(
     onChanged(playlist) {
       state.playlists = state.playlists.map((p) => (p.file === playlist.file ? playlist : p));
       linkSongsToPlaylists();
+      applyFilters();
+    },
+    async onCreated() {
+      await loadPlaylists();
       applyFilters();
     },
   },
@@ -410,8 +528,41 @@ const songDetails = createSongDetailsView(
       await loadCatalog();
       return state.songs.find((s) => s.id === songId) ?? null;
     },
+    onLyrics: (song) => lyricsView.open(song),
   },
 );
+
+/** Nouvelle playlist (depuis le filtre Playlists) : à la fermeture, retour au filtre. */
+const playlistCreateDialog = createPlaylistCreateDialog({
+  modal: byId('playlist-create-modal'),
+  async onCreated() {
+    await loadPlaylists();
+    applyFilters();
+  },
+  onClosed: () => filters.open('playlist'),
+});
+// Filtre fermé : un bilan « Toutes les chansons » en attente est abandonné.
+byId('facet-modal').addEventListener('hidden.bs.modal', () => {
+  allPlaylist.plan = null;
+});
+
+/** Paroles synchronisées : à la fermeture, retour à la fiche de la chanson. */
+const lyricsView = createLyricsView({
+  modal: byId('lyrics-modal'),
+  onBeforePlay: () => player.stop(),
+  canEdit: () => ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write'),
+  onSongUpdated(song) {
+    state.songs = state.songs.map((s) =>
+      s.id === song.id
+        ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+        : s,
+    );
+    applyFilters();
+  },
+  onClosed(song) {
+    songDetails.open(state.songs.find((s) => s.id === song.id) ?? song);
+  },
+});
 
 /**
  * Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
@@ -513,6 +664,17 @@ const playlistEditor = createPlaylistEditor({
   },
 });
 playlistAlert.addEventListener('click', () => bulkPlaylistTool.open());
+/** Renommage selon les normes, en masse (annulable). */
+const bulkRenameTool = createBulkRenameTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+/** Doublons de la bibliothèque : rapport seulement. */
+const bulkDuplicatesTool = createBulkDuplicatesTool({
+  modal: byId('bulk-modal'),
+  getSongs: () => state.songs,
+  onOpenSong(songId) {
+    const song = state.songs.find((s) => s.id === songId);
+    if (song) songDetails.open(song);
+  },
+});
 const bulkReplayGainTool = createBulkReplayGainTool({
   modal: byId('bulk-modal'),
   onDone: loadCatalog,
@@ -576,9 +738,13 @@ async function init() {
   renderStatus();
 
   onLanguageChange(() => {
+    cardPlaylistPopup.refresh();
     authView.refresh();
     songDetails.refresh();
     bulkTools.refresh();
+    bulkDuplicatesTool.refresh();
+    bulkRenameTool.refresh();
+    lyricsView.refresh();
     bulkVideoTool.refresh();
     bulkAudioTool.refresh();
     bulkMp3Tool.refresh();
@@ -608,6 +774,7 @@ async function init() {
   const { data: me } = await getMe();
   state.role = me.role;
   authView.setState(me);
+  grid.setPlaylistButtons(state.playlistsConfigured && hasWriteAccess());
   const canWrite = ROLE_ORDER.indexOf(me.role ?? '') >= ROLE_ORDER.indexOf('write');
   rescanButton.hidden = !canWrite;
   bulkButton.hidden = !canWrite;

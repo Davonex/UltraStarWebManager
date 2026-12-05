@@ -225,24 +225,43 @@ export function isValidPlaylistEntry(entry) {
  * Comparaison exacte, et non souple : « La Boheme » à corriger ne doit pas toucher la ligne
  * « La Bohème » déjà correcte. Les autres lignes et les fins de ligne restent identiques.
  *
+ * `keepFirst: true` (avec `to: null`) : retire seulement les lignes répétées, la première
+ * occurrence reste en place (doublons, voir findRepeatedEntries).
+ * `fromLine` : ligne mal formée désignée par son texte exact (voir findDashLines), au lieu
+ * de `from`.
+ *
  * @param {string} text
- * @param {{ from: PlaylistEntry, to: PlaylistEntry | null }[]} changes
+ * @param {{ from: PlaylistEntry, to: PlaylistEntry | null, keepFirst?: boolean,
+ *   fromLine?: string }[]} changes
  * @returns {{ text: string, replaced: number, removed: number }}
  */
 export function repairPlaylistLines(text, changes) {
   const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
-  const byLine = new Map(changes.map((c) => [formatPlaylistEntry(c.from), c.to]));
+  const byLine = new Map(
+    changes.filter((c) => !c.fromLine).map((c) => [formatPlaylistEntry(c.from), c]),
+  );
+  const byRawLine = new Map(
+    changes.filter((c) => c.fromLine).map((c) => [/** @type {string} */ (c.fromLine).trim(), c]),
+  );
+  /** Lignes « garder la première » déjà rencontrées une fois. */
+  const seen = new Set();
   let replaced = 0;
   let removed = 0;
   const kept = [];
   for (const line of lines) {
     const entry = parseEntry(line.trim());
     const key = entry ? formatPlaylistEntry(entry) : null;
-    if (key === null || !byLine.has(key)) {
+    const change = byRawLine.get(line.trim()) ?? (key === null ? undefined : byLine.get(key));
+    if (change === undefined) {
       kept.push(line);
       continue;
     }
-    const to = byLine.get(key);
+    if (change.keepFirst && !seen.has(key)) {
+      seen.add(key);
+      kept.push(line);
+      continue;
+    }
+    const to = change.to;
     if (to === null || to === undefined) {
       removed += 1;
       continue;
@@ -253,4 +272,60 @@ export function repairPlaylistLines(text, changes) {
     kept.push(`${next}${eol}`);
   }
   return { text: kept.join(''), replaced, removed };
+}
+
+/**
+ * Lignes répétées dans une playlist : même texte « Artiste : Titre » (espaces autour
+ * ignorés) présent plusieurs fois. UltraStar Deluxe charge alors la chanson deux fois.
+ * @param {PlaylistEntry[]} entries
+ * @returns {(PlaylistEntry & { count: number })[]}  Dans l'ordre de première apparition.
+ */
+export function findRepeatedEntries(entries) {
+  /** @type {Map<string, PlaylistEntry & { count: number }>} */
+  const byLine = new Map();
+  for (const entry of entries) {
+    const key = formatPlaylistEntry(entry);
+    const found = byLine.get(key);
+    if (found) found.count += 1;
+    else byLine.set(key, { artist: entry.artist.trim(), title: entry.title.trim(), count: 1 });
+  }
+  return [...byLine.values()].filter((entry) => entry.count > 1);
+}
+
+/**
+ * Lignes écrites « Artiste - Titre » (tiret) au lieu de « Artiste : Titre » : ni UltraStar
+ * Deluxe ni l'outil ne les lisent, la playlist paraît vide. Coupées au premier « - ».
+ * @param {string} text  Contenu décodé du .upl.
+ * @returns {(PlaylistEntry & { line: string })[]}
+ */
+export function findDashLines(text) {
+  /** @type {(PlaylistEntry & { line: string })[]} */
+  const found = [];
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === '' || line.startsWith('#') || parseEntry(line)) continue;
+    const index = line.indexOf(' - ');
+    if (index === -1) continue;
+    const artist = line.slice(0, index).trim();
+    const title = line.slice(index + 3).trim();
+    if (artist && title) found.push({ artist, title, line });
+  }
+  return found;
+}
+
+/**
+ * Contenu d'une nouvelle playlist vide, avec l'en-tête qu'écrit UltraStar Deluxe.
+ * @param {string} name
+ * @returns {string}  Fins de ligne Windows.
+ */
+export function newPlaylistText(name) {
+  return [
+    '######################################',
+    '#Ultrastar Deluxe Playlist Format v1.0',
+    `#Playlist "${name}" with 0 Songs.`,
+    '######################################',
+    `#Name: ${name}`,
+    '#Songs:',
+    '',
+  ].join('\r\n');
 }

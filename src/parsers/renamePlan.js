@@ -20,7 +20,9 @@
 import { fileNameKey } from '../utils/text.js';
 import {
   DEFAULT_NAMING,
+  duetPattern,
   expectedName,
+  isDuetVersion,
   isRedundantBackground,
   matchesPattern,
   titleWithoutDuetMark,
@@ -116,13 +118,17 @@ export function nameError(name) {
   return null;
 }
 
+/** @param {RenameTxtInput} txt */
+const isDuetTxt = ({ isDuet, headers, txtFile }) =>
+  isDuetVersion({ isDuet, title: headers.TITLE, txtFile });
+
 /**
  * Artiste et titre de référence du dossier : ceux de la version classique en priorité
  * (le titre d'un duo peut porter « [DUET] »).
  * @param {RenameTxtInput[]} txts
  */
 function songIdentity(txts) {
-  const sorted = [...txts].sort((a, b) => Number(a.isDuet) - Number(b.isDuet));
+  const sorted = [...txts].sort((a, b) => Number(isDuetTxt(a)) - Number(isDuetTxt(b)));
   for (const { headers } of sorted) {
     const artist = headers.ARTIST?.trim();
     const title = headers.TITLE?.trim();
@@ -155,17 +161,61 @@ export function buildRenamePlan({
   const filesByKey = new Map(visible.map((name) => [fileNameKey(name), name]));
 
   /**
+   * Fichier du dossier cité par un en-tête (casse réelle), s'il existe.
+   * @param {Record<string, string>} headers
+   * @param {string} header
+   */
+  const actualFile = (headers, header) => {
+    const reference = headers[header]?.trim();
+    return reference ? filesByKey.get(fileNameKey(reference)) : undefined;
+  };
+
+  /**
+   * Fichiers cités pour un élément par les .txt standard ou duo (clés de comparaison).
+   * @param {string} kind
+   * @param {boolean} isDuet
+   */
+  const citedFiles = (kind, isDuet) => {
+    const headers = Object.keys(FILE_HEADERS).filter((header) => FILE_HEADERS[header] === kind);
+    return txts
+      .filter((txt) => isDuetTxt(txt) === isDuet)
+      .flatMap((txt) => headers.map((header) => actualFile(txt.headers, header)))
+      .filter((name) => name !== undefined)
+      .map(fileNameKey);
+  };
+
+  /**
    * Nom proposé pour un élément : inchangé s'il suit déjà le modèle (ou sans règle active).
    * @param {import('./naming.js').NamingKind} kind
    * @param {string} name
    * @param {boolean} hasExtension
+   * @param {string[]} [patterns]  Modèles acceptés ; le premier sert à construire le nom.
    */
-  const propose = (kind, name, hasExtension) => {
+  const propose = (kind, name, hasExtension, patterns) => {
     const rule = rules[kind];
     if (!identity || !rule?.enabled) return name;
     const [stem, extension] = hasExtension ? splitExtension(name) : [name, ''];
-    if (matchesPattern(stem, rule.pattern, identity.artist, identity.title)) return name;
-    return `${expectedName(rule.pattern, identity.artist, identity.title).trim()}${extension}`;
+    const accepted = patterns ?? [rule.pattern];
+    const { artist, title } = identity;
+    if (accepted.some((pattern) => matchesPattern(stem, pattern, artist, title))) return name;
+    return `${expectedName(accepted[0], artist, title).trim()}${extension}`;
+  };
+
+  /**
+   * Nom proposé pour un média. Cité seulement par des duos : la forme « [DUET] » est acceptée,
+   * et imposée si la version standard cite un autre fichier pour le même élément.
+   * @param {import('./naming.js').NamingKind} kind
+   * @param {string} name
+   */
+  const proposeMedia = (kind, name) => {
+    const key = fileNameKey(name);
+    const soloFiles = citedFiles(kind, false);
+    const rule = rules[kind];
+    if (!rule || soloFiles.includes(key) || !citedFiles(kind, true).includes(key)) {
+      return propose(kind, name, true);
+    }
+    const duet = duetPattern(rule.pattern);
+    return propose(kind, name, true, soloFiles.length > 0 ? [duet] : [rule.pattern, duet]);
   };
 
   /** @type {Map<string, RenameEntry>} clé : nom actuel (insensible à la casse) */
@@ -197,16 +247,15 @@ export function buildRenamePlan({
   // 1. Les .txt, puis les fichiers qu'ils citent (la musique avant la vidéo : une vidéo qui
   //    sert aussi de musique suit le modèle audio, comme pour les avertissements).
   for (const txt of txts) {
-    const kind = txt.isDuet ? 'duet' : 'txt';
+    const kind = isDuetTxt(txt) ? 'duet' : 'txt';
     addEntry(kind, txt.txtFile, propose(kind, txt.txtFile, true), txt.txtFile);
   }
   for (const txt of txts) {
     for (const [header, kind] of Object.entries(FILE_HEADERS)) {
-      const reference = txt.headers[header];
-      const actual = reference ? filesByKey.get(fileNameKey(reference.trim())) : undefined;
+      const actual = actualFile(txt.headers, header);
       if (!actual) continue; // absent : déjà signalé par un autre avertissement
       const namingKind = /** @type {import('./naming.js').NamingKind} */ (kind);
-      addEntry(namingKind, actual, propose(namingKind, actual, true), txt.txtFile);
+      addEntry(namingKind, actual, proposeMedia(namingKind, actual), txt.txtFile);
     }
   }
   // 2. Les autres fichiers : aucun nom proposé, renommables à la main.
@@ -272,11 +321,6 @@ export function buildRenamePlan({
   const renamed = new Map(
     files.filter((e) => e.action === 'rename').map((e) => [fileNameKey(e.from), e.to]),
   );
-  /** @param {Record<string, string>} headers @param {string} header */
-  const actualFile = (headers, header) => {
-    const reference = headers[header];
-    return reference ? filesByKey.get(fileNameKey(reference.trim())) : undefined;
-  };
   const txtResults = txts.map((txt) => {
     /** @type {Record<string, string | null>} */
     const values = {};

@@ -20,6 +20,14 @@
  * pourtant la chanson, elle est listée à part (« refusées par UltraStar Deluxe ») avec un
  * lien vers sa fiche : c'est la chanson qui pose problème (fichier audio, en-tête…).
  *
+ * Copies d'UltraStar Deluxe : il lit ses propres playlists (ULTRASTAR_DIR/playlists). Les
+ * copies différentes de celles du dossier sont listées (« pas à jour ») ; les lignes de son
+ * journal qui viennent d'une ancienne copie ne sont pas présentées comme des refus.
+ *
+ * Lignes répétées (même texte plusieurs fois) : « Retirer les doublons » garde la première.
+ * Lignes « Artiste - Titre » (tiret au lieu de « : ») : illisibles pour UltraStar Deluxe ;
+ * la chanson retrouvée est proposée, la ligne est réécrite au bon format.
+ *
  * @module bulkPlaylistTool
  */
 import { ApiError, bulkRepairPlaylists, syncAllPlaylist, updateSongHeaders } from './api.js';
@@ -28,6 +36,7 @@ import { getLanguage, t } from './i18n.js';
 /** @typedef {import('./api.js').BrokenPlaylist} BrokenPlaylist */
 /** @typedef {import('./api.js').PlaylistSuggestion} PlaylistSuggestion */
 /** @typedef {import('./api.js').UsdxRejectedLine} UsdxRejectedLine */
+/** @typedef {import('./api.js').UsdxPlaylistCopy} UsdxPlaylistCopy */
 /** @typedef {import('./api.js').Song} Song */
 
 /** Score à partir duquel la meilleure suggestion est choisie d'office. */
@@ -36,6 +45,8 @@ const AUTO_SCORE = 85;
 const KEEP = 'keep';
 const REMOVE = 'remove';
 const OTHER = 'other';
+/** Ligne répétée : retirer les répétitions, garder la première. */
+const REPEATS = 'repeats';
 
 /** @param {unknown} error */
 const codeOf = (error) => (error instanceof ApiError ? error.code : 'NETWORK_ERROR');
@@ -178,6 +189,8 @@ export function createBulkPlaylistTool({
    *   configured: boolean,
    *   playlists: BrokenPlaylist[],
    *   usdxRejected: UsdxRejectedLine[],
+   *   usdxStale: Omit<UsdxRejectedLine, 'songId'>[],
+   *   usdxCopies: UsdxPlaylistCopy[],
    *   logStartedAt: string | null,
    *   choices: Map<string, { value: string, other: string }>,
    *   results: { file: string, status: string, code?: string, replaced?: number, removed?: number }[],
@@ -190,6 +203,8 @@ export function createBulkPlaylistTool({
     configured: true,
     playlists: [],
     usdxRejected: [],
+    usdxStale: [],
+    usdxCopies: [],
     logStartedAt: null,
     choices: new Map(),
     results: [],
@@ -197,8 +212,9 @@ export function createBulkPlaylistTool({
     message: null,
   };
 
-  /** @param {string} file @param {{ artist: string, title: string }} entry */
-  const keyOf = (file, entry) => `${file}\u0000${entry.artist}\u0000${entry.title}`;
+  /** @param {string} file @param {{ artist: string, title: string, line?: string }} entry */
+  const keyOf = (file, entry) =>
+    `${file}\u0000${entry.line ?? ''}\u0000${entry.artist}\u0000${entry.title}`;
 
   /** Chansons par libellé « Artiste : Titre » (recherche « Autre chanson… »). */
   function songsByLabel() {
@@ -240,8 +256,15 @@ export function createBulkPlaylistTool({
         file: playlist.file,
         expectedModifiedAt: playlist.modifiedAt,
         changes: playlist.missing.flatMap((entry) => {
-          const songId = resolvedChoice(keyOf(playlist.file, entry), labels);
-          return songId === undefined ? [] : [{ artist: entry.artist, title: entry.title, songId }];
+          const key = keyOf(playlist.file, entry);
+          if (state.choices.get(key)?.value === REPEATS) {
+            return [{ artist: entry.artist, title: entry.title, songId: null, keepFirst: true }];
+          }
+          const songId = resolvedChoice(key, labels);
+          if (songId === undefined) return [];
+          // Ligne mal formée : désignée par son texte exact.
+          const line = entry.line ? { line: entry.line } : {};
+          return [{ artist: entry.artist, title: entry.title, songId, ...line }];
         }),
       }))
       .filter((item) => item.changes.length > 0);
@@ -281,14 +304,16 @@ export function createBulkPlaylistTool({
    * Une ligne cassée : texte de la playlist, choix, recherche éventuelle, correction de la
    * chanson.
    * @param {BrokenPlaylist} playlist
-   * @param {{ artist: string, title: string, suggestions: PlaylistSuggestion[] }} entry
+   * @param {BrokenPlaylist['missing'][number]} entry
    */
   function entryRow(playlist, entry) {
+    if (entry.repeated) return repeatedRow(playlist, entry);
     const key = keyOf(playlist.file, entry);
     const choice = state.choices.get(key) ?? { value: KEEP, other: '' };
     const busy = state.phase === 'applying' || state.phase === 'simulating';
     const row = el('li', 'list-group-item');
-    const head = el('div', 'fw-semibold text-break', songLabel(entry));
+    // Ligne mal formée : son texte tel qu'écrit dans le fichier.
+    const head = el('div', 'fw-semibold text-break', entry.line ?? songLabel(entry));
     if (entry.spelling) {
       head.append(' ', el('span', 'badge text-bg-warning fw-normal', t('bulk.playlists.spelling')));
     }
@@ -300,6 +325,12 @@ export function createBulkPlaylistTool({
     }
     if (entry.fromLog) {
       head.append(' ', el('span', 'badge text-bg-warning fw-normal', t('bulk.playlists.fromLog')));
+    }
+    if (entry.separator) {
+      head.append(
+        ' ',
+        el('span', 'badge text-bg-warning fw-normal', t('bulk.playlists.separator')),
+      );
     }
     row.append(head);
 
@@ -381,6 +412,82 @@ export function createBulkPlaylistTool({
   }
 
   /**
+   * Ligne présente plusieurs fois : retirer les répétitions (la première reste) ou rien.
+   * @param {BrokenPlaylist} playlist
+   * @param {{ artist: string, title: string, repeated?: number }} entry
+   */
+  function repeatedRow(playlist, entry) {
+    const key = keyOf(playlist.file, entry);
+    const choice = state.choices.get(key) ?? { value: REPEATS, other: '' };
+    const row = el('li', 'list-group-item');
+    const head = el('div', 'fw-semibold text-break', songLabel(entry));
+    head.append(
+      ' ',
+      el(
+        'span',
+        'badge text-bg-secondary fw-normal',
+        t('bulk.playlists.repeated', { count: entry.repeated ?? 0 }),
+      ),
+    );
+    const select = /** @type {HTMLSelectElement} */ (
+      el('select', 'form-select form-select-sm w-auto mw-100 mt-1')
+    );
+    select.setAttribute('aria-label', t('bulk.playlists.choice', { song: songLabel(entry) }));
+    select.disabled = state.phase === 'applying' || state.phase === 'simulating';
+    for (const [value, label] of [
+      [REPEATS, t('bulk.playlists.removeRepeats')],
+      [KEEP, t('bulk.playlists.keep')],
+    ]) {
+      const option = /** @type {HTMLOptionElement} */ (el('option', '', label));
+      option.value = value;
+      option.selected = choice.value === value;
+      select.append(option);
+    }
+    select.addEventListener('change', () => {
+      state.choices.set(key, { value: select.value, other: '' });
+      render();
+    });
+    row.append(head, select);
+    return row;
+  }
+
+  /**
+   * Playlists dont la copie lue par UltraStar Deluxe diffère : à recopier dans son dossier.
+   * @returns {HTMLElement[]}
+   */
+  function usdxCopiesBlock() {
+    if (state.usdxCopies.length === 0) return [];
+    const block = el('section', 'mb-3');
+    block.append(
+      el('h4', 'h6 mb-1', t('bulk.playlists.usdxCopiesTitle', { count: state.usdxCopies.length })),
+      el('p', 'small text-body-secondary mb-1', t('bulk.playlists.usdxCopiesHint')),
+    );
+    const items = el('ul', 'list-group');
+    for (const copy of state.usdxCopies) {
+      const item = el('li', 'list-group-item');
+      item.append(
+        el('span', 'text-break', copy.name),
+        el(
+          'span',
+          `small ms-2 ${copy.status === 'newerInUsdx' ? 'text-warning' : 'text-body-secondary'}`,
+          t(`bulk.playlists.usdxCopyStatus.${copy.status}`),
+        ),
+      );
+      const stale = state.usdxStale.filter(
+        (line) => line.file.toLowerCase() === copy.file.toLowerCase(),
+      ).length;
+      if (stale > 0) {
+        item.append(
+          el('div', 'small text-body-secondary', t('bulk.playlists.usdxStale', { count: stale })),
+        );
+      }
+      items.append(item);
+    }
+    block.append(items);
+    return [block];
+  }
+
+  /**
    * Lignes refusées par UltraStar Deluxe alors que la chanson existe : lien vers sa fiche.
    * @returns {HTMLElement[]}
    */
@@ -445,6 +552,7 @@ export function createBulkPlaylistTool({
   function renderList() {
     list.replaceChildren(
       ...editChooser(),
+      ...usdxCopiesBlock(),
       ...rejectedBlock(),
       ...state.playlists.map((playlist) => {
         const block = el('section', 'mb-3');
@@ -477,14 +585,18 @@ export function createBulkPlaylistTool({
         return t('bulk.simulating');
       case 'ready': {
         if (!state.configured) return t('bulk.playlists.notConfigured');
-        const lines = state.playlists.reduce((n, p) => n + p.missing.length, 0);
+        const all = state.playlists.flatMap((p) => p.missing);
+        const repeated = all.filter((entry) => entry.repeated).length;
+        const lines = all.length - repeated;
+        const withLines = state.playlists.filter((p) => p.missing.some((e) => !e.repeated));
         const found =
-          lines === 0 && state.usdxRejected.length === 0
+          all.length === 0 && state.usdxRejected.length === 0 && state.usdxCopies.length === 0
             ? t('bulk.playlists.none')
             : lines === 0
               ? ''
-              : t('bulk.playlists.found', { count: lines, playlists: state.playlists.length });
-        return [state.message, found].filter(Boolean).join(' ');
+              : t('bulk.playlists.found', { count: lines, playlists: withLines.length });
+        const doubles = repeated > 0 ? t('bulk.playlists.repeatedFound', { count: repeated }) : '';
+        return [state.message, found, doubles].filter(Boolean).join(' ');
       }
       case 'applying':
         return t('bulk.applying');
@@ -551,17 +663,22 @@ export function createBulkPlaylistTool({
       state.configured = data.configured ?? true;
       state.playlists = data.items ?? [];
       state.usdxRejected = data.usdxRejected ?? [];
+      state.usdxStale = data.usdxStale ?? [];
+      state.usdxCopies = data.usdxCopies?.items ?? [];
       state.logStartedAt = data.logStartedAt ?? null;
       state.choices = new Map();
       for (const playlist of state.playlists) {
         for (const entry of playlist.missing) {
           const best = entry.suggestions[0];
           // Écriture différente déjà présente avec la bonne écriture : retirer le doublon.
-          const value = entry.duplicate
-            ? REMOVE
-            : best && best.score >= AUTO_SCORE
-              ? best.id
-              : KEEP;
+          // Ligne répétée : retirer les répétitions (la première reste).
+          const value = entry.repeated
+            ? REPEATS
+            : entry.duplicate
+              ? REMOVE
+              : best && best.score >= AUTO_SCORE
+                ? best.id
+                : KEEP;
           state.choices.set(keyOf(playlist.file, entry), { value, other: '' });
         }
       }

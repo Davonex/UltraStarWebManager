@@ -168,6 +168,26 @@ export function duetMarkOf(title) {
   return DUET_MARK.exec(title)?.[0] ?? '';
 }
 
+/** Marque de duo dans un nom de fichier : entre crochets ou parenthèses seulement. */
+const DUET_FILE_MARK = /[[(]\s*du(?:et|o)\s*[\])]/i;
+
+/**
+ * Version duo ? Lignes P1/P2, ou marque de duo dans le titre ou le nom du .txt.
+ * @param {{ isDuet: boolean, title?: string | null, txtFile: string }} song
+ */
+export function isDuetVersion({ isDuet, title, txtFile }) {
+  return isDuet || duetMarkOf(title ?? '') !== '' || DUET_FILE_MARK.test(txtFile);
+}
+
+/**
+ * Modèle d'un média propre à un duo (« {artist} - {title} [DUET] [CO] »).
+ * @param {string} pattern
+ */
+export function duetPattern(pattern) {
+  if (!pattern.includes('{title}')) return `${pattern} [DUET]`;
+  return pattern.replace('{title}', '{title} [DUET]');
+}
+
 /**
  * Remplit un modèle (sans adapter les caractères interdits).
  * @param {string} pattern
@@ -242,6 +262,7 @@ export function checkNaming(
 ) {
   if (!artist?.trim() || !title?.trim()) return []; // déjà signalé (en-tête manquant)
   const cleanTitle = titleWithoutDuetMark(title);
+  const isDuetSong = isDuetVersion({ isDuet, title, txtFile });
   /** @type {NamingProblem[]} */
   const problems = [];
 
@@ -254,7 +275,10 @@ export function checkNaming(
     const rule = rules[kind];
     if (!name || !rule?.enabled) return;
     const [stem, extension] = hasExtension ? splitName(name) : [name, ''];
-    if (!matchesPattern(stem, rule.pattern, artist, cleanTitle)) {
+    const isMedia = kind !== 'folder' && kind !== 'txt' && kind !== 'duet';
+    const patterns = [rule.pattern];
+    if (isDuetSong && isMedia) patterns.push(duetPattern(rule.pattern));
+    if (!patterns.some((pattern) => matchesPattern(stem, pattern, artist, cleanTitle))) {
       problems.push({
         kind: WARNING_KINDS[kind],
         actual: name,
@@ -264,7 +288,7 @@ export function checkNaming(
   };
 
   check('folder', folderName, false);
-  check(isDuet ? 'duet' : 'txt', txtFile, true);
+  check(isDuetSong ? 'duet' : 'txt', txtFile, true);
   check('audio', files.audio, true);
   // Vidéo qui sert aussi de musique : déjà vérifiée comme audio.
   if (files.video !== files.audio) check('video', files.video, true);

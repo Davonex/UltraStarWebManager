@@ -206,3 +206,69 @@ describe('repairPlaylistLines', () => {
     assert.deepEqual([result.replaced, result.removed], [1, 1]);
   });
 });
+
+describe('lignes répétées', () => {
+  it('findRepeatedEntries : même texte plusieurs fois, ordre de première apparition', async () => {
+    const { findRepeatedEntries } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const entries = [
+      { artist: 'ABBA', title: 'Chiquitita' },
+      { artist: 'Bourvil', title: 'Un clair de lune à Maubeuge' },
+      { artist: 'ABBA ', title: ' Chiquitita' },
+      { artist: 'Redbone', title: 'Come And Get Your Love' },
+      { artist: 'Redbone', title: 'Come and get your Love' },
+      { artist: 'ABBA', title: 'Chiquitita' },
+    ];
+    assert.deepEqual(findRepeatedEntries(entries), [
+      { artist: 'ABBA', title: 'Chiquitita', count: 3 },
+    ]);
+  });
+
+  it('repairPlaylistLines keepFirst : la première occurrence reste à sa place', async () => {
+    const { repairPlaylistLines } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const text = 'B : 1\r\nA : 2\r\nB : 1\r\nC : 3\r\nB : 1';
+    const result = repairPlaylistLines(text, [
+      { from: { artist: 'B', title: '1' }, to: null, keepFirst: true },
+    ]);
+    assert.equal(result.text, 'B : 1\r\nA : 2\r\nC : 3\r\n');
+    assert.deepEqual([result.replaced, result.removed], [0, 2]);
+  });
+});
+
+describe('lignes « Artiste - Titre »', () => {
+  it('findDashLines : repère les lignes au tiret, ignore les lignes correctes', async () => {
+    const { findDashLines } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const text =
+      '#Name: Musique de film\r\n#Songs:\r\nCéline Dion - My Heart Will Go On\r\nAC-DC : Thunder - live\r\nn importe quoi\r\n';
+    assert.deepEqual(findDashLines(text), [
+      {
+        artist: 'Céline Dion',
+        title: 'My Heart Will Go On',
+        line: 'Céline Dion - My Heart Will Go On',
+      },
+    ]);
+  });
+
+  it('repairPlaylistLines fromLine : la ligne mal formée est réécrite au bon format', async () => {
+    const { repairPlaylistLines } = await import('../../src/parsers/ultrastarPlaylist.js');
+    const text = '#Songs:\r\nCéline Dion - My Heart Will Go On\r\nX - Y\r\n';
+    const result = repairPlaylistLines(text, [
+      {
+        from: { artist: 'Céline Dion', title: 'My Heart Will Go On' },
+        fromLine: 'Céline Dion - My Heart Will Go On',
+        to: { artist: 'Céline Dion', title: 'My Heart Will Go On' },
+      },
+      { from: { artist: 'X', title: 'Y' }, fromLine: 'X - Y', to: null },
+    ]);
+    assert.equal(result.text, '#Songs:\r\nCéline Dion : My Heart Will Go On\r\n');
+    assert.deepEqual([result.replaced, result.removed], [1, 1]);
+  });
+
+  it('newPlaylistText : en-tête UltraStar Deluxe, fins de ligne Windows', async () => {
+    const { newPlaylistText, parseUltrastarPlaylist } = await import(
+      '../../src/parsers/ultrastarPlaylist.js'
+    );
+    const text = newPlaylistText('Musique de film');
+    assert.ok(text.includes('\r\n#Name: Musique de film\r\n'));
+    assert.deepEqual(parseUltrastarPlaylist(text), { name: 'Musique de film', entries: [] });
+  });
+});

@@ -31,6 +31,7 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
  * @property {string} host
  * @property {string | null} songDir
  * @property {string | null} playlistDir
+ * @property {string | null} usdxPlaylistDir  Playlists d'UltraStar Deluxe (comparaison, lecture seule).
  * @property {string | null} categoryCoversDir Dossier `covers` d'UltraStar (images des catégories).
  * @property {string | null} ultrastarDir  Dossier d'installation d'UltraStar Deluxe (ULTRASTAR_DIR).
  * @property {string | null} usdxDatabase  Ultrastar.db (scores, chansons les plus chantées).
@@ -118,6 +119,8 @@ export function loadConfig(env = process.env) {
     host,
     songDir: env.SONG_DIR || usdxSongDir(ultrastarDir),
     playlistDir: env.PLAYLIST_DIR || inUltrastar('playlists'),
+    // Playlists réellement lues par UltraStar Deluxe : comparées (lecture seule) à PLAYLIST_DIR.
+    usdxPlaylistDir: inUltrastar('playlists'),
     categoryCoversDir: env.CATEGORY_COVERS_DIR || inUltrastar('covers'),
     ultrastarDir,
     usdxDatabase: inUltrastar('Ultrastar.db'),

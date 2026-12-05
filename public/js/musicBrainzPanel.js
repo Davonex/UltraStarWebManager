@@ -552,7 +552,8 @@ export function createMusicBrainzDialog({ modal, onClosed }) {
 
   function render() {
     const song = state.song;
-    subtitle.textContent = song ? [song.artist, song.title].filter(Boolean).join(' – ') : '';
+    // « Titre – Interprètes », sur la ligne du titre de la fenêtre.
+    subtitle.textContent = song ? [song.title, song.artist].filter(Boolean).join(' – ') : '';
     /** @type {Node[]} */
     const content = [
       sourceSwitch(),

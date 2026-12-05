@@ -81,6 +81,33 @@ describe('parseDiscogsSearch', () => {
     assert.ok(!DISCOGS_ID_PATTERN.test('artist:11'));
     assert.ok(!DISCOGS_ID_PATTERN.test('master:../x'));
   });
+
+  it('tri : single de la chanson d’abord, pirates en dernier, puis masters et plus anciens', () => {
+    const release = (id, title, year, format = ['Vinyl', 'LP']) => ({
+      type: 'release',
+      id,
+      title: `Eric Clapton - ${title}`,
+      year,
+      format,
+    });
+    const candidates = parseDiscogsSearch(
+      {
+        results: [
+          release(1, 'Snowhead', '1978', ['Vinyl', 'LP', 'Unofficial Release']),
+          release(2, 'One More Car, One More Rider', '2002'),
+          release(3, 'Wonderful Tonight / Cocaine', '1984', ['Vinyl', '7"']),
+          { type: 'master', id: 4, title: 'Eric Clapton - Slowhand', year: '1977' },
+          release(5, 'Cocaine', '1980', ['Vinyl', '7"']),
+          release(6, 'Lay Down Sally', '0'),
+        ],
+      },
+      'Cocaine',
+    );
+    assert.deepEqual(
+      candidates.map((c) => c.id),
+      ['release:5', 'release:3', 'master:4', 'release:2', 'release:6', 'release:1'],
+    );
+  });
 });
 
 describe('buildDiscogsSuggestion', () => {

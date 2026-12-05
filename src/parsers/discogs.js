@@ -96,33 +96,85 @@ function yearOf(value) {
 }
 
 /**
- * Résultats de /database/search.
+ * Disque d'un résultat de recherche, avant tri : « Artiste - Disque » coupé au premier « - ».
+ * @param {any} result
+ */
+function readSearchResult(result) {
+  const full = String(result.title ?? '');
+  const sep = full.indexOf(' - ');
+  const formats = Array.isArray(result.format) ? [...new Set(result.format)] : [];
+  return {
+    type: String(result.type),
+    id: `${result.type}:${result.id}`,
+    masterKey: result.master_id ? `master:${result.master_id}` : null,
+    artist: cleanArtistName(sep > 0 ? full.slice(0, sep) : ''),
+    title: sep > 0 ? full.slice(sep + 3) : full,
+    year: yearOf(result.year),
+    formats,
+    country: result.country,
+  };
+}
+
+/**
+ * La chanson est-elle LE titre du disque (single « Cocaine », face A / face B
+ * « Wonderful Tonight / Cocaine ») plutôt qu'une piste parmi d'autres ?
+ * @param {string} discTitle
+ * @param {string} wanted  Titre cherché, déjà passé par looseKey ('' = pas de préférence).
+ */
+function discIsTheSong(discTitle, wanted) {
+  if (!wanted) return false;
+  return discTitle.split(' / ').some((part) => looseKey(part) === wanted);
+}
+
+/**
+ * Résultats de /database/search, triés du plus utile au moins utile.
+ *
+ * Discogs renvoie des DISQUES contenant la piste, dans un ordre qui lui est propre :
+ * pirates (« Unofficial Release »), compilations promo, lives… On les trie donc :
+ * 1. disques dont le titre est la chanson (single, face A / B) ;
+ * 2. éditions officielles avant les pirates ;
+ * 3. masters (année de première sortie) avant les éditions ;
+ * 4. les plus anciens d'abord (année inconnue en dernier).
+ *
  * @param {any} json
+ * @param {string} [songTitle]  Titre cherché (#TITLE), pour le critère 1.
  * @returns {DiscogsCandidate[]}
  */
-export function parseDiscogsSearch(json) {
+export function parseDiscogsSearch(json, songTitle = '') {
   const results = Array.isArray(json?.results) ? json.results : [];
+  const wanted = looseKey(titleWithoutDuetMark(songTitle));
+  const discs = results
+    .filter((r) => (r?.type === 'master' || r?.type === 'release') && r.id)
+    .map(readSearchResult);
+
+  /** Clé de tri : plus petit = mieux classé. */
+  const rank = (/** @type {ReturnType<typeof readSearchResult>} */ disc) => [
+    discIsTheSong(disc.title, wanted) ? 0 : 1,
+    disc.formats.includes('Unofficial Release') ? 1 : 0,
+    disc.type === 'master' ? 0 : 1,
+    disc.year ?? 9999,
+  ];
+  discs.sort((a, b) => {
+    const ra = rank(a);
+    const rb = rank(b);
+    for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i];
+    return 0; // tri stable : l'ordre de Discogs départage
+  });
+
   /** @type {DiscogsCandidate[]} */
   const candidates = [];
   const seen = new Set();
-  for (const result of results) {
-    if ((result?.type !== 'master' && result?.type !== 'release') || !result.id) continue;
+  for (const disc of discs) {
     // Une édition d'un master déjà listé : on garde le master (année d'origine).
-    const id = `${result.type}:${result.id}`;
-    const masterKey = result.master_id ? `master:${result.master_id}` : null;
-    if (seen.has(id) || (masterKey && seen.has(masterKey))) continue;
-    seen.add(id);
-    if (masterKey) seen.add(masterKey);
-    // Titre « Artiste - Disque » : coupé au premier « - ».
-    const full = String(result.title ?? '');
-    const sep = full.indexOf(' - ');
-    const formats = Array.isArray(result.format) ? [...new Set(result.format)].join(', ') : '';
+    if (seen.has(disc.id) || (disc.masterKey && seen.has(disc.masterKey))) continue;
+    seen.add(disc.id);
+    if (disc.masterKey) seen.add(disc.masterKey);
     candidates.push({
-      id,
-      artist: cleanArtistName(sep > 0 ? full.slice(0, sep) : ''),
-      title: sep > 0 ? full.slice(sep + 3) : full,
-      year: yearOf(result.year),
-      album: [formats, result.country].filter(Boolean).join(' · ') || null,
+      id: disc.id,
+      artist: disc.artist,
+      title: disc.title,
+      year: disc.year,
+      album: [disc.formats.join(', '), disc.country].filter(Boolean).join(' · ') || null,
     });
   }
   return candidates;

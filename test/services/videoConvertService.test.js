@@ -339,3 +339,64 @@ describe('videoConvertService — sauvegarde de l’original désactivée (préf
     }
   });
 });
+
+describe('videoConvertService — analyse ffprobe mise en cache', () => {
+  it('ffprobe ne tourne qu’à la première ouverture, puis de nouveau si la vidéo change', async () => {
+    const app = await setup({ 'lib/clip/a.txt': txt('clip.avi'), 'lib/clip/clip.avi': AVI });
+    try {
+      let probes = 0;
+      const probe = app.ffmpeg.probe;
+      app.ffmpeg.probe = async (file) => {
+        probes += 1;
+        return probe(file);
+      };
+      const first = await app.videos.describe(app.song);
+      await app.videos.describe(app.song);
+      assert.equal(probes, 1);
+      assert.equal(first?.frameRate, 25);
+
+      // Vidéo remplacée (taille différente) : nouvelle analyse
+      await writeFile(app.songFile('clip.avi'), Buffer.concat([AVI, AVI]));
+      await app.videos.describe(app.song);
+      assert.equal(probes, 2);
+    } finally {
+      await app.library.cleanup();
+    }
+  });
+});
+
+describe('videoConvertService — ffprobe lent', () => {
+  it('la fenêtre info n’attend pas ffprobe ; le résultat sert à l’ouverture suivante', async () => {
+    const app = await setup({ 'lib/clip/a.txt': txt('clip.avi'), 'lib/clip/clip.avi': AVI });
+    try {
+      const fast = createVideoConverter({
+        catalog: app.catalog,
+        editor: createSongEditor({
+          catalog: app.catalog,
+          backupDir: app.backupDir,
+          logger: silentLogger,
+        }),
+        ffmpeg: app.ffmpeg,
+        backupDir: app.backupDir,
+        logger: silentLogger,
+        probeWaitMs: 20,
+      });
+      let release = () => {};
+      const probe = app.ffmpeg.probe;
+      app.ffmpeg.probe = (file) =>
+        new Promise((resolve) => {
+          release = () => resolve(probe(file));
+        });
+      const started = Date.now();
+      const first = await fast.describe(app.song);
+      assert.ok(Date.now() - started < 1000);
+      assert.equal(first?.frameRate, null); // pas encore analysé
+      release();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const second = await fast.describe(app.song);
+      assert.equal(second?.frameRate, 25);
+    } finally {
+      await app.library.cleanup();
+    }
+  });
+});

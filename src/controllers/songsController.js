@@ -24,12 +24,23 @@ const VIDEO_NOT_FOUND = Object.freeze({ code: 'VIDEO_NOT_FOUND', message: 'Video
 
 import { SongEditError } from '../services/songEditService.js';
 
+/** Au-delà (ms), l'ouverture d'une fiche est signalée dans le journal avec ses étapes. */
+export const SLOW_DETAILS_MS = 2000;
+
 /**
  * @param {import('../services/catalogService.js').Catalog} catalog
  * @param {import('../services/songEditService.js').SongEditor} editor
  * @param {import('../services/videoConvertService.js').VideoConverter} videos
+ * @param {object} [options]
+ * @param {Pick<Console, 'warn'>} [options.logger]  Journal (avertissement si une fiche est lente).
+ * @param {number} [options.slowMs]  Seuil de lenteur (ms), réglable pour les tests.
  */
-export function createSongsController(catalog, editor, videos) {
+export function createSongsController(
+  catalog,
+  editor,
+  videos,
+  { logger = console, slowMs = SLOW_DETAILS_MS } = {},
+) {
   /**
    * Répond 503 si le catalogue n'est pas prêt.
    * @param {import('express').Response} res
@@ -105,6 +116,25 @@ export function createSongsController(catalog, editor, videos) {
     },
 
     /**
+     * GET /api/songs/:id/lyrics — paroles et moment de chaque syllabe (relit le .txt) :
+     * `{ data: { bpm, gap, relative, tempoChanges, lines: [{ player, start, end,
+     * syllables: [{ start, end, text, type }] }] } }` (temps en secondes).
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     */
+    async getLyrics(req, res) {
+      if (!ensureReady(res)) return;
+      const song = catalog.getSong(req.params.id);
+      const lyrics = song ? await catalog.readLyrics(song) : null;
+      if (!lyrics) {
+        res.status(404).json({ error: SONG_NOT_FOUND });
+        return;
+      }
+      res.json({ data: lyrics });
+    },
+
+    /**
      * GET /api/songs/:id — détail complet d'une chanson (relit son .txt).
      * Réponse : `{ data: { song, details } }`.
      *
@@ -118,7 +148,10 @@ export function createSongsController(catalog, editor, videos) {
         res.status(404).json({ error: SONG_NOT_FOUND });
         return;
       }
+      // Temps de chaque étape : écrit dans le journal si l'ensemble dépasse slowMs.
+      const started = performance.now();
       const details = await catalog.readDetails(song);
+      const afterRead = performance.now();
       if (!details) {
         res.status(404).json({ error: SONG_NOT_FOUND });
         return;
@@ -128,6 +161,14 @@ export function createSongsController(catalog, editor, videos) {
         videos.describe(song),
         videos.isFfmpegAvailable(),
       ]);
+      const total = performance.now() - started;
+      if (total > slowMs) {
+        logger.warn(
+          `Slow song details ${song.folder}: ${Math.round(total)} ms ` +
+            `(txt + folder ${Math.round(afterRead - started)} ms, ` +
+            `video/ffprobe ${Math.round(performance.now() - afterRead)} ms)`,
+        );
+      }
       // Chemin absolu du dossier (bouton « copier ») : niveau écriture seulement, il révèle
       // l'organisation des disques du PC serveur.
       const role = res.locals.role;

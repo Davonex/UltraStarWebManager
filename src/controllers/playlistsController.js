@@ -97,6 +97,40 @@ export function createPlaylistsController(catalog, playlists) {
     removeSong: (req, res) => changeSong('remove', req, res),
 
     /**
+     * POST /api/playlists — crée une playlist vide. Corps : `{ name, file? }` (nom affiché ;
+     * nom du fichier, « .upl » facultatif, par défaut le nom affiché). Réponse 201 :
+     * `{ data: { playlist } }` ; 409 si le fichier existe.
+     *
+     * @param {import('express').Request} req
+     * @param {import('express').Response} res
+     */
+    async createPlaylist(req, res) {
+      if (catalog.getStatus().state !== 'ready') {
+        res.status(503).json({ error: CATALOG_LOADING });
+        return;
+      }
+      const { name, file } = req.body ?? {};
+      if (typeof name !== 'string' || (file !== undefined && typeof file !== 'string')) {
+        res
+          .status(400)
+          .json({ error: { code: 'INVALID_REQUEST', message: 'Expected { name, file? }' } });
+        return;
+      }
+      try {
+        res.status(201).json({ data: { playlist: await playlists.create(name, file) } });
+      } catch (error) {
+        if (!(error instanceof SongEditError)) throw error;
+        res.status(error.status).json({
+          error: {
+            code: error.code,
+            message: error.message,
+            ...(error.params ? { params: error.params } : {}),
+          },
+        });
+      }
+    },
+
+    /**
      * POST /api/playlists/all — crée ou met à jour la playlist de toutes les chansons
      * (all.upl). Corps : `{ dryRun? }`. Réponse : `{ data: { file, created, added, removed,
      * moved, renamed, backup } }`.

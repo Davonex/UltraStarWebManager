@@ -88,6 +88,7 @@ export function createApiRouter({
   router.get('/songs/:id/cover', read, songs.getCover);
   router.get('/songs/:id/audio', read, songs.getAudio);
   router.get('/songs/:id/video', read, songs.getVideo);
+  router.get('/songs/:id/lyrics', read, songs.getLyrics);
   router.get('/facet-images', read, images.listImages);
   router.get('/usdx/stats', read, usdxCtl.getStats);
   router.get('/usdx/log', read, usdxCtl.getLog);
@@ -107,6 +108,8 @@ export function createApiRouter({
   router.post('/playlists/:file/songs', write, playlistsCtl.addSong);
   router.delete('/playlists/:file/songs', write, playlistsCtl.removeSong);
   // Playlist de toutes les chansons (all.upl) : création / mise à jour à la demande
+  // Nouvelle playlist vide
+  router.post('/playlists', write, playlistsCtl.createPlaylist);
   router.post('/playlists/all', write, playlistsCtl.syncAll);
   // Éditeur de playlist : toutes les lignes, puis réécriture complète
   router.get('/playlists/:file/entries', write, playlistsCtl.getEntries);
@@ -117,6 +120,8 @@ export function createApiRouter({
   router.post('/songs/:id/replaygain', write, gain.replayGain);
   router.post('/songs/:id/rename', write, renames.rename);
   router.post('/renames/:journal/undo', write, renames.undo);
+  // Renommage en masse selon les normes (simulation, puis application ; annulation par journal)
+  router.post('/bulk/rename', write, renames.bulkRename);
   // MusicBrainz (YEAR, GENRE, LANGUAGE) : recherche, puis valeurs proposées ; écriture par PATCH /headers
   router.get('/songs/:id/musicbrainz', write, mb.search);
   router.get('/songs/:id/musicbrainz/:recordingId', write, mb.suggest);

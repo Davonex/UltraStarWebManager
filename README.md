@@ -86,7 +86,8 @@ no build step).
   each song concerned, and the scores whose song is no longer found (renamed or removed).
 - **Refresh** button to re-read the library without restarting the server.
 - **Access levels** for sharing on a local network: read (can be public) < write < admin.
-- **English and French** interface, mobile-friendly.
+- **English and French** interface, mobile-friendly: compact top bar (language shown as a flag) and a “Filters” button that unfolds the filter chips on
+  phones, 44 px touch targets, play button always visible on touch screens.
 
 **Roadmap** — next: more editable fields, creating and renaming playlists, then
 more bulk correction tools (tags, covers, preview start, video conversion…) with dry-run.

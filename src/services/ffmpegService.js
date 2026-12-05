@@ -15,6 +15,15 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Délai maximal d'une analyse (ffprobe) ou d'un test de présence (-version). Au-delà, le
+ * processus est arrêté : la fenêtre info s'affiche sans ces détails plutôt que d'attendre
+ * (lecteur lent, antivirus, raccourci Chocolatey bloqué…).
+ */
+export const QUICK_CALL_TIMEOUT_MS = 15_000;
+/** Options des appels courts : délai maximal, sans fenêtre console sous Windows. */
+const QUICK_CALL = { timeout: QUICK_CALL_TIMEOUT_MS, windowsHide: true };
+
 /** Intervalle entre deux images clés (s) : démarrage et sauts rapides dans UltraStar. */
 export const KEYFRAME_INTERVAL_S = 2;
 /** Qualité constante x264 (plus petit = meilleur et plus lourd). */
@@ -263,8 +272,8 @@ export function createFfmpeg({ ffmpegPath, logger = console }) {
      */
     isAvailable() {
       available ??= Promise.all([
-        execFileAsync(ffmpegPath, ['-version']),
-        execFileAsync(ffprobePath, ['-version']),
+        execFileAsync(ffmpegPath, ['-version'], QUICK_CALL),
+        execFileAsync(ffprobePath, ['-version'], QUICK_CALL),
       ]).then(
         () => true,
         () => {
@@ -281,17 +290,21 @@ export function createFfmpeg({ ffmpegPath, logger = console }) {
      * @returns {Promise<ProbeResult>}
      */
     async probe(file) {
-      const { stdout } = await execFileAsync(ffprobePath, [
-        '-v',
-        'error',
-        '-select_streams',
-        'v:0',
-        '-show_entries',
-        'stream=codec_name,width,height,avg_frame_rate,duration:format=duration',
-        '-of',
-        'json',
-        file,
-      ]);
+      const { stdout } = await execFileAsync(
+        ffprobePath,
+        [
+          '-v',
+          'error',
+          '-select_streams',
+          'v:0',
+          '-show_entries',
+          'stream=codec_name,width,height,avg_frame_rate,duration:format=duration',
+          '-of',
+          'json',
+          file,
+        ],
+        QUICK_CALL,
+      );
       return parseProbeOutput(stdout);
     },
 

@@ -374,6 +374,15 @@ describe('facette « playlist »', () => {
     assert.deepEqual(titles([]), ['A', 'B', 'C']);
   });
 
+  it('playlists vides proposées aussi (extraValues), à 0 chanson', () => {
+    assert.deepEqual(
+      facetOptions(songs, defaultCriteria(), 'playlist', 'fr', ['Musique de film', 'Top']).map(
+        (o) => `${o.value}:${o.count}`,
+      ),
+      ['Musique de film:0', 'Soirée:2', 'Top:1'],
+    );
+  });
+
   it('options triées par nom, avec le nombre de chansons', () => {
     assert.deepEqual(
       facetOptions(songs, defaultCriteria(), 'playlist', 'fr').map((o) => `${o.value}:${o.count}`),
