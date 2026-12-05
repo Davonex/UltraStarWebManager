@@ -5,7 +5,9 @@ import {
   checkNaming,
   DEFAULT_NAMING,
   duetMarkOf,
+  duetPattern,
   expectedName,
+  isDuetVersion,
   isRedundantBackground,
   matchesPattern,
   namingKey,
@@ -192,5 +194,30 @@ describe('modèles personnalisés (préférences)', () => {
     assert.equal(patternError('{title}'.padEnd(201, 'x')), 'PATTERN_TOO_LONG');
     // Appels répétés : même réponse (pas d'état caché entre deux appels)
     for (let i = 0; i < 3; i++) assert.equal(patternError('{artist} - {title}'), null);
+  });
+});
+
+describe('versions duo', () => {
+  it('reconnaît la marque entre crochets, mais pas un titre « Duo »', () => {
+    assert.equal(
+      isDuetVersion({ isDuet: false, title: 'Song', txtFile: 'A - Song (Duo).txt' }),
+      true,
+    );
+    assert.equal(isDuetVersion({ isDuet: false, title: 'Duo', txtFile: 'A - Duo.txt' }), false);
+  });
+
+  it('place [DUET] après le titre dans un modèle', () => {
+    assert.equal(duetPattern('{artist} - {title} [CO]'), '{artist} - {title} [DUET] [CO]');
+    assert.equal(duetPattern('{artist}'), '{artist} [DUET]');
+  });
+
+  it('accepte les médias suffixés [DUET] d’un duo', () => {
+    const problems = checkNaming(
+      song({
+        txtFile: `${BASE} [DUET].txt`,
+        files: { audio: `${BASE} [DUET].mp3`, cover: `${BASE} [DUET] [CO].jpg` },
+      }),
+    );
+    assert.deepEqual(problems, []);
   });
 });

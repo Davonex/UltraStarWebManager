@@ -24,7 +24,10 @@ const API_ROOT = 'https://api.discogs.com/';
 export const MIN_INTERVAL_MS = 1050;
 const TIMEOUT_MS = 15_000;
 const CACHE_SIZE = 300;
-const SEARCH_LIMIT = 10;
+/** Résultats demandés à Discogs (une seule requête), triés ici puis réduits à MAX_CANDIDATES. */
+const SEARCH_PAGE_SIZE = 50;
+/** Propositions affichées. */
+const MAX_CANDIDATES = 10;
 
 /** Erreur d'accès à Discogs (jeton absent ou refusé, réseau, limite de débit…). */
 export class DiscogsError extends Error {
@@ -126,7 +129,8 @@ export function createDiscogs({
     isConfigured: () => Boolean(token),
 
     /**
-     * Disques contenant la chanson (masters d'abord : année de première sortie).
+     * Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson
+     * d'abord, pirates en dernier.
      * @param {string} artist
      * @param {string} title
      * @returns {Promise<import('../parsers/discogs.js').DiscogsCandidate[]>}
@@ -135,11 +139,11 @@ export function createDiscogs({
       /** @type {import('../parsers/discogs.js').DiscogsCandidate[]} */
       let candidates = [];
       for (const params of buildDiscogsSearches(artist, title)) {
-        const query = new URLSearchParams({ ...params, per_page: String(SEARCH_LIMIT) });
-        candidates = parseDiscogsSearch(await get(`database/search?${query}`));
+        const query = new URLSearchParams({ ...params, per_page: String(SEARCH_PAGE_SIZE) });
+        candidates = parseDiscogsSearch(await get(`database/search?${query}`), title);
         if (candidates.length > 0) break;
       }
-      return candidates;
+      return candidates.slice(0, MAX_CANDIDATES);
     },
 
     /**

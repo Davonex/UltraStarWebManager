@@ -85,6 +85,14 @@ function warningLabel(type) {
 }
 
 /**
+ * Action du pied de la fenêtre de choix.
+ * @typedef {object} FacetAction
+ * @property {string} label
+ * @property {boolean} [disabled]
+ * @property {() => Promise<void>} run
+ */
+
+/**
  * @param {object} elements
  * @param {HTMLFormElement} elements.form
  * @param {HTMLElement} elements.modal   Élément .modal de Bootstrap.
@@ -95,10 +103,23 @@ function warningLabel(type) {
  *   URL de l'image d'une valeur, ou null s'il n'y en a pas.
  * @param {(key: FacetKey, value: string) => string[]} [handlers.getMosaicUrls]
  *   Pochettes d'une mosaïque (playlists) ; liste vide = pas de mosaïque.
+ * @param {(key: FacetKey) => boolean} [handlers.canCreate]  Bouton « Nouvelle… » à droite de
+ *   la recherche (playlists, niveau écriture).
+ * @param {(key: FacetKey) => void} [handlers.onCreate]
+ * @param {(key: FacetKey, selected: string[]) => FacetAction | null} [handlers.getFooterAction]
+ *   Bouton entre « Effacer » et « Voir les résultats », selon la sélection (null : aucun).
  */
 export function createFiltersView(
   { form, modal },
-  { onChange, getFacetOptions, getImageUrl, getMosaicUrls = () => [] },
+  {
+    onChange,
+    getFacetOptions,
+    getImageUrl,
+    getMosaicUrls = () => [],
+    canCreate = () => false,
+    onCreate = () => {},
+    getFooterAction = () => null,
+  },
 ) {
   /** @param {ParentNode} root @param {string} selector */
   const $ = (root, selector) => /** @type {HTMLElement} */ (root.querySelector(selector));
@@ -110,12 +131,23 @@ export function createFiltersView(
   const duetChip = $(form, '[data-action="duet"]');
   const resetChip = $(form, '[data-action="reset"]');
   const facetChips = /** @type {HTMLElement[]} */ ([...form.querySelectorAll('[data-facet]')]);
+  // Bouton « Filtres » (téléphone) : absent des anciennes pages de test, donc facultatif
+  const filtersToggle = /** @type {HTMLElement | null} */ (
+    form.querySelector('[data-action="toggle-filters"]')
+  );
 
   const modalTitle = $(modal, '.modal-title');
   const modalSearch = /** @type {HTMLInputElement} */ ($(modal, 'input[type="search"]'));
   const optionsGrid = $(modal, '.facet-options');
   const showResults = $(modal, '[data-action="show-results"]');
   const clearFacet = /** @type {HTMLButtonElement} */ ($(modal, '[data-action="clear-facet"]'));
+  const facetTools = $(modal, '[data-part="facet-tools"]');
+  const createButton = /** @type {HTMLButtonElement} */ ($(modal, '[data-action="facet-create"]'));
+  const extraButton = /** @type {HTMLButtonElement} */ ($(modal, '[data-action="facet-extra"]'));
+  /** Action du pied de fenêtre en cours (le libellé change d'un rendu à l'autre). */
+  /** @type {FacetAction | null} */
+  let footerAction = null;
+  let footerBusy = false;
   const bootstrapModal = /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(modal);
 
   let criteria = defaultCriteria();
@@ -142,6 +174,11 @@ export function createFiltersView(
   }
   duetChip.addEventListener('click', () => emit({ ...criteria, duet: !criteria.duet }));
   resetChip.addEventListener('click', () => emit({ ...defaultCriteria(), sort: criteria.sort }));
+  filtersToggle?.addEventListener('click', () => {
+    const open = filtersToggle.getAttribute('aria-expanded') !== 'true';
+    filtersToggle.setAttribute('aria-expanded', String(open));
+    filtersToggle.closest('.filters-bar')?.classList.toggle('is-open', open);
+  });
   for (const chip of facetChips) {
     chip.addEventListener('click', () => {
       openFacet = /** @type {FacetKey} */ (chip.dataset.facet);
@@ -176,6 +213,15 @@ export function createFiltersView(
       criteria.duet ||
       facetChips.some((c) => c.classList.contains('active'));
     resetChip.hidden = !active;
+    if (filtersToggle) {
+      // Nombre de filtres actifs (facettes + duos), visible même pastilles repliées
+      const used =
+        facetChips.filter((c) => c.classList.contains('active')).length + Number(criteria.duet);
+      const badge = $(filtersToggle, '.facet-chip-count');
+      badge.textContent = String(used);
+      badge.hidden = used === 0;
+      filtersToggle.classList.toggle('active', used > 0);
+    }
   }
 
   // --- Fenêtre de choix ---------------------------------------------------------------
@@ -302,6 +348,15 @@ export function createFiltersView(
     const selectedCount = criteria[key].length;
     clearFacet.disabled = selectedCount === 0;
     showResults.textContent = t('filters.showResults', { count: resultCount });
+
+    createButton.hidden = !canCreate(key);
+    facetTools.hidden = modalSearch.hidden && createButton.hidden;
+    footerAction = getFooterAction(key, criteria[key]);
+    extraButton.hidden = footerAction === null;
+    if (footerAction) {
+      extraButton.textContent = footerAction.label;
+      extraButton.disabled = footerBusy || Boolean(footerAction.disabled);
+    }
   }
 
   optionsGrid.addEventListener('click', (event) => {
@@ -311,6 +366,20 @@ export function createFiltersView(
     emit(toggleFacetValue(criteria, openFacet, button.dataset.value));
   });
   modalSearch.addEventListener('input', renderModal);
+  createButton.addEventListener('click', () => {
+    if (openFacet) onCreate(openFacet);
+  });
+  extraButton.addEventListener('click', async () => {
+    if (!footerAction || footerBusy) return;
+    footerBusy = true;
+    renderModal();
+    try {
+      await footerAction.run();
+    } finally {
+      footerBusy = false;
+      renderModal();
+    }
+  });
   clearFacet.addEventListener('click', () => {
     if (!openFacet) return;
     emit({ ...criteria, [openFacet]: [] });
@@ -340,6 +409,22 @@ export function createFiltersView(
     /** Indique si la fenêtre de choix est ouverte. */
     isOpen() {
       return openFacet !== null;
+    },
+
+    /**
+     * Ouvre la fenêtre de choix d'une facette (retour après une autre fenêtre).
+     * @param {FacetKey} key
+     */
+    open(key) {
+      openFacet = key;
+      modalSearch.value = '';
+      renderModal();
+      bootstrapModal.show();
+    },
+
+    /** Re-rendu de la fenêtre ouverte (état d'une action changé ailleurs). */
+    refresh() {
+      renderModal();
     },
   };
 }

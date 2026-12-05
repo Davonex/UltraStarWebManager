@@ -7,6 +7,8 @@ Thumbs.db
 
 # Claude Code (réglages personnels)
 .claude/settings.local.json
+.claude/agents/
+.claude/skills/
 
 # Bibliothèque d'exemple locale (fichiers audio/vidéo soumis au droit d'auteur)
 samplesongs/

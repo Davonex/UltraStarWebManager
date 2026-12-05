@@ -138,16 +138,20 @@ export function suggestSongs(entry, songs) {
  *   `usdxRejected` : la chanson existe, c'est elle qui pose problème (fichier audio
  *   introuvable, en-tête refusé…) et il faut l'ouvrir.
  * Les lignes d'une playlist absente du dossier (autre installation) sont ignorées.
+ * Une ligne d'une playlist dont la copie lue par UltraStar Deluxe n'est PAS celle du dossier
+ * (`staleFiles`, voir parsers/playlistSync.js) n'accuse pas la chanson : UltraStar a lu une
+ * autre version de la playlist. Elle va dans `usdxStale`.
  *
  * @template {{ file: string, missing: { artist: string, title: string }[] }} P
  * @param {P[]} plan  Playlists à réparer (planRepairs).
  * @param {{ file: string, name: string }[]} playlists  Toutes les playlists du dossier.
  * @param {{ playlistMiss: { file: string, artist: string, title: string } | null,
  *   songId: string | null }[]} logEntries  Journal d'UltraStar Deluxe.
+ * @param {Iterable<string>} [staleFiles]  Playlists dont la copie d'UltraStar Deluxe diffère.
  * @returns {{ items: (Omit<P, 'missing'> & { missing: (P['missing'][number] & { fromLog: boolean })[] })[],
- *   usdxRejected: UsdxRejectedLine[] }}
+ *   usdxRejected: UsdxRejectedLine[], usdxStale: Omit<UsdxRejectedLine, 'songId'>[] }}
  */
-export function mergeUsdxMisses(plan, playlists, logEntries) {
+export function mergeUsdxMisses(plan, playlists, logEntries, staleFiles = []) {
   const fileKey = (/** @type {string} */ file) => file.toLowerCase();
   const lineKey = (
     /** @type {string} */ file,
@@ -174,11 +178,20 @@ export function mergeUsdxMisses(plan, playlists, logEntries) {
     }),
   }));
   const byFile = new Map(playlists.map((p) => [fileKey(p.file), p]));
+  const stale = new Set([...staleFiles].map(fileKey));
   /** @type {UsdxRejectedLine[]} */
   const usdxRejected = [];
+  /** @type {Omit<UsdxRejectedLine, 'songId'>[]} */
+  const usdxStale = [];
   for (const miss of misses.values()) {
     const playlist = byFile.get(fileKey(miss.file));
-    if (!playlist || !miss.songId) continue;
+    if (!playlist) continue;
+    if (stale.has(fileKey(miss.file))) {
+      const { file, name } = playlist;
+      usdxStale.push({ file, name, artist: miss.artist, title: miss.title });
+      continue;
+    }
+    if (!miss.songId) continue;
     usdxRejected.push({
       file: playlist.file,
       name: playlist.name,
@@ -187,5 +200,5 @@ export function mergeUsdxMisses(plan, playlists, logEntries) {
       songId: miss.songId,
     });
   }
-  return { items, usdxRejected };
+  return { items, usdxRejected, usdxStale };
 }

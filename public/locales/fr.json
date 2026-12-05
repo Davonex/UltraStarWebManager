@@ -12,6 +12,10 @@
     "unreachable": "Serveur injoignable"
   },
   "filters": {
+    "allReset": "Réinitialiser avec toutes les chansons",
+    "allConfirm": "Confirmer : +{added} −{removed}",
+    "allUpToDate": "Déjà à jour",
+    "toggle": "Filtres",
     "search": "Rechercher artiste ou titre…",
     "decade": "Décennie",
     "decadeLabel": "Années {decade}",
@@ -47,6 +51,7 @@
       "one": "{count} chanson sur {total}",
       "other": "{count} chansons sur {total}"
     },
+    "shownShort": "{shown} / {total}",
     "noResults": "Aucune chanson ne correspond à ces filtres.",
     "unknownTitle": "Titre inconnu",
     "unknownArtist": "Artiste inconnu",
@@ -100,6 +105,10 @@
     "INVALID_SETTINGS": "Préférences invalides.",
     "FOLDER_CHANGED": "Le dossier a changé depuis la simulation : la liste a été recalculée, vérifiez-la puis recommencez.",
     "RENAME_CONFLICT": "Certains noms ne sont pas valides.",
+    "PLAYLIST_EXISTS": "Le fichier « {name} » existe déjà.",
+    "INVALID_PLAYLIST_NAME": "Nom de playlist invalide : 1 à 100 caractères, sans « # » au début.",
+    "INVALID_PLAYLIST_FILE": "Nom de fichier invalide : 1 à 100 caractères, sans \\ / : * ? \" < > |.",
+    "RENAME_SAME_TARGET": "Une autre chanson de la liste prendrait le même nom de dossier (doublon ?) : à renommer à la main.",
     "RENAME_TARGET_EXISTS": "« {file} » existe déjà : rien n’a été modifié.",
     "RENAME_NOT_FOUND": "Renommage introuvable.",
     "RENAME_ALREADY_UNDONE": "Ce renommage a déjà été annulé.",
@@ -174,6 +183,7 @@
     "hideVideo": "Masquer la vidéo"
   },
   "common": {
+    "cancel": "Annuler",
     "close": "Fermer",
     "yes": "oui",
     "no": "non"
@@ -428,6 +438,113 @@
       "encoding": "Encodage {from} → UTF-8 sans BOM"
     },
     "applying": "Application…",
+    "rename": {
+      "tab": "Renommage",
+      "title": "Renommer selon les normes",
+      "hint": "Dossiers et fichiers des chansons signalées « nommage », renommés selon les normes des préférences, comme le bouton « Renommer » de la fiche. Les en-têtes (#MP3, #COVER…) suivent ; chaque .txt modifié est sauvegardé avant, et le lot peut être annulé juste après.",
+      "reading": "Lecture des dossiers…",
+      "none": "Toutes les chansons respectent les normes de nommage.",
+      "found": {
+        "one": "{count} chanson à renommer.",
+        "other": "{count} chansons à renommer."
+      },
+      "blocked": {
+        "one": "{count} à renommer à la main (voir la raison).",
+        "other": "{count} à renommer à la main (voir la raison)."
+      },
+      "apply": {
+        "one": "Renommer {count} chanson",
+        "other": "Renommer {count} chansons"
+      },
+      "undo": {
+        "one": "Annuler ce renommage ({count} chanson)",
+        "other": "Annuler ce renommage ({count} chansons)"
+      },
+      "undone": "Renommage annulé : noms d’origine rétablis.",
+      "summary": "Terminé : {converted} chanson(s) renommée(s), {errors} erreur(s).",
+      "undonePartly": {
+        "one": "Renommage annulé, sauf {count} chanson modifiée depuis.",
+        "other": "Renommage annulé, sauf {count} chansons modifiées depuis."
+      },
+      "changes": "Changements",
+      "fileCount": {
+        "one": "{count} fichier, {headers} en-tête(s)",
+        "other": "{count} fichiers, {headers} en-tête(s)"
+      }
+    },
+    "duplicates": {
+      "tab": "Doublons",
+      "title": "Chansons en double",
+      "hint": "Chansons présentes plusieurs fois dans la bibliothèque (même artiste et même titre ; accents, casse et ponctuation ignorés). Un duo et sa version solo ne comptent pas. Rien n’est modifié ici : ouvrez chaque chanson pour choisir laquelle garder.",
+      "none": "Aucune chanson en double.",
+      "found": {
+        "one": "{count} chanson dans {groups} groupe(s).",
+        "other": "{count} chansons dans {groups} groupe(s)."
+      },
+      "group": "{song} (×{copies})",
+      "audio": "audio {format}",
+      "noAudio": "sans audio",
+      "video": "vidéo {format}",
+      "warnings": {
+        "one": "{count} avertissement",
+        "other": "{count} avertissements"
+      },
+      "played": {
+        "one": "chantée {count} fois",
+        "other": "chantée {count} fois"
+      },
+      "modified": "modifiée le {date}",
+      "compare": "Comparer",
+      "hideCompare": "Masquer la comparaison",
+      "loading": "Lecture des fichiers…",
+      "copy": "Exemplaire {n}",
+      "keep": "À garder",
+      "best": "meilleur",
+      "recommend": "Recommandation : garder l’exemplaire {n} ({reasons}).",
+      "tooClose": "Pas de gagnant net : les exemplaires se valent sur ces critères. Écoutez-les (preview) et regardez les partitions pour choisir.",
+      "deleteHint": "Rien n’est supprimé ici : supprimez ou déplacez l’autre exemplaire vous-même. Les scores d’UltraStar Deluxe sont liés à l’artiste et au titre exacts : si vous gardez une autre écriture, l’historique ne suit pas.",
+      "sideFolder": "dossier de travail ou de rebut",
+      "yes": "oui",
+      "no": "non",
+      "never": "jamais",
+      "noWarning": "aucun",
+      "notesValue": "{notes} notes, {lines} phrases",
+      "playedValue": "{times} fois, meilleur score {score}",
+      "rows": {
+        "location": "Dossier",
+        "txt": "Fichier .txt",
+        "artist": "Artiste",
+        "songTitle": "Titre",
+        "year": "Année",
+        "creator": "Créateur",
+        "notes": "Partition",
+        "timing": "Synchro",
+        "audioFile": "Audio",
+        "replayGain": "ReplayGain",
+        "videoFile": "Vidéo",
+        "cover": "Pochette",
+        "background": "Fond",
+        "format": "Format",
+        "warningList": "Avertissements",
+        "played": "Chantée",
+        "inPlaylists": "Playlists",
+        "modifiedAt": "Modifiée le"
+      },
+      "criteria": {
+        "audio": "fichier audio présent",
+        "location": "rangée dans la bibliothèque",
+        "warnings": "moins d’avertissements",
+        "notes": "partition plus complète",
+        "video": "meilleure vidéo",
+        "played": "déjà chantée (scores)",
+        "cover": "pochette",
+        "background": "fond",
+        "accents": "accents corrects",
+        "format": "format 1.1.0 / UTF-8",
+        "replayGain": "ReplayGain",
+        "playlists": "dans plus de playlists"
+      }
+    },
     "playlists": {
       "tab": "Playlists",
       "title": "Réparer les playlists",
@@ -471,6 +588,28 @@
       "rejectedHint": "UltraStar Deluxe n’a pas pu charger ces chansons lors de sa dernière session ({date}), alors qu’elles sont dans la bibliothèque : le problème vient de la chanson (fichier audio, en-tête…). Ouvrez-la pour voir ses avertissements, puis relancez UltraStar Deluxe.",
       "spelling": "écriture différente",
       "duplicate": "déjà dans la playlist avec la bonne écriture",
+      "repeated": "en double ×{count}",
+      "separator": "séparateur « - » au lieu de « : » : UltraStar ne lit pas cette ligne",
+      "removeRepeats": "Retirer les doublons (garder la première)",
+      "repeatedFound": {
+        "one": "{count} ligne en double.",
+        "other": "{count} lignes en double."
+      },
+      "usdxCopiesTitle": {
+        "one": "Pas à jour dans UltraStar Deluxe ({count})",
+        "other": "Pas à jour dans UltraStar Deluxe ({count})"
+      },
+      "usdxCopiesHint": "UltraStar Deluxe lit ses propres playlists (dossier playlists de son installation), pas celles-ci. Ces copies diffèrent : copiez vos playlists dans son dossier (FreeFileSync…), puis relancez UltraStar Deluxe. Les erreurs de son journal qui viennent d’une ancienne copie ne sont pas comptées comme des refus.",
+      "usdxCopyStatus": {
+        "outdated": "ancienne version chez UltraStar Deluxe",
+        "newerInUsdx": "modifiée chez UltraStar Deluxe (plus récente) : vérifiez avant de la remplacer",
+        "missingInUsdx": "absente chez UltraStar Deluxe",
+        "onlyInUsdx": "seulement chez UltraStar Deluxe"
+      },
+      "usdxStale": {
+        "one": "{count} ligne du journal vient de l’ancienne copie",
+        "other": "{count} lignes du journal viennent de l’ancienne copie"
+      },
       "fixSpelling": "→ Corriger l’écriture : {song}",
       "allSync": "Créer / mettre à jour la playlist de toutes les chansons (all.upl)",
       "allCreate": {
@@ -554,13 +693,22 @@
     "noCover": "aucune pochette"
   },
   "playlists": {
+    "forSong": "Playlists de « {song} »",
+    "cardButton": "Ajouter à une playlist / retirer",
+    "createNew": "Nouvelle playlist",
+    "nameLabel": "Nom de la playlist",
+    "fileLabel": "Nom du fichier",
+    "fileHint": "Le nom de la playlist par défaut. Caractères interdits : \\ / : * ? \" < > |",
     "title": "Playlists",
     "none": "Aucune playlist dans le dossier des playlists.",
     "count": {
       "one": "{count} chanson",
       "other": "{count} chansons"
     },
-    "readOnly": "Connectez-vous en écriture pour ajouter ou retirer cette chanson."
+    "readOnly": "Connectez-vous en écriture pour ajouter ou retirer cette chanson.",
+    "newName": "Nom de la nouvelle playlist",
+    "create": "Créer",
+    "createAndAdd": "Créer et ajouter"
   },
   "audio": {
     "create": "Créer le fichier MP3",
@@ -863,5 +1011,23 @@
     "saved": "Playlist enregistrée. Sauvegarde : {backup}",
     "open": "Éditer la playlist",
     "choose": "Éditer une playlist…"
+  },
+  "lyrics": {
+    "open": "Paroles",
+    "title": "Paroles",
+    "play": "Lecture",
+    "pause": "Pause",
+    "seek": "Position dans la chanson",
+    "offset": "Décalage testé :",
+    "reset": "Remettre à 0",
+    "apply": "Appliquer au GAP",
+    "offsetHint": "La surbrillance arrive avant la voix : augmentez (+). Elle arrive après : diminuez (−). Rien n’est écrit tant que vous n’appliquez pas. Cliquez sur une phrase pour l’écouter.",
+    "gapNow": "GAP {gap} ms",
+    "gapTest": "GAP {gap} → {next} ms",
+    "gapSaved": "GAP enregistré : {gap} ms (sauvegarde faite avant).",
+    "loading": "Lecture des paroles…",
+    "empty": "Aucune parole à afficher (pas de notes, ou BPM manquant).",
+    "tempoChanges": "Ce fichier change de tempo en cours de chanson : la surbrillance peut dériver après le changement.",
+    "jump": "Écouter à partir de {time}"
   }
 }

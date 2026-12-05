@@ -14,8 +14,10 @@ import path from 'node:path';
 import { filesForHeader } from '../parsers/mediaFiles.js';
 import { isOversizedVideo, isRecommendedVideo } from '../parsers/mp4Video.js';
 import { checkNaming, DEFAULT_NAMING } from '../parsers/naming.js';
+import { parseLyrics } from '../parsers/ultrastarLyrics.js';
 import {
   beatToSeconds,
+  decodeSongBuffer,
   parseNumber,
   parseUltrastarTxt,
   songWarning,
@@ -635,6 +637,24 @@ export function createCatalog({
           },
           fileChoices,
         };
+      } catch {
+        return null;
+      }
+    },
+
+    /**
+     * Paroles avec le moment de chaque syllabe (vue « Paroles » synchronisée à l'audio).
+     * @param {Song} song
+     * @returns {Promise<import('../parsers/ultrastarLyrics.js').Lyrics | null>} null si le
+     *   fichier n'est plus lisible.
+     */
+    async readLyrics(song) {
+      const folder = songDir ? resolveInside(songDir, song.folder) : null;
+      const file = folder ? resolveInside(folder, song.txtFile) : null;
+      if (!file) return null;
+      try {
+        const { text } = decodeSongBuffer(await readFile(file));
+        return parseLyrics(text, parseUltrastarTxt(text).headers);
       } catch {
         return null;
       }

@@ -244,6 +244,15 @@ export const savePlaylistEntries = (file, body) =>
   });
 
 /**
+ * Crée une playlist vide (niveau écriture). 409 PLAYLIST_EXISTS si le fichier existe.
+ * @param {string} name  Nom affiché (#Name).
+ * @param {string} [file]  Nom du fichier (« .upl » facultatif) ; par défaut le nom affiché.
+ * @returns {Promise<{ data: { playlist: Playlist } }>}
+ */
+export const createPlaylist = (name, file) =>
+  postJson('/playlists', file ? { name, file } : { name });
+
+/**
  * Ajoute une chanson à une playlist (niveau écriture).
  * @param {string} file  Nom du fichier .upl.
  * @param {{ songId: string, expectedModifiedAt: number }} body
@@ -335,6 +344,24 @@ export function facetImageUrl(facet, value) {
  * @returns {Promise<{ data: { song: Song, details: SongDetails } }>}
  */
 export const getSongDetails = (id) => getJson(`/songs/${encodeURIComponent(id)}`);
+
+/**
+ * Paroles avec le moment de chaque syllabe (secondes depuis le début de l'audio).
+ * @typedef {object} Lyrics
+ * @property {number | null} bpm
+ * @property {number} gap  #GAP (ms)
+ * @property {boolean} relative
+ * @property {boolean} tempoChanges  Changements de tempo (ligne « B ») : temps approximatifs.
+ * @property {{ player: 0 | 1 | 2, start: number, end: number, syllables: { start: number,
+ *   end: number, text: string, type: 'normal' | 'golden' | 'freestyle' | 'rap' | 'goldenRap'
+ *   }[] }[]} lines  Phrases dans l'ordre du chant (player : 0 solo, 1 / 2 duo).
+ */
+
+/**
+ * @param {string} id
+ * @returns {Promise<{ data: Lyrics }>}
+ */
+export const getSongLyrics = (id) => getJson(`/songs/${encodeURIComponent(id)}/lyrics`);
 
 /**
  * @typedef {object} HeaderChange
@@ -444,6 +471,31 @@ export const bulkConvertToUtf8 = (body) => postJson('/bulk/convert-utf8', body);
 export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body);
 
 /**
+ * Chanson à renommer selon les normes (simulation du renommage en masse).
+ * @typedef {object} RenameCandidate
+ * @property {string} id
+ * @property {string | null} artist
+ * @property {string | null} title
+ * @property {string} songFolder  Dossier actuel, relatif à la bibliothèque.
+ * @property {{ from: string, to: string, error: string | null } | null} [folder]
+ * @property {{ from: string, to: string, error: string | null }[]} [files]  Fichiers renommés.
+ * @property {number} [txtChanges]  Lignes d'en-tête mises à jour (#MP3, #COVER…).
+ * @property {{ listing: string, txts: Record<string, number> }} [expected]
+ * @property {string} [blocked]  Code d'erreur : renommage impossible en masse.
+ */
+
+/**
+ * Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon
+ * application (au plus 50 chansons par requête). Chaque renommage est annulable
+ * (undoRename avec son `journal`).
+ * @param {{ dryRun: true } | { items: { id: string, expected: { listing: string,
+ *   txts: Record<string, number> } }[] }} body
+ * @returns {Promise<{ data: { items?: RenameCandidate[], results?: (BulkResult & {
+ *   songId?: string | null, journal?: string | null, renamed?: number })[] } }>}
+ */
+export const bulkRename = (body) => postJson('/bulk/rename', body);
+
+/**
  * @typedef {object} PlaylistSuggestion  Chanson proposée pour une ligne de playlist cassée.
  * @property {string} id
  * @property {string} artist
@@ -459,9 +511,21 @@ export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body
  * @property {string} name
  * @property {number} modifiedAt
  * @property {{ artist: string, title: string, fromLog?: boolean, spelling?: boolean,
- *   duplicate?: boolean, suggestions: PlaylistSuggestion[] }[]} missing  `fromLog` : signalée
- *   aussi par le journal d'UltraStar Deluxe ; `spelling` : chanson connue, écriture différente
- *   (accents, espaces) ; `duplicate` : la bonne écriture est déjà dans la playlist.
+ *   duplicate?: boolean, repeated?: number, separator?: boolean, line?: string,
+ *   suggestions: PlaylistSuggestion[] }[]} missing
+ *   `fromLog` : signalée aussi par le journal d'UltraStar Deluxe ; `spelling` : chanson
+ *   connue, écriture différente (accents, espaces) ; `duplicate` : la bonne écriture est déjà
+ *   dans la playlist ; `repeated` (> 0) : ligne présente autant de fois dans la playlist ;
+ *   `separator` : ligne « Artiste - Titre » (texte exact dans `line`) à réécrire au format
+ *   « Artiste : Titre ».
+ */
+
+/**
+ * @typedef {object} UsdxPlaylistCopy  Playlist dont la copie lue par UltraStar Deluxe
+ *   (ULTRASTAR_DIR/playlists) n'est pas celle du dossier des playlists.
+ * @property {string} file
+ * @property {string} name
+ * @property {'outdated' | 'newerInUsdx' | 'missingInUsdx' | 'onlyInUsdx'} status
  */
 
 /**
@@ -479,9 +543,14 @@ export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body
  * Chaque changement remplace la ligne par le nom actuel de la chanson `songId`, ou la retire
  * (`songId: null`).
  * @param {{ dryRun: true } | { items: { file: string, expectedModifiedAt: number,
- *   changes: { artist: string, title: string, songId: string | null }[] }[] }} body
+ *   changes: { artist: string, title: string, songId: string | null,
+ *     keepFirst?: boolean, line?: string }[] }[] }} body  `keepFirst` : ne retirer que les
+ *   répétitions ; `line` : ligne mal formée désignée par son texte exact.
  * @returns {Promise<{ data: { configured?: boolean, items?: BrokenPlaylist[],
- *   usdxRejected?: UsdxRejectedLine[], logStartedAt?: string | null,
+ *   usdxRejected?: UsdxRejectedLine[],
+ *   usdxStale?: Omit<UsdxRejectedLine, 'songId'>[],
+ *   usdxCopies?: { configured: boolean, items: UsdxPlaylistCopy[] },
+ *   logStartedAt?: string | null,
  *   results?: { file: string, status: string, code?: string, replaced?: number,
  *   removed?: number, backup?: string | null }[] } }>}
  */

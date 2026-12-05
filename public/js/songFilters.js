@@ -212,15 +212,17 @@ export function filterSongs(songs, criteria) {
 /**
  * Valeurs d'une facette avec leur nombre de chansons. Le compte tient compte de tous les
  * autres filtres (mais pas de la facette elle-même, pour pouvoir ajouter des choix).
- * Les valeurs déjà choisies sont toujours présentes, même à 0.
+ * Les valeurs déjà choisies sont toujours présentes, même à 0, de même que `extraValues`
+ * (playlists vides, par exemple).
  *
  * @param {readonly Song[]} songs
  * @param {FilterCriteria} criteria
  * @param {FacetKey} key
  * @param {string} locale
+ * @param {readonly string[]} [extraValues]
  * @returns {FacetOption[]}
  */
-export function facetOptions(songs, criteria, key, locale) {
+export function facetOptions(songs, criteria, key, locale, extraValues = []) {
   /** @type {Map<string, { value: string, count: number }>} */
   const byKey = new Map();
   /** Toutes les valeurs existantes (même à 0) pour garder une liste stable. */
@@ -235,7 +237,7 @@ export function facetOptions(songs, criteria, key, locale) {
     }
   }
   const selected = new Set(criteria[key].map(normalizeText));
-  for (const value of criteria[key]) {
+  for (const value of [...criteria[key], ...extraValues]) {
     if (!byKey.has(normalizeText(value))) byKey.set(normalizeText(value), { value, count: 0 });
   }
 

@@ -12,6 +12,10 @@
     "unreachable": "Server unreachable"
   },
   "filters": {
+    "allReset": "Reset with all songs",
+    "allConfirm": "Confirm: +{added} −{removed}",
+    "allUpToDate": "Already up to date",
+    "toggle": "Filters",
     "search": "Search artist or title…",
     "decade": "Decade",
     "decadeLabel": "{decade}s",
@@ -47,6 +51,7 @@
       "one": "{count} of {total} songs",
       "other": "{count} of {total} songs"
     },
+    "shownShort": "{shown} / {total}",
     "noResults": "No song matches these filters.",
     "unknownTitle": "Unknown title",
     "unknownArtist": "Unknown artist",
@@ -100,6 +105,10 @@
     "INVALID_SETTINGS": "Invalid preferences.",
     "FOLDER_CHANGED": "The folder changed since the simulation: the list was computed again, check it and try again.",
     "RENAME_CONFLICT": "Some names are invalid.",
+    "PLAYLIST_EXISTS": "The file “{name}” already exists.",
+    "INVALID_PLAYLIST_NAME": "Invalid playlist name: 1 to 100 characters, not starting with “#”.",
+    "INVALID_PLAYLIST_FILE": "Invalid file name: 1 to 100 characters, without \\ / : * ? \" < > |.",
+    "RENAME_SAME_TARGET": "Another song in the list would get the same folder name (duplicate?): rename it by hand.",
     "RENAME_TARGET_EXISTS": "\"{file}\" already exists: nothing was changed.",
     "RENAME_NOT_FOUND": "Rename not found.",
     "RENAME_ALREADY_UNDONE": "This rename was already undone.",
@@ -174,6 +183,7 @@
     "hideVideo": "Hide video"
   },
   "common": {
+    "cancel": "Cancel",
     "close": "Close",
     "yes": "yes",
     "no": "no"
@@ -428,6 +438,113 @@
       "encoding": "Encoding {from} → UTF-8 without BOM"
     },
     "applying": "Applying…",
+    "rename": {
+      "tab": "Renaming",
+      "title": "Rename to the naming rules",
+      "hint": "Folders and files of the songs flagged “naming” are renamed to the naming rules from the preferences, like the “Rename” button of the song sheet. Headers (#MP3, #COVER…) follow; every changed .txt is backed up first, and the batch can be undone right after.",
+      "reading": "Reading the folders…",
+      "none": "Every song follows the naming rules.",
+      "found": {
+        "one": "{count} song to rename.",
+        "other": "{count} songs to rename."
+      },
+      "blocked": {
+        "one": "{count} to rename by hand (see the reason).",
+        "other": "{count} to rename by hand (see the reason)."
+      },
+      "apply": {
+        "one": "Rename {count} song",
+        "other": "Rename {count} songs"
+      },
+      "undo": {
+        "one": "Undo this renaming ({count} song)",
+        "other": "Undo this renaming ({count} songs)"
+      },
+      "undone": "Renaming undone: original names restored.",
+      "summary": "Done: {converted} song(s) renamed, {errors} error(s).",
+      "undonePartly": {
+        "one": "Renaming undone, except {count} song changed since.",
+        "other": "Renaming undone, except {count} songs changed since."
+      },
+      "changes": "Changes",
+      "fileCount": {
+        "one": "{count} file, {headers} header(s)",
+        "other": "{count} files, {headers} header(s)"
+      }
+    },
+    "duplicates": {
+      "tab": "Duplicates",
+      "title": "Duplicate songs",
+      "hint": "Songs found several times in the library (same artist and title; accents, case and punctuation ignored). A duet and its solo version do not count. Nothing is changed here: open each song to choose which one to keep.",
+      "none": "No duplicate songs.",
+      "found": {
+        "one": "{count} song in {groups} group(s).",
+        "other": "{count} songs in {groups} group(s)."
+      },
+      "group": "{song} (×{copies})",
+      "audio": "{format} audio",
+      "noAudio": "no audio",
+      "video": "{format} video",
+      "warnings": {
+        "one": "{count} warning",
+        "other": "{count} warnings"
+      },
+      "played": {
+        "one": "sung {count} time",
+        "other": "sung {count} times"
+      },
+      "modified": "changed on {date}",
+      "compare": "Compare",
+      "hideCompare": "Hide comparison",
+      "loading": "Reading the files…",
+      "copy": "Copy {n}",
+      "keep": "Keep",
+      "best": "best",
+      "recommend": "Recommendation: keep copy {n} ({reasons}).",
+      "tooClose": "No clear winner: the copies are equal on these criteria. Listen to them (preview) and look at the charts to choose.",
+      "deleteHint": "Nothing is deleted here: delete or move the other copy yourself. UltraStar Deluxe scores are tied to the exact artist and title: if you keep another spelling, the history does not follow.",
+      "sideFolder": "work or discard folder",
+      "yes": "yes",
+      "no": "no",
+      "never": "never",
+      "noWarning": "none",
+      "notesValue": "{notes} notes, {lines} phrases",
+      "playedValue": "{times} times, best score {score}",
+      "rows": {
+        "location": "Folder",
+        "txt": ".txt file",
+        "artist": "Artist",
+        "songTitle": "Title",
+        "year": "Year",
+        "creator": "Creator",
+        "notes": "Chart",
+        "timing": "Timing",
+        "audioFile": "Audio",
+        "replayGain": "ReplayGain",
+        "videoFile": "Video",
+        "cover": "Cover",
+        "background": "Background",
+        "format": "Format",
+        "warningList": "Warnings",
+        "played": "Sung",
+        "inPlaylists": "Playlists",
+        "modifiedAt": "Changed on"
+      },
+      "criteria": {
+        "audio": "audio file present",
+        "location": "stored in the library",
+        "warnings": "fewer warnings",
+        "notes": "more complete chart",
+        "video": "better video",
+        "played": "already sung (scores)",
+        "cover": "cover",
+        "background": "background",
+        "accents": "correct accents",
+        "format": "1.1.0 format / UTF-8",
+        "replayGain": "ReplayGain",
+        "playlists": "in more playlists"
+      }
+    },
     "playlists": {
       "tab": "Playlists",
       "title": "Repair playlists",
@@ -471,6 +588,28 @@
       "rejectedHint": "UltraStar Deluxe could not load these songs during its last session ({date}), although they are in the library: the problem is in the song (audio file, header…). Open it to see its warnings, then restart UltraStar Deluxe.",
       "spelling": "spelt differently",
       "duplicate": "already in the playlist with the right spelling",
+      "repeated": "duplicate ×{count}",
+      "separator": "“-” separator instead of “:”: UltraStar cannot read this line",
+      "removeRepeats": "Remove duplicates (keep the first)",
+      "repeatedFound": {
+        "one": "{count} duplicate line.",
+        "other": "{count} duplicate lines."
+      },
+      "usdxCopiesTitle": {
+        "one": "Out of date in UltraStar Deluxe ({count})",
+        "other": "Out of date in UltraStar Deluxe ({count})"
+      },
+      "usdxCopiesHint": "UltraStar Deluxe reads its own playlists (the playlists folder of its installation), not these ones. These copies differ: copy your playlists to its folder (FreeFileSync…), then restart UltraStar Deluxe. Log errors that come from an old copy are not counted as refusals.",
+      "usdxCopyStatus": {
+        "outdated": "old version in UltraStar Deluxe",
+        "newerInUsdx": "changed in UltraStar Deluxe (newer): check before replacing it",
+        "missingInUsdx": "missing in UltraStar Deluxe",
+        "onlyInUsdx": "only in UltraStar Deluxe"
+      },
+      "usdxStale": {
+        "one": "{count} log line comes from the old copy",
+        "other": "{count} log lines come from the old copy"
+      },
       "fixSpelling": "→ Fix the spelling: {song}",
       "allSync": "Create / update the playlist of all songs (all.upl)",
       "allCreate": {
@@ -554,13 +693,22 @@
     "noCover": "no cover"
   },
   "playlists": {
+    "forSong": "Playlists of “{song}”",
+    "cardButton": "Add to / remove from a playlist",
+    "createNew": "New playlist",
+    "nameLabel": "Playlist name",
+    "fileLabel": "File name",
+    "fileHint": "The playlist name by default. Not allowed: \\ / : * ? \" < > |",
     "title": "Playlists",
     "none": "No playlist in the playlist folder.",
     "count": {
       "one": "{count} song",
       "other": "{count} songs"
     },
-    "readOnly": "Sign in with write access to add or remove this song."
+    "readOnly": "Sign in with write access to add or remove this song.",
+    "newName": "New playlist name",
+    "create": "Create",
+    "createAndAdd": "Create and add"
   },
   "audio": {
     "create": "Create the MP3 file",
@@ -863,5 +1011,23 @@
     "saved": "Playlist saved. Backup: {backup}",
     "open": "Edit the playlist",
     "choose": "Edit a playlist…"
+  },
+  "lyrics": {
+    "open": "Lyrics",
+    "title": "Lyrics",
+    "play": "Play",
+    "pause": "Pause",
+    "seek": "Position in the song",
+    "offset": "Tested offset:",
+    "reset": "Reset to 0",
+    "apply": "Apply to GAP",
+    "offsetHint": "Highlight before the voice: increase (+). After the voice: decrease (−). Nothing is written until you apply. Click a line to listen to it.",
+    "gapNow": "GAP {gap} ms",
+    "gapTest": "GAP {gap} → {next} ms",
+    "gapSaved": "GAP saved: {gap} ms (backed up first).",
+    "loading": "Reading the lyrics…",
+    "empty": "No lyrics to show (no notes, or BPM missing).",
+    "tempoChanges": "This file changes tempo during the song: the highlight may drift after the change.",
+    "jump": "Listen from {time}"
   }
 }

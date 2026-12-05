@@ -34,6 +34,12 @@ import { probeVideoFile } from './videoProbe.js';
 const MTIME_TOLERANCE_MS = 1;
 
 /**
+ * Attente maximale de ffprobe par la fenêtre info (ms). Au-delà, la fiche s'affiche sans les
+ * compléments (images/s…) ; l'analyse continue en arrière-plan pour les ouvertures suivantes.
+ */
+export const PROBE_WAIT_MS = 1500;
+
+/**
  * @typedef {object} VideoJob  Conversion en cours ou terminée (une par chanson, la dernière).
  * @property {string} songId
  * @property {'running' | 'done' | 'error'} state
@@ -140,6 +146,7 @@ const exists = (file) =>
  * @param {() => boolean} [options.backupOriginal]  Préférence : copier la vidéo d'origine dans
  *   BACKUP_DIR avant de la remplacer ou de la supprimer (oui par défaut).
  * @param {Pick<Console, 'info' | 'warn'>} [options.logger]
+ * @param {number} [options.probeWaitMs]  Attente maximale de ffprobe par la fenêtre info.
  */
 export function createVideoConverter({
   catalog,
@@ -148,6 +155,7 @@ export function createVideoConverter({
   backupDir,
   backupOriginal = () => true,
   logger = console,
+  probeWaitMs = PROBE_WAIT_MS,
 }) {
   /** @type {Map<string, VideoJob>} */
   const jobs = new Map();
@@ -511,6 +519,39 @@ export function createVideoConverter({
     );
   }
 
+  /**
+   * Résultats de ffprobe par fichier vidéo, valables tant que le fichier ne change pas
+   * (taille + date). L'analyse n'apporte que des compléments (images/s, codec hors MP4) :
+   * la fenêtre info ne l'attend que PROBE_WAIT_MS, puis elle se termine en arrière-plan et
+   * sert aux ouvertures suivantes. Un échec (délai dépassé…) est gardé aussi, pour ne pas
+   * relancer un ffprobe bloqué à chaque ouverture.
+   * @type {Map<string, { size: number, mtimeMs: number, result: Promise<import('./ffmpegService.js').ProbeResult | null> }>}
+   */
+  const probeCache = new Map();
+
+  /** @param {string} file */
+  async function probeCached(file) {
+    const info = await stat(file).catch(() => null);
+    if (!info) return null;
+    let entry = probeCache.get(file);
+    if (!entry || entry.size !== info.size || entry.mtimeMs !== info.mtimeMs) {
+      entry = {
+        size: info.size,
+        mtimeMs: info.mtimeMs,
+        result: ffmpeg.probe(file).catch((error) => {
+          logger.warn(`ffprobe failed for ${file}: ${error.message ?? error}`);
+          return null;
+        }),
+      };
+      probeCache.set(file, entry);
+    }
+    /** @type {Promise<null>} */
+    const giveUp = new Promise((resolve) => {
+      setTimeout(resolve, probeWaitMs, null);
+    });
+    return Promise.race([entry.result, giveUp]);
+  }
+
   return {
     /**
      * Description complète de la vidéo d'une chanson (fenêtre « info ») : l'analyse native
@@ -524,7 +565,7 @@ export function createVideoConverter({
       const file = folder && song.files.video ? resolveInside(folder, song.files.video) : null;
       if (!file || !song.video) return null;
       const available = await ffmpeg.isAvailable();
-      const probed = available ? await ffmpeg.probe(file).catch(() => null) : null;
+      const probed = available ? await probeCached(file) : null;
       const recommended = isRecommendedVideo(song.video);
       return {
         ...song.video,

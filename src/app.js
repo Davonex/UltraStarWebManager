@@ -61,6 +61,7 @@ export function createApp(config, deps) {
       playlistDir: config.playlistDir,
       catalog: deps.catalog,
       backupDir: config.backupDir,
+      usdxPlaylistDir: config.usdxPlaylistDir,
     });
   // Artiste ou titre modifié : les playlists qui citent la chanson sont mises à jour.
   const editor = createSongEditor({

@@ -173,3 +173,6 @@ interdit par Windows retiré ou remplacé (`-`, `_`, espace) ; marque de duo en 
 pour le dossier et les médias. Avertissements `NAMING_FOLDER`, `NAMING_TXT`, `NAMING_AUDIO`,
 `NAMING_VIDEO`, `NAMING_COVER`, `NAMING_BACKGROUND`, `NAMING_VOCALS`, `NAMING_INSTRUMENTAL`
 (paramètres `file`, `expected`).
+Duo reconnu par les lignes `P1`/`P2`, ou par une marque dans le titre ou le nom du `.txt`.
+Un média propre au duo (la version standard en cite un autre) prend `[DUET]` après le titre
+(`Artiste - Titre [DUET] [CO]`).

@@ -1,0 +1,41 @@
+// @ts-check
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  activeLineIndex,
+  formatOffset,
+  shiftedGap,
+  syllableState,
+} from '../../public/js/lyricsCore.js';
+
+describe('vue Paroles', () => {
+  const lines = [
+    { start: 1, end: 2 },
+    { start: 3, end: 4 },
+    { start: 6, end: 7 },
+  ];
+
+  it('phrase en cours : la dernière commencée, -1 avant la première', () => {
+    assert.equal(activeLineIndex(lines, 0.5), -1);
+    assert.equal(activeLineIndex(lines, 1), 0);
+    assert.equal(activeLineIndex(lines, 2.5), 0, 'entre deux phrases : la précédente reste');
+    assert.equal(activeLineIndex(lines, 5), 1);
+    assert.equal(activeLineIndex(lines, 99), 2);
+    assert.equal(activeLineIndex([], 1), -1);
+  });
+
+  it('syllabe chantée, en cours ou à venir', () => {
+    const syllable = { start: 1, end: 1.5 };
+    assert.equal(syllableState(syllable, 0.9), 'upcoming');
+    assert.equal(syllableState(syllable, 1), 'active');
+    assert.equal(syllableState(syllable, 1.5), 'sung');
+  });
+
+  it('nouveau GAP et affichage du décalage', () => {
+    assert.equal(shiftedGap(1000, 50), 1050);
+    assert.equal(shiftedGap(30, -50), 0, 'jamais négatif');
+    assert.equal(formatOffset(50), '+50 ms');
+    assert.equal(formatOffset(-120), '−120 ms');
+    assert.equal(formatOffset(0), '0 ms');
+  });
+});

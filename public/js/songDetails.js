@@ -258,6 +258,8 @@ function time(seconds) {
  *   recharge le catalogue et renvoie la chanson (nouvel identifiant), ou null.
  * @param {(songId: string) => import('./api.js').UsdxSongStats | null | undefined} [handlers.getUltrastarStats]
  *   Passages et scores dans UltraStar Deluxe (undefined : Ultrastar.db indisponible).
+ * @param {(song: Song) => void} [handlers.onLyrics]  Ouvre les paroles synchronisées (la fiche
+ *   est déjà fermée).
  */
 export function createSongDetailsView(
   { modal, musicBrainzModal, renameModal },
@@ -270,6 +272,7 @@ export function createSongDetailsView(
     onBeforeApply,
     onRenamed,
     getUltrastarStats = () => undefined,
+    onLyrics = () => {},
   },
 ) {
   /** @param {string} selector */
@@ -281,6 +284,7 @@ export function createSongDetailsView(
   const badges = $('.song-details-badges');
   const body = $('.modal-body');
   const playButton = $('[data-action="details-play"]');
+  const lyricsButton = $('[data-action="details-lyrics"]');
   const bootstrapModal = /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(modal);
 
   /** @type {Song | null} */
@@ -396,6 +400,13 @@ export function createSongDetailsView(
     bootstrapModal.hide();
     onPlay(current);
   });
+  // Paroles synchronisées : Bootstrap n'empile pas les fenêtres, la fiche se ferme d'abord.
+  lyricsButton.addEventListener('click', () => {
+    if (!current) return;
+    const song = current;
+    modal.addEventListener('hidden.bs.modal', () => onLyrics(song), { once: true });
+    bootstrapModal.hide();
+  });
 
   // --- Briques d'affichage -------------------------------------------------------------
 
@@ -488,6 +499,7 @@ export function createSongDetailsView(
     title.textContent = song.title ?? t('songs.unknownTitle');
     artist.textContent = song.artist ?? t('songs.unknownArtist');
     playButton.hidden = !song.files.audio;
+    lyricsButton.hidden = !song.files.audio;
     playButton.setAttribute('aria-label', t('player.playSong', { title: title.textContent }));
     playButton.title = playButton.getAttribute('aria-label') ?? '';
 

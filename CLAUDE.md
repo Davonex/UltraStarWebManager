@@ -20,9 +20,16 @@ Phase 2 : corrections et modifications en masse des fichiers chanson.
 | `npm test`         | Tests (`node:test`)                   |
 | `npm run lint`     | Biome : lint + format (vérification)  |
 | `npm run lint:fix` | Biome : corrections automatiques      |
+| `npm run map`      | Régénère `docs/CARTOGRAPHIE.md`       |
 
 **Une tâche n'est terminée que si `npm run lint` et `npm test` passent.** Lance-les avant de
 conclure et signale tout échec plutôt que de le masquer.
+
+## Trouver du code
+
+Avant d'explorer les sources, **chercher dans `docs/CARTOGRAPHIE.md`** (Grep : nom, mot-clé) :
+routes, modules, classes et fonctions avec leurs numéros de ligne. Ne pas le lire en entier.
+Après l'ajout, le déplacement ou le renommage de fonctions, lancer `npm run map`.
 
 ## Architecture (à respecter)
 

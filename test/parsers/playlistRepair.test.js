@@ -120,5 +120,21 @@ describe('mergeUsdxMisses', () => {
         songId: 's1',
       },
     ]);
+    assert.deepEqual(result.usdxStale, []);
+  });
+
+  it('copie d’UltraStar Deluxe pas à jour : la ligne va dans usdxStale, pas dans les refus', async () => {
+    const { mergeUsdxMisses } = await import('../../src/parsers/playlistRepair.js');
+    const log = [
+      {
+        playlistMiss: { file: 'all.upl', artist: 'Bourvil', title: 'Un clair de lune Ã  Maubeuge' },
+        songId: 'bourvil',
+      },
+    ];
+    const result = mergeUsdxMisses([], [{ file: 'all.upl', name: 'Toutes' }], log, ['ALL.upl']);
+    assert.deepEqual(result.usdxRejected, []);
+    assert.deepEqual(result.usdxStale, [
+      { file: 'all.upl', name: 'Toutes', artist: 'Bourvil', title: 'Un clair de lune Ã  Maubeuge' },
+    ]);
   });
 });

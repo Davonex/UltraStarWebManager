@@ -363,10 +363,17 @@ export function createBulkController(catalog, editor, videos, replayGain, playli
      * - `{ dryRun: true }` → `{ data: { configured, items: [{ file, name, modifiedAt,
      *   missing: [{ artist, title, fromLog, suggestions: [{ id, artist, title, score,
      *   modifiedAt, canFixSong }] }] }], usdxRejected: [{ file, name, artist, title, songId }],
-     *   logStartedAt } }` — `fromLog` et `usdxRejected` viennent du journal d'UltraStar
-     *   Deluxe (dernière session), s'il est configuré.
-     * - `{ items: [{ file, expectedModifiedAt, changes: [{ artist, title, songId | null }] }] }`
-     *   (au plus 200 lignes en tout ; `songId: null` retire la ligne) →
+     *   usdxStale: [{ file, name, artist, title }],
+     *   usdxCopies: { configured, items: [{ file, name, status }] }, logStartedAt } }` —
+     *   `fromLog` et `usdxRejected` viennent du journal d'UltraStar Deluxe (dernière session),
+     *   s'il est configuré ; `usdxStale` : lignes du journal venant d'une copie de playlist
+     *   pas à jour chez UltraStar Deluxe (`usdxCopies`, voir parsers/playlistSync.js) ;
+     *   `missing[].repeated` : ligne présente plusieurs fois ; `missing[].separator` (avec
+     *   `line`) : ligne « Artiste - Titre » à réécrire « Artiste : Titre ».
+     * - `{ items: [{ file, expectedModifiedAt, changes: [{ artist, title, songId | null,
+     *   keepFirst?, line? }] }] }` (au plus 200 lignes en tout ; `songId: null` retire la
+     *   ligne, `keepFirst: true` n'en retire que les répétitions, `line` désigne une ligne mal
+     *   formée par son texte exact) →
      *   `{ data: { results: [{ file, status: 'converted' | 'unchanged' | 'error', code?,
      *   replaced?, removed?, backup? }] } }`
      *
@@ -382,14 +389,24 @@ export function createBulkController(catalog, editor, videos, replayGain, playli
           res.json({ data: { configured, items: [], usdxRejected: [], logStartedAt: null } });
           return;
         }
-        const [plan, all, log] = await Promise.all([
+        const [plan, all, log, usdxCopies] = await Promise.all([
           playlists.planRepairs(),
           playlists.list(),
           usdx ? usdx.getLog() : null,
+          playlists.compareWithUsdx(),
         ]);
-        const merged = mergeUsdxMisses(plan, all, log?.entries ?? []);
+        // Copie d'UltraStar Deluxe différente : ses lignes refusées ne visent pas la chanson.
+        const staleFiles = usdxCopies.items
+          .filter((item) => item.status === 'outdated' || item.status === 'newerInUsdx')
+          .map((item) => item.file);
+        const merged = mergeUsdxMisses(plan, all, log?.entries ?? [], staleFiles);
         res.json({
-          data: { configured, ...merged, logStartedAt: log?.available ? log.startedAt : null },
+          data: {
+            configured,
+            ...merged,
+            usdxCopies,
+            logStartedAt: log?.available ? log.startedAt : null,
+          },
         });
         return;
       }
@@ -399,7 +416,15 @@ export function createBulkController(catalog, editor, videos, replayGain, playli
         typeof change === 'object' &&
         typeof change.artist === 'string' &&
         typeof change.title === 'string' &&
-        (change.songId === null || typeof change.songId === 'string');
+        (change.songId === null || typeof change.songId === 'string') &&
+        // line : ligne mal formée (« Artiste - Titre ») désignée par son texte exact.
+        (change.line === undefined ||
+          (typeof change.line === 'string' &&
+            change.line.length > 0 &&
+            change.line.length <= 1000)) &&
+        // keepFirst : retirer les répétitions d'une ligne (garder la première), sans chanson.
+        (change.keepFirst === undefined ||
+          (typeof change.keepFirst === 'boolean' && (!change.keepFirst || change.songId === null)));
       const valid =
         Array.isArray(items) &&
         items.length > 0 &&

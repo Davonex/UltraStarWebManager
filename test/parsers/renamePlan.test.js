@@ -236,3 +236,56 @@ describe('nameError', () => {
     assert.equal(nameError('x'.repeat(201)), 'TOO_LONG');
   });
 });
+
+describe('buildRenamePlan : version standard et duo', () => {
+  /**
+   * @param {string} title
+   * @param {string} audio
+   * @param {string} cover
+   */
+  const content = (title, audio, cover) =>
+    `#TITLE:${title}\n#ARTIST:Queen\n#MP3:${audio}\n#COVER:${cover}\n#BPM:300\n: 0 4 0 Is\nE\n`;
+  /** @param {[string, string, string, string][]} songs [txt, titre, audio, pochette] */
+  const plan = (songs) =>
+    buildRenamePlan({
+      folderName: 'Queen - Song',
+      fileNames: [...new Set(songs.flatMap(([file, , audio, cover]) => [file, audio, cover]))],
+      txts: songs.map(([file, title, audio, cover]) => txt(file, content(title, audio, cover))),
+    });
+
+  it('reconnaît un duo sans P1/P2 à son nom de fichier ou à son titre', () => {
+    for (const [file, title] of [
+      ['b (Duet).txt', 'Song'],
+      ['b.txt', 'Song [DUET]'],
+    ]) {
+      const result = plan([
+        ['a.txt', 'Song', 'a.mp3', 'a.jpg'],
+        [file, title, 'a.mp3', 'a.jpg'],
+      ]);
+      assert.equal(result.errorCount, 0);
+      assert.equal(byName(result)[file].to, 'Queen - Song [DUET].txt');
+      assert.equal(byName(result)['a.mp3'].to, 'Queen - Song.mp3'); // partagé : sans suffixe
+    }
+  });
+
+  it('ajoute [DUET] aux médias propres au duo et corrige son .txt', () => {
+    const result = plan([
+      ['a.txt', 'Song', 'a.mp3', 'a.jpg'],
+      ['a [DUET].txt', 'Song', 'b.mp3', 'b.jpg'],
+    ]);
+    assert.equal(result.errorCount, 0);
+    const files = byName(result);
+    assert.equal(files['a.mp3'].to, 'Queen - Song.mp3');
+    assert.equal(files['b.mp3'].to, 'Queen - Song [DUET].mp3');
+    assert.equal(files['b.jpg'].to, 'Queen - Song [DUET] [CO].jpg');
+    const duet = result.txts.find((t) => t.txtFile === 'a [DUET].txt');
+    assert.match(duet?.text ?? '', /#MP3:Queen - Song \[DUET\]\.mp3/);
+  });
+
+  it('conserve le média déjà suffixé d’un duo seul', () => {
+    const result = plan([
+      ['Queen - Song [DUET].txt', 'Song', 'Queen - Song [DUET].mp3', 'Queen - Song [CO].jpg'],
+    ]);
+    assert.equal(result.renameCount, 0);
+  });
+});

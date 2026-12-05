@@ -100,7 +100,8 @@ framework, aucune étape de build).
 - Bouton **Actualiser** pour relire la bibliothèque sans redémarrer le serveur.
 - **Niveaux d'accès** pour le partage sur le réseau local : lecture (peut être publique) <
   écriture < admin.
-- Interface **anglaise et française**, adaptée au téléphone.
+- Interface **anglaise et française**, adaptée au téléphone : barre du haut compacte (langue en drapeau), bouton « Filtres » qui déplie les
+  pastilles sur téléphone, zones tactiles de 44 px, bouton de lecture toujours visible sur écran tactile.
 
 ## Prérequis
 

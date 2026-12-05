@@ -52,8 +52,17 @@ function badge(text, className, title) {
  * @param {HTMLTemplateElement} elements.template  Modèle d'une carte.
  * @param {(songId: string) => void} elements.onPreview  Clic sur le bouton de lecture.
  * @param {(songId: string) => void} elements.onInfo     Clic sur le bouton « i ».
+ * @param {(songId: string, button: HTMLElement) => void} [elements.onPlaylists]  Clic sur le
+ *   bouton playlist (visible seulement après setPlaylistButtons(true)).
  */
-export function createSongGrid({ container, sentinel, template, onPreview, onInfo }) {
+export function createSongGrid({
+  container,
+  sentinel,
+  template,
+  onPreview,
+  onInfo,
+  onPlaylists = () => {},
+}) {
   /** @type {readonly Song[]} */
   let songs = [];
   let rendered = 0;
@@ -89,6 +98,7 @@ export function createSongGrid({ container, sentinel, template, onPreview, onInf
     }
     if (button.dataset.action === 'preview') onPreview(card.dataset.songId);
     if (button.dataset.action === 'info') onInfo(card.dataset.songId);
+    if (button.dataset.action === 'playlists') onPlaylists(card.dataset.songId, button);
   });
 
   /**
@@ -122,6 +132,9 @@ export function createSongGrid({ container, sentinel, template, onPreview, onInf
     const infoButton = /** @type {HTMLElement} */ (fragment.querySelector('.song-info'));
     infoButton.setAttribute('aria-label', t('details.open', { title: title.textContent }));
     infoButton.title = t('details.title');
+    const playlistsButton = /** @type {HTMLElement} */ (fragment.querySelector('.song-playlists'));
+    playlistsButton.setAttribute('aria-label', t('playlists.forSong', { song: title.textContent }));
+    playlistsButton.title = t('playlists.cardButton');
 
     if (song.files.video) {
       const icon = document.createElement('img');
@@ -185,6 +198,14 @@ export function createSongGrid({ container, sentinel, template, onPreview, onInf
   }
 
   return {
+    /**
+     * Montre ou cache le bouton playlist des vignettes (niveau écriture, playlists configurées).
+     * @param {boolean} visible
+     */
+    setPlaylistButtons(visible) {
+      container.classList.toggle('can-edit-playlists', visible);
+    },
+
     /**
      * Affiche une nouvelle liste (repart du haut).
      * @param {readonly Song[]} list

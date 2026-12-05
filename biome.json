@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!public/img/vendor"]
+    "includes": ["**", "!public/img/vendor", "!docs/CARTOGRAPHIE.md"]
   },
   "formatter": {
     "enabled": true,
