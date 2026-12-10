@@ -1,6 +1,6 @@
 {
   "name": "ultrastar-web-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Gestionnaire web de bibliothèque de chansons UltraStar",
   "private": true,
   "type": "module",
