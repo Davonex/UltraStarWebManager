@@ -27,6 +27,7 @@ import { createBulkReplayGainTool } from './bulkReplayGainTool.js';
 import { createBulkTools } from './bulkTools.js';
 import { createBulkVideoTool } from './bulkVideoTool.js';
 import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
+import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { initLanguageMenu } from './languageSelector.js';
@@ -345,7 +346,8 @@ async function checkServer() {
 async function loadCatalog() {
   try {
     const { data } = await getSongs();
-    state.songs = data;
+    // Niveau Facile / Moyen / Difficile : par tiers de la bibliothèque (filtre Difficulté).
+    state.songs = withDifficultyLevels(data);
     state.catalogError = null;
   } catch (error) {
     console.error(error);
@@ -544,7 +546,13 @@ const songDetails = createSongDetailsView(
       // La chanson revient du serveur sans ses playlists : on garde celles déjà connues.
       state.songs = state.songs.map((s) =>
         s.id === song.id
-          ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+          ? {
+              ...song,
+              playlists: s.playlists,
+              timesPlayed: s.timesPlayed,
+              bestScore: s.bestScore,
+              difficultyLevel: s.difficultyLevel,
+            }
           : s,
       );
       applyFilters();
@@ -559,6 +567,7 @@ const songDetails = createSongDetailsView(
       return state.songs.find((s) => s.id === songId) ?? null;
     },
     onLyrics: (song) => lyricsView.open(song),
+    getDifficultyRanks: (song) => difficultyRanks(state.songs, song),
   },
 );
 
@@ -584,7 +593,13 @@ const lyricsView = createLyricsView({
   onSongUpdated(song) {
     state.songs = state.songs.map((s) =>
       s.id === song.id
-        ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+        ? {
+            ...song,
+            playlists: s.playlists,
+            timesPlayed: s.timesPlayed,
+            bestScore: s.bestScore,
+            difficultyLevel: s.difficultyLevel,
+          }
         : s,
     );
     applyFilters();

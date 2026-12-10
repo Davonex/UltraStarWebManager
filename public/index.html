@@ -205,6 +205,12 @@
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#people-fill" /></svg>
               <span data-i18n="filters.duetOnly">Duets</span>
             </button>
+            <!-- Difficulté à chanter : Facile / Moyen / Difficile (tiers de la bibliothèque) -->
+            <button type="button" class="facet-chip" data-facet="difficulty" aria-pressed="false">
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#speedometer2" /></svg>
+              <span data-i18n="filters.difficulty">Difficulty</span>
+              <span class="facet-chip-count badge rounded-pill" hidden></span>
+            </button>
             <!-- Avertissements : fenêtre de choix par type (« Tous » en tête) -->
             <button type="button" class="facet-chip facet-chip-warning" data-facet="warning" aria-pressed="false">
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
@@ -337,6 +343,8 @@
               <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
               <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
               <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+              <!-- En lecture : ondes animées (la pause revient au survol) -->
+              <span class="icon icon-playing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
             </button>
             <button type="button" class="song-info" data-action="info" aria-label="Song details">
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#info-lg" /></svg>
@@ -1112,10 +1120,32 @@
               <button type="button" class="btn btn-sm btn-outline-primary" data-part="offset-apply" data-i18n="lyrics.apply" hidden>
                 Apply to GAP
               </button>
+              <!-- Aide sur la même ligne, poussée à droite -->
+              <span class="lyrics-hint text-body-secondary" data-i18n="lyrics.offsetHint">Highlight ahead of the voice: +; behind the voice: −.</span>
             </fieldset>
-            <p class="small text-body-secondary mb-1" data-i18n="lyrics.offsetHint">
-              Highlight ahead of the voice: +; behind the voice: −.
-            </p>
+            <!-- Vidéo calée sur la musique (#VIDEOGAP), avec son propre décalage testé -->
+            <div class="form-check form-switch mb-1" data-part="video-switch-wrap" hidden>
+              <input id="lyrics-video-switch" class="form-check-input" type="checkbox" data-part="video-switch" />
+              <label class="form-check-label small" for="lyrics-video-switch" data-i18n="lyrics.video">Video</label>
+            </div>
+            <div data-part="video-area" hidden>
+              <div class="lyrics-video-frame" data-part="video-frame"></div>
+              <fieldset class="d-flex flex-wrap align-items-center gap-1 mb-1 small">
+                <legend class="float-none w-auto fs-6 small mb-0 me-1" data-i18n="lyrics.videoOffset">Tested video offset</legend>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="-0.5">−0,5</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="-0.1">−0,1</button>
+                <span class="font-monospace px-1 lyrics-offset" data-part="video-offset-value" aria-live="polite">0 s</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="0.1">+0,1</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="0.5">+0,5</button>
+                <button type="button" class="btn btn-sm btn-link" data-video-offset="reset" data-i18n="lyrics.reset">Reset</button>
+                <span class="text-body-secondary" data-part="video-offset-info"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-part="video-offset-apply" data-i18n="lyrics.videoApply" hidden>
+                  Apply to VIDEOGAP
+                </button>
+                <!-- Aide sur la même ligne, poussée à droite -->
+                <span class="lyrics-hint text-body-secondary" data-i18n="lyrics.videoHint">Picture behind the sound: increase (+). Ahead of the sound: decrease (−).</span>
+              </fieldset>
+            </div>
             <p class="small mb-2" data-part="status" aria-live="polite"></p>
             <div class="lyrics-text" data-part="text"></div>
           </div>

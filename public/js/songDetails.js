@@ -10,6 +10,7 @@
  */
 import {
   ApiError,
+  audioUrl,
   convertSongAudio,
   convertSongToUtf8,
   convertSongVideo,
@@ -23,6 +24,7 @@ import {
   updateSongHeaders,
 } from './api.js';
 import { createChipsInput } from './chipsInput.js';
+import { DIFFICULTY_AXES, radarPoint } from './difficulty.js';
 import { getLanguage, t } from './i18n.js';
 import { createMusicBrainzDialog } from './musicBrainzPanel.js';
 import { formatTime, videoMimeType } from './previewCore.js';
@@ -243,6 +245,43 @@ function time(seconds) {
 }
 
 /**
+ * Durée du fichier audio (s), lue par le navigateur dans l'en-tête du fichier seulement
+ * (preload « metadata » : quelques Ko, pas tout le morceau). Mémorisée par URL : l'URL
+ * change quand la chanson est modifiée.
+ * @type {Map<string, Promise<number | null>>}
+ */
+const audioDurations = new Map();
+
+/**
+ * @param {string} url
+ * @returns {Promise<number | null>}  null si le navigateur ne peut pas lire le fichier.
+ */
+function audioDuration(url) {
+  let duration = audioDurations.get(url);
+  if (!duration) {
+    duration = new Promise((resolve) => {
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      /** @param {number | null} value */
+      const done = (value) => {
+        resolve(value);
+        audio.removeAttribute('src'); // libère la connexion
+        audio.load();
+      };
+      audio.addEventListener(
+        'loadedmetadata',
+        () => done(Number.isFinite(audio.duration) ? audio.duration : null),
+        { once: true },
+      );
+      audio.addEventListener('error', () => done(null), { once: true });
+      audio.src = url;
+    });
+    audioDurations.set(url, duration);
+  }
+  return duration;
+}
+
+/**
  * @param {object} elements
  * @param {HTMLElement} elements.modal
  * @param {HTMLElement} [elements.musicBrainzModal]  Fenêtre MusicBrainz (niveau écriture).
@@ -258,6 +297,8 @@ function time(seconds) {
  *   recharge le catalogue et renvoie la chanson (nouvel identifiant), ou null.
  * @param {(songId: string) => import('./api.js').UsdxSongStats | null | undefined} [handlers.getUltrastarStats]
  *   Passages et scores dans UltraStar Deluxe (undefined : Ultrastar.db indisponible).
+ * @param {(song: Song) => import('./difficulty.js').DifficultyRanks | null} [handlers.getDifficultyRanks]
+ *   Rang (0 à 100) de chaque axe de difficulté dans la bibliothèque ; null sans profil.
  * @param {(song: Song) => void} [handlers.onLyrics]  Ouvre les paroles synchronisées (la fiche
  *   est déjà fermée).
  */
@@ -273,6 +314,7 @@ export function createSongDetailsView(
     onRenamed,
     getUltrastarStats = () => undefined,
     onLyrics = () => {},
+    getDifficultyRanks = () => null,
   },
 ) {
   /** @param {string} selector */
@@ -1674,6 +1716,103 @@ export function createSongDetailsView(
     ];
   }
 
+  /** Radar de difficulté déplié ? (gardé d'une fiche à l'autre pendant la session) */
+  let difficultyOpen = false;
+
+  /**
+   * Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
+   * @param {Song} song
+   * @returns {HTMLElement | null}  null sans profil (trop peu de notes).
+   */
+  function difficultyBlock(song) {
+    const ranks = getDifficultyRanks(song);
+    const profile = song.difficulty;
+    if (!ranks || !profile) return null;
+    const SVG = 'http://www.w3.org/2000/svg';
+    /** @param {string} tag @param {Record<string, string | number>} attributes */
+    const svgEl = (tag, attributes) => {
+      const node = document.createElementNS(SVG, tag);
+      for (const [name, value] of Object.entries(attributes))
+        node.setAttribute(name, String(value));
+      return node;
+    };
+    const [cx, cy, radius] = [150, 112, 78];
+    /** @param {number} r */
+    const ring = (r) => DIFFICULTY_AXES.map((_, i) => radarPoint(i, r, cx, cy).join(',')).join(' ');
+    const label = (/** @type {string} */ axis) => t(`details.singingDifficulty.axes.${axis}`);
+
+    const svg = svgEl('svg', { viewBox: '0 0 300 224', class: 'difficulty-radar', role: 'img' });
+    svg.setAttribute(
+      'aria-label',
+      DIFFICULTY_AXES.map((axis) => `${label(axis)} ${ranks[axis]}`).join(', '),
+    );
+    for (const fraction of [0.25, 0.5, 0.75, 1]) {
+      svg.append(svgEl('polygon', { class: 'difficulty-ring', points: ring(radius * fraction) }));
+    }
+    DIFFICULTY_AXES.forEach((axis, i) => {
+      const [x, y] = radarPoint(i, radius, cx, cy);
+      svg.append(svgEl('line', { class: 'difficulty-ring', x1: cx, y1: cy, x2: x, y2: y }));
+      const [lx, ly] = radarPoint(i, radius + 14, cx, cy);
+      const text = svgEl('text', {
+        class: 'difficulty-label',
+        x: lx,
+        y: ly + 4,
+        'text-anchor': lx > cx + 4 ? 'start' : lx < cx - 4 ? 'end' : 'middle',
+      });
+      text.textContent = label(axis);
+      svg.append(text);
+    });
+    // Profil de la chanson (un minimum pour rester visible sur un axe à 0).
+    svg.append(
+      svgEl('polygon', {
+        class: 'difficulty-shape',
+        points: DIFFICULTY_AXES.map((axis, i) =>
+          radarPoint(i, (radius * Math.max(ranks[axis], 3)) / 100, cx, cy).join(','),
+        ).join(' '),
+      }),
+    );
+
+    /** Valeur mesurée, lisible : « 3,2 notes/s », « 18 % », « 2,4 demi-tons »… */
+    const raw = {
+      speed: t('details.singingDifficulty.values.speed', { value: number(profile.speed, 1) }),
+      holds: `${number(profile.holds * 100, 0)} %`,
+      jumps: t('details.singingDifficulty.values.semitones', { value: number(profile.jumps, 1) }),
+      irregular: number(profile.irregular, 2),
+      range: t('details.singingDifficulty.values.semitones', { value: number(profile.range, 0) }),
+    };
+    const legend = el('dl', 'difficulty-legend small');
+    for (const axis of DIFFICULTY_AXES) {
+      const dt = el('dt', '', label(axis));
+      dt.title = t(`details.singingDifficulty.hints.${axis}`);
+      const dd = el('dd', '');
+      dd.append(
+        el('span', '', raw[axis]),
+        el(
+          'span',
+          'text-body-secondary',
+          ` · ${t('details.singingDifficulty.rank', { rank: ranks[axis] })}`,
+        ),
+      );
+      legend.append(dt, dd);
+    }
+    // Repliable (« + » / « − ») : replié par défaut ; l'état est gardé pendant la session.
+    const block = /** @type {HTMLDetailsElement} */ (el('details', 'difficulty'));
+    block.open = difficultyOpen;
+    block.addEventListener('toggle', () => {
+      difficultyOpen = block.open;
+    });
+    const summary = el('summary', 'details-subheading difficulty-toggle');
+    summary.append(el('span', '', t('details.singingDifficulty.title')));
+    const content = el('div', 'difficulty-body');
+    content.append(svg, legend);
+    block.append(
+      summary,
+      content,
+      el('p', 'small text-body-secondary mb-0', t('details.singingDifficulty.help')),
+    );
+    return block;
+  }
+
   function renderBody() {
     if (!current) return;
     const song = current;
@@ -1724,7 +1863,15 @@ export function createSongDetailsView(
       headers[header]
         ? `${seconds === null ? '' : `${formatTime(seconds)} `}(beat ${headers[header]})`
         : '—';
+    // Durée totale : lue dans le fichier audio (« … » le temps de la lecture).
+    const duration = el('span', '', song.files.audio ? '…' : '—');
+    if (song.files.audio) {
+      audioDuration(audioUrl(song)).then((seconds) => {
+        duration.textContent = seconds === null ? '—' : time(seconds);
+      });
+    }
     const timingRows = [
+      ['clock-history', t('details.duration'), duration],
       ['speedometer2', 'BPM', editableValue('BPM', number(timing.bpm))],
       [
         'hourglass-split',
@@ -1823,12 +1970,13 @@ export function createSongDetailsView(
       ),
     );
 
-    sections.push(
-      section('music-note-list', t('details.stats'), [
-        ['music-note-list', t('details.notes'), number(stats.notes, 0)],
-        ['list-ul', t('details.phrases'), number(stats.lineBreaks + 1, 0)],
-      ]),
-    );
+    const statsSection = section('music-note-list', t('details.stats'), [
+      ['music-note-list', t('details.notes'), number(stats.notes, 0)],
+      ['list-ul', t('details.phrases'), number(stats.lineBreaks + 1, 0)],
+    ]);
+    const difficulty = difficultyBlock(song);
+    if (difficulty) statsSection.append(difficulty);
+    sections.push(statsSection);
 
     const ultrastar = ultrastarSection(song.id);
     if (ultrastar) sections.push(ultrastar);

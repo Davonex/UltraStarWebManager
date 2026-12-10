@@ -4,7 +4,9 @@ import { describe, it } from 'node:test';
 import {
   activeLineIndex,
   formatOffset,
+  formatSecondsOffset,
   shiftedGap,
+  shiftedVideoGap,
   syllableState,
 } from '../../public/js/lyricsCore.js';
 
@@ -37,5 +39,15 @@ describe('vue Paroles', () => {
     assert.equal(formatOffset(50), '+50 ms');
     assert.equal(formatOffset(-120), '−120 ms');
     assert.equal(formatOffset(0), '0 ms');
+  });
+});
+
+describe('décalage de la vidéo', () => {
+  it('nouveau VIDEOGAP (négatif possible, arrondi à la ms) et affichage', () => {
+    assert.equal(shiftedVideoGap(1.2, 0.3), 1.5);
+    assert.equal(shiftedVideoGap(0.1, -0.5), -0.4);
+    assert.equal(formatSecondsOffset(0.4, 'fr'), '+0,4 s');
+    assert.equal(formatSecondsOffset(-1.5, 'en'), '−1.5 s');
+    assert.equal(formatSecondsOffset(0, 'fr'), '0 s');
   });
 });

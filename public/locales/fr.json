@@ -14,6 +14,12 @@
     "unreachable": "Serveur injoignable"
   },
   "filters": {
+    "difficulty": "Difficulté",
+    "difficultyLevels": {
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Difficile"
+    },
     "allReset": "Réinitialiser avec toutes les chansons",
     "allConfirm": "Confirmer : +{added} −{removed}",
     "allUpToDate": "Déjà à jour",
@@ -226,6 +232,30 @@
     "creator": "Créateur",
     "singers": "Chanteurs du duo",
     "timing": "Synchronisation",
+    "duration": "Durée",
+    "singingDifficulty": {
+      "title": "Difficulté à chanter",
+      "help": "Rang de 0 à 100 par rapport à vos chansons : 80 = plus exigeante que 80 % de la bibliothèque. Survolez un axe pour savoir ce qu’il mesure.",
+      "rank": "rang {rank}",
+      "axes": {
+        "speed": "Vitesse",
+        "holds": "Tenues",
+        "jumps": "Sauts",
+        "irregular": "Accidenté",
+        "range": "Mélodique"
+      },
+      "hints": {
+        "speed": "Notes par seconde chantée : le débit.",
+        "holds": "Part du temps chanté sur des notes tenues d’au moins une seconde : le souffle.",
+        "jumps": "Écart moyen de hauteur entre deux notes qui se suivent : les intervalles difficiles à attraper.",
+        "irregular": "Irrégularité du rythme (0 = parfaitement régulier) : syncopes, durées très variables.",
+        "range": "Étendue de la mélodie, de la note grave à la note aiguë (hors notes isolées) : la tessiture demandée."
+      },
+      "values": {
+        "speed": "{value} notes/s",
+        "semitones": "{value} demi-tons"
+      }
+    },
     "preview": "Début de l'extrait",
     "previewAuto": "Automatique (30 % de la chanson)",
     "previewFromTag": "#PREVIEWSTART",
@@ -1019,6 +1049,13 @@
     "choose": "Éditer une playlist…"
   },
   "lyrics": {
+    "video": "Vidéo",
+    "videoOffset": "Décalage vidéo testé :",
+    "videoApply": "Appliquer au VIDEOGAP",
+    "videoHint": "L’image arrive après le son : augmentez (+). Avant le son : diminuez (−). Rien n’est écrit tant que vous n’appliquez pas.",
+    "videoGapNow": "VIDEOGAP {gap} s",
+    "videoGapTest": "VIDEOGAP {gap} → {next} s",
+    "videoGapSaved": "VIDEOGAP enregistré : {gap} s (sauvegarde faite avant).",
     "open": "Paroles",
     "title": "Paroles",
     "play": "Lecture",

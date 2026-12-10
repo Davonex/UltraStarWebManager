@@ -14,6 +14,12 @@
     "unreachable": "Server unreachable"
   },
   "filters": {
+    "difficulty": "Difficulty",
+    "difficultyLevels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
     "allReset": "Reset with all songs",
     "allConfirm": "Confirm: +{added} −{removed}",
     "allUpToDate": "Already up to date",
@@ -226,6 +232,30 @@
     "creator": "Creator",
     "singers": "Duet singers",
     "timing": "Timing",
+    "duration": "Duration",
+    "singingDifficulty": {
+      "title": "Singing difficulty",
+      "help": "Rank from 0 to 100 compared with your songs: 80 = harder than 80 % of the library. Hover an axis to see what it measures.",
+      "rank": "rank {rank}",
+      "axes": {
+        "speed": "Speed",
+        "holds": "Holds",
+        "jumps": "Leaps",
+        "irregular": "Rhythm",
+        "range": "Range"
+      },
+      "hints": {
+        "speed": "Notes per second of singing: the pace.",
+        "holds": "Share of singing time on notes held for at least one second: breath.",
+        "jumps": "Average pitch step between consecutive notes: intervals that are hard to hit.",
+        "irregular": "Rhythm irregularity (0 = perfectly regular): syncopation, very varied lengths.",
+        "range": "Melody range, from low to high note (isolated notes left out): the vocal range needed."
+      },
+      "values": {
+        "speed": "{value} notes/s",
+        "semitones": "{value} semitones"
+      }
+    },
     "preview": "Preview start",
     "previewAuto": "Automatic (30% of the song)",
     "previewFromTag": "#PREVIEWSTART",
@@ -1019,6 +1049,13 @@
     "choose": "Edit a playlist…"
   },
   "lyrics": {
+    "video": "Video",
+    "videoOffset": "Tested video offset:",
+    "videoApply": "Apply to VIDEOGAP",
+    "videoHint": "Picture after the sound: increase (+). Before the sound: decrease (−). Nothing is written until you apply.",
+    "videoGapNow": "VIDEOGAP {gap} s",
+    "videoGapTest": "VIDEOGAP {gap} → {next} s",
+    "videoGapSaved": "VIDEOGAP saved: {gap} s (backed up first).",
     "open": "Lyrics",
     "title": "Lyrics",
     "play": "Play",

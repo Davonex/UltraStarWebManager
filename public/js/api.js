@@ -42,6 +42,10 @@
  * @property {number} [addedAt]  Date d’ajout (création du dossier de la chanson).
  * @property {number} [timesPlayed]  Passages dans UltraStar Deluxe (ajouté par main.js).
  * @property {number} [bestScore]    Meilleur score dans UltraStar Deluxe (ajouté par main.js).
+ * @property {{ speed: number, holds: number, jumps: number, irregular: number, range: number }
+ *   | null} [difficulty]  Profil de difficulté (null : trop peu de notes).
+ * @property {'easy' | 'medium' | 'hard' | null} [difficultyLevel]  Tiers de la bibliothèque
+ *   (ajouté par main.js à partir de difficulty).
  */
 
 /** Erreur d'API portant un code traduisible. */

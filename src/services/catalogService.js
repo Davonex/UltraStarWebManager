@@ -14,6 +14,7 @@ import path from 'node:path';
 import { filesForHeader } from '../parsers/mediaFiles.js';
 import { isOversizedVideo, isRecommendedVideo } from '../parsers/mp4Video.js';
 import { checkNaming, DEFAULT_NAMING } from '../parsers/naming.js';
+import { songDifficulty } from '../parsers/songDifficulty.js';
 import { parseLyrics } from '../parsers/ultrastarLyrics.js';
 import {
   beatToSeconds,
@@ -73,6 +74,9 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  * @property {import('../parsers/ultrastarTxt.js').SongWarning[]} warnings
  * @property {import('../parsers/replayGain.js').ReplayGain | null} replayGain  Tags ReplayGain du
  *   fichier audio (MP3 seulement ; null si absents ou autre format).
+ * @property {import('../parsers/songDifficulty.js').SongDifficulty | null} [difficulty]
+ *   Profil de difficulté (vitesse, tenues, sauts, irrégularité, étendue) ; null : trop peu de
+ *   notes. Calculé pendant la lecture du .txt, sans relire le fichier.
  * @property {number} modifiedAt      Date de modification du .txt (ms).
  * @property {number} addedAt         Date d'ajout dans la bibliothèque (ms) : création du dossier
  *   de la chanson (une copie sous Windows la met à l'heure de la copie, alors que la date de
@@ -487,7 +491,9 @@ export function createCatalog({
         naming: getNaming(),
       });
       const folder = path.join(root, relativeDir);
-      let result = song;
+      // Profil de difficulté : à partir du même contenu, déjà en mémoire.
+      const { text } = decodeSongBuffer(buffer);
+      let result = { ...song, difficulty: songDifficulty(parseLyrics(text, parsed.headers)) };
       if (song.files.video) {
         result = withVideoInfo(result, await probeVideoFile(path.join(folder, song.files.video)));
       }

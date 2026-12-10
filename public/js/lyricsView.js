@@ -6,21 +6,35 @@
  *
  * - Lecture de la chanson ENTIÈRE, avec son propre <audio> (le lecteur de la page ne joue
  *   qu'un extrait de 30 s ; il est arrêté à l'ouverture, voir onBeforePlay).
+ * - La phrase en cours reste en haut de la zone des paroles (la précédente juste au-dessus).
  * - Suivi image par image (requestAnimationFrame) : l'événement timeupdate n'arrive que
  *   4 fois par seconde, trop peu pour des syllabes de 100 ms.
  * - Clic sur une phrase : lecture à partir d'une seconde avant elle.
  * - Décalage testé (± 10 / 50 ms) : les paroles avancent ou reculent sans rien écrire ;
  *   « Appliquer au GAP » enregistre #GAP + décalage (niveau écriture, sauvegarde avant).
+ * - Vidéo (interrupteur, si la chanson en a une lisible) : sans le son, calée sur la musique
+ *   comme UltraStar Deluxe (vidéo = musique + #VIDEOGAP), recalée dès qu'elle dérive de plus
+ *   de 120 ms. Son propre décalage testé (± 0,1 / 0,5 s), puis « Appliquer au VIDEOGAP ».
  *
  * @module lyricsView
  */
-import { ApiError, audioUrl, getSongLyrics, updateSongHeaders } from './api.js';
-import { t } from './i18n.js';
-import { activeLineIndex, formatOffset, shiftedGap, syllableState } from './lyricsCore.js';
-import { formatTime } from './previewCore.js';
+import { ApiError, audioUrl, getSongLyrics, updateSongHeaders, videoUrl } from './api.js';
+import { getLanguage, t } from './i18n.js';
+import {
+  activeLineIndex,
+  formatOffset,
+  formatSecondsOffset,
+  shiftedGap,
+  shiftedVideoGap,
+  syllableState,
+} from './lyricsCore.js';
+import { formatTime, videoMimeType, videoTimeFor } from './previewCore.js';
 
 /** @typedef {import('./api.js').Song} Song */
 /** @typedef {import('./api.js').Lyrics} Lyrics */
+
+/** Écart toléré entre la vidéo et la musique avant de la recaler (s). */
+const VIDEO_TOLERANCE_S = 0.12;
 
 /** Avance de lecture au clic sur une phrase (s). */
 const LEAD_IN_S = 1;
@@ -63,6 +77,19 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
   /** @type {HTMLElement} */ const offsetInfo = part('offset-info');
   /** @type {HTMLElement} */ const status = part('status');
   /** @type {HTMLElement} */ const text = part('text');
+  /** @type {HTMLElement} */ const videoSwitchWrap = part('video-switch-wrap');
+  /** @type {HTMLInputElement} */ const videoSwitch = part('video-switch');
+  /** @type {HTMLElement} */ const videoArea = part('video-area');
+  /** @type {HTMLElement} */ const videoOffsetValue = part('video-offset-value');
+  /** @type {HTMLElement} */ const videoOffsetInfo = part('video-offset-info');
+  /** @type {HTMLButtonElement} */ const videoApplyButton = part('video-offset-apply');
+  // Vidéo sans le son (créée ici : pas de sous-titres à proposer pour un clip muet).
+  const video = document.createElement('video');
+  video.className = 'lyrics-video';
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  /** @type {HTMLElement} */ (part('video-frame')).append(video);
   const bootstrapModal = /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(modal);
 
   /** @type {Song | null} */
@@ -71,6 +98,9 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
   let lyrics = null;
   /** Décalage testé (ms). */
   let offsetMs = 0;
+  /** Décalage vidéo testé (s), et vidéo affichée (gardé d'une chanson à l'autre). */
+  let videoOffset = 0;
+  let videoOn = false;
   /** Phrases et syllabes affichées, avec leur dernier état (ne toucher au DOM qu'au changement). */
   /** @type {{ node: HTMLElement, spans: { node: HTMLElement, state: string }[] }[]} */
   let rendered = [];
@@ -100,6 +130,60 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     applyButton.hidden = !canEdit() || offsetMs === 0;
     applyButton.disabled = busy;
     status.textContent = message;
+    renderVideoControls();
+  }
+
+  /** Vidéo lisible par le navigateur ? */
+  const hasVideo = () => Boolean(song && videoMimeType(song.files.video));
+
+  function renderVideoControls() {
+    videoSwitchWrap.hidden = !hasVideo();
+    videoSwitch.checked = videoOn;
+    const shown = videoOn && hasVideo();
+    videoArea.hidden = !shown;
+    modal.classList.toggle('has-video', shown);
+    const gap = song?.videoGap ?? 0;
+    const locale = getLanguage();
+    videoOffsetValue.textContent = formatSecondsOffset(videoOffset, locale);
+    /** @param {number} value */
+    const seconds = (value) => value.toLocaleString(locale, { maximumFractionDigits: 3 });
+    videoOffsetInfo.textContent =
+      videoOffset === 0
+        ? t('lyrics.videoGapNow', { gap: seconds(gap) })
+        : t('lyrics.videoGapTest', {
+            gap: seconds(gap),
+            next: seconds(shiftedVideoGap(gap, videoOffset)),
+          });
+    videoApplyButton.hidden = !canEdit() || videoOffset === 0;
+    videoApplyButton.disabled = busy;
+  }
+
+  /** Charge (ou décharge) la vidéo selon l'interrupteur. */
+  function loadVideo() {
+    if (videoOn && song && hasVideo()) {
+      const url = videoUrl(song);
+      if (video.getAttribute('src') !== url) video.src = url;
+    } else if (video.hasAttribute('src')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+  }
+
+  /** Cale la vidéo sur la musique : vidéo = musique + #VIDEOGAP + décalage testé. */
+  function alignVideo() {
+    if (!videoOn || !song || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+    const target = videoTimeFor(audio.currentTime, song.videoGap + videoOffset);
+    if (target < 0 || (Number.isFinite(video.duration) && target >= video.duration)) {
+      // Avant le début (VIDEOGAP négatif) ou après la fin : image figée.
+      if (!video.paused) video.pause();
+      if (target < 0 && video.currentTime !== 0) video.currentTime = 0;
+      return;
+    }
+    if (Math.abs(video.currentTime - target) > VIDEO_TOLERANCE_S) video.currentTime = target;
+    const playing = !audio.paused && !audio.ended;
+    if (playing && video.paused) video.play().catch(() => {});
+    if (!playing && !video.paused) video.pause();
   }
 
   /** Met à jour l'état des syllabes et fait défiler jusqu'à la phrase en cours. */
@@ -120,13 +204,17 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     if (index !== activeLine) {
       rendered[activeLine]?.node.classList.remove('is-active');
       rendered[index]?.node.classList.add('is-active');
-      rendered[index]?.node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // Phrase en cours en haut de la zone, la précédente encore visible au-dessus. Seule la
+      // zone des paroles défile (scrollIntoView ferait aussi défiler la fenêtre).
+      const anchor = rendered[index - 1]?.node ?? rendered[index]?.node;
+      if (anchor) text.scrollTo({ top: Math.max(0, anchor.offsetTop - 8), behavior: 'smooth' });
       activeLine = index;
     }
   }
 
   function tick() {
     renderTime();
+    alignVideo();
     seek.value = String(audio.currentTime);
     time.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
     frame = requestAnimationFrame(tick);
@@ -182,6 +270,40 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     renderTime();
   }
 
+  /** @param {number} delta  s */
+  function nudgeVideo(delta) {
+    videoOffset = Math.round((videoOffset + delta) * 1000) / 1000;
+    message = '';
+    renderControls();
+    alignVideo();
+  }
+
+  async function applyVideoGap() {
+    if (!song || videoOffset === 0) return;
+    busy = true;
+    renderControls();
+    const next = shiftedVideoGap(song.videoGap, videoOffset);
+    try {
+      const { data } = await updateSongHeaders(song.id, {
+        values: { VIDEOGAP: String(next) },
+        expectedModifiedAt: song.modifiedAt,
+      });
+      song = data.song;
+      onSongUpdated(data.song);
+      videoOffset = 0;
+      message = t('lyrics.videoGapSaved', {
+        gap: next.toLocaleString(getLanguage(), { maximumFractionDigits: 3 }),
+      });
+    } catch (error) {
+      console.error(error);
+      message = t(`errors.${codeOf(error)}`);
+    } finally {
+      busy = false;
+      renderControls();
+      alignVideo();
+    }
+  }
+
   async function applyGap() {
     if (!song || !lyrics || offsetMs === 0) return;
     busy = true;
@@ -220,6 +342,19 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     });
   }
   applyButton.addEventListener('click', applyGap);
+  for (const button of modal.querySelectorAll('[data-video-offset]')) {
+    button.addEventListener('click', () => {
+      const value = /** @type {HTMLElement} */ (button).dataset.videoOffset;
+      nudgeVideo(value === 'reset' ? -videoOffset : Number(value));
+    });
+  }
+  videoApplyButton.addEventListener('click', applyVideoGap);
+  videoSwitch.addEventListener('change', () => {
+    videoOn = videoSwitch.checked;
+    loadVideo();
+    renderControls();
+  });
+  video.addEventListener('loadedmetadata', alignVideo);
   audio.addEventListener('play', () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(tick);
@@ -230,6 +365,7 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
       if (type !== 'seeked' && audio.paused) cancelAnimationFrame(frame);
       renderControls();
       renderTime();
+      alignVideo();
     });
   }
   modal.addEventListener('hidden.bs.modal', () => {
@@ -240,6 +376,7 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     const closed = song;
     song = null;
     lyrics = null;
+    loadVideo(); // plus de chanson : la vidéo est déchargée
     if (closed) onClosed(closed);
   });
 
@@ -252,6 +389,8 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
       song = target;
       lyrics = null;
       offsetMs = 0;
+      videoOffset = 0;
+      loadVideo();
       message = t('lyrics.loading');
       subtitle.textContent = [target.title, target.artist].filter(Boolean).join(' – ');
       text.replaceChildren();
