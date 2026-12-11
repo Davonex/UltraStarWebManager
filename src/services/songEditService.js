@@ -81,7 +81,7 @@ const LEGACY_SINGER_HEADERS = Object.freeze({ P1: 'DUETSINGERP1', P2: 'DUETSINGE
 /** Longueur maximale d'une valeur d'en-tête. */
 export const MAX_VALUE_LENGTH = 500;
 /** Écart toléré sur la date de modification (arrondis du système de fichiers), en ms. */
-const MTIME_TOLERANCE_MS = 1;
+export const MTIME_TOLERANCE_MS = 1;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: on cherche justement les caractères de contrôle
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
