@@ -18,6 +18,7 @@ import { createAuth } from './services/authService.js';
 import { createCovers } from './services/coverService.js';
 import { createDiscogs } from './services/discogsService.js';
 import { createFfmpeg } from './services/ffmpegService.js';
+import { createInstrumentalMerger } from './services/instrumentalMergeService.js';
 import { createMusicBrainz } from './services/musicBrainzService.js';
 import { createPlaylists } from './services/playlistService.js';
 import { createRenamer } from './services/renameService.js';
@@ -98,6 +99,12 @@ export function createApp(config, deps) {
     backupDir: config.backupDir,
     getNaming: () => settings.get().naming,
   });
+  // Fusion des .txt instrumentaux dans la version normale (#INSTRUMENTAL)
+  const instrumentals = createInstrumentalMerger({
+    catalog: deps.catalog,
+    editor,
+    backupDir: config.backupDir,
+  });
   const covers = createCovers({
     catalog: deps.catalog,
     editor,
@@ -139,6 +146,7 @@ export function createApp(config, deps) {
       replayGain,
       settings,
       renamer,
+      instrumentals,
       audio,
       usdx,
       covers,

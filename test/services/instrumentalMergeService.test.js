@@ -163,7 +163,10 @@ describe('instrumentalMergeService', () => {
     };
     const app = await setup(PAIR, { deleteFile });
     try {
-      await assert.rejects(app.merger.merge(app.request()), { code: 'EBUSY' });
+      await assert.rejects(
+        app.merger.merge(app.request()),
+        (error) => error instanceof SongEditError && error.code === 'DELETE_FAILED',
+      );
       assert.match(await readFile(app.file('A/A.txt'), 'utf8'), /#INSTRUMENTAL:/);
       await access(app.file('A/A (instru).txt'));
 

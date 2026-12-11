@@ -148,7 +148,17 @@
     "COVER_DOWNLOAD_FAILED": "The cover could not be downloaded (internet connection?).",
     "COVER_NOT_IMAGE": "The downloaded file is not a JPEG or PNG image.",
     "COVER_TOO_LARGE": "The cover image is too large (15 MB maximum).",
-    "PLAYLIST_NOT_CONFIGURED": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR)."
+    "PLAYLIST_NOT_CONFIGURED": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR).",
+    "NO_TARGET": "No other .txt in the folder to merge this instrumental version into.",
+    "NOTES_DIFFER": "The notes differ from the normal version: not merged.",
+    "TIMING_DIFFER": "BPM or GAP differ from the normal version: not merged.",
+    "RELATIVE_MODE": "Relative timing (#RELATIVE:yes): not merged.",
+    "AMBIGUOUS_TARGET": "Several .txt files have the same notes: merge it by hand.",
+    "AUDIO_MISSING": "The instrumental audio file is missing from the folder.",
+    "INSTRUMENTAL_CONFLICT": "The normal version already has another #INSTRUMENTAL.",
+    "TARGET_MISMATCH": "The files changed since the simulation: simulate again.",
+    "READ_ERROR": "The file cannot be read.",
+    "DELETE_FAILED": "The instrumental .txt could not be deleted (file in use?). #INSTRUMENTAL may already be added: simulate again to finish."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",

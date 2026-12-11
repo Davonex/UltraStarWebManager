@@ -148,7 +148,17 @@
     "COVER_DOWNLOAD_FAILED": "La pochette n’a pas pu être téléchargée (connexion internet ?).",
     "COVER_NOT_IMAGE": "Le fichier téléchargé n’est pas une image JPEG ou PNG.",
     "COVER_TOO_LARGE": "L’image de la pochette est trop lourde (15 Mo au plus).",
-    "PLAYLIST_NOT_CONFIGURED": "Aucun dossier de playlists (PLAYLIST_DIR ou ULTRASTAR_DIR)."
+    "PLAYLIST_NOT_CONFIGURED": "Aucun dossier de playlists (PLAYLIST_DIR ou ULTRASTAR_DIR).",
+    "NO_TARGET": "Aucun autre .txt dans le dossier pour y fusionner cette version instrumentale.",
+    "NOTES_DIFFER": "Les notes diffèrent de la version normale : pas de fusion.",
+    "TIMING_DIFFER": "Le BPM ou le GAP diffèrent de la version normale : pas de fusion.",
+    "RELATIVE_MODE": "Temps relatifs (#RELATIVE:yes) : pas de fusion.",
+    "AMBIGUOUS_TARGET": "Plusieurs .txt ont les mêmes notes : fusion à faire à la main.",
+    "AUDIO_MISSING": "Le fichier audio instrumental est absent du dossier.",
+    "INSTRUMENTAL_CONFLICT": "La version normale a déjà un autre #INSTRUMENTAL.",
+    "TARGET_MISMATCH": "Les fichiers ont changé depuis la simulation : relancez la simulation.",
+    "READ_ERROR": "Le fichier est illisible.",
+    "DELETE_FAILED": "Le .txt instrumental n’a pas pu être effacé (fichier utilisé ?). #INSTRUMENTAL est peut-être déjà ajouté : relancez la simulation pour terminer."
   },
   "warnings": {
     "MISSING_HEADER": "En-tête #{header} manquant ou invalide",

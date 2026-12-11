@@ -132,6 +132,27 @@ export function createInstrumentalMerger({
     );
   }
 
+  /**
+   * Sauvegarde puis efface le `.txt` instru. Un échec (fichier verrouillé…) devient
+   * DELETE_FAILED : #INSTRUMENTAL est peut-être déjà ajouté, la fusion reste rejouable.
+   * @param {string} folderPath
+   * @param {Song} instru
+   * @returns {Promise<string>} Sauvegarde.
+   */
+  async function deleteInstrumental(folderPath, instru) {
+    const relativePath = `${instru.folder}/${instru.txtFile}`;
+    try {
+      return await deleteFile({
+        file: path.join(folderPath, instru.txtFile),
+        relativePath,
+        backupDir,
+      });
+    } catch (error) {
+      logger.warn(`Cannot delete ${relativePath}: ${error}`);
+      throw new SongEditError('DELETE_FAILED', 'The instrumental .txt could not be deleted', 409);
+    }
+  }
+
   return {
     /**
      * Simulation : une fusion possible (ou bloquée, avec sa raison) par `.txt` instru.
@@ -189,12 +210,11 @@ export function createInstrumentalMerger({
         });
         if (backup) backups.push(backup);
       }
-      const relativePath = `${instru.folder}/${instru.txtFile}`;
-      backups.push(
-        await deleteFile({ file: path.join(folderPath, instru.txtFile), relativePath, backupDir }),
-      );
+      backups.push(await deleteInstrumental(folderPath, instru));
       await catalog.replaceFolder(instru.folder, instru.folder);
-      logger.info(`Merged ${relativePath} into ${target.txtFile} (#INSTRUMENTAL: ${plan.audio})`);
+      logger.info(
+        `Merged ${instru.folder}/${instru.txtFile} into ${target.txtFile} (#INSTRUMENTAL: ${plan.audio})`,
+      );
       return { backups };
     },
   };
