@@ -39,12 +39,15 @@ application), onglet frontend sur le modèle de `bulkFormatTool.js`.
 ### Task 1 : Parser pur `instrumentalMerge.js`
 
 **Files :**
+
 - Create : `src/parsers/instrumentalMerge.js`
 - Test : `test/parsers/instrumentalMerge.test.js`
 
 **Interfaces :**
+
 - Consumes : `parseUltrastarTxt(text).headers` (clés en majuscules) et `parseNumber(value)` de `src/parsers/ultrastarTxt.js`.
 - Produces :
+
   ```js
   /** @typedef {{ name: string, text: string }} FolderTxt  // nom du .txt + texte décodé */
   /** @typedef {{ beat: number, normal: string, instru: string }} LyricDiff */
@@ -116,12 +119,15 @@ git commit -m "feat: détection des .txt instrumentaux identiques à la version 
 ### Task 2 : Suppression sauvegardée et ajout de `#INSTRUMENTAL`
 
 **Files :**
+
 - Modify : `src/services/fileWriter.js` (après `replaceFile`)
 - Modify : `src/services/songEditService.js` (après `setAudioFile`, ~l. 545)
 - Test : `test/services/fileWriter.test.js`, `test/services/songEditService.test.js`
 
 **Interfaces :**
+
 - Produces :
+
   ```js
   // fileWriter.js
   export async function deleteFileWithBackup({ file, relativePath, backupDir, retry }):
@@ -168,12 +174,15 @@ git commit -m "feat: suppression sauvegardée d'un fichier et ajout de #INSTRUME
 ### Task 3 : Service `instrumentalMergeService.js`
 
 **Files :**
+
 - Create : `src/services/instrumentalMergeService.js`
 - Test : `test/services/instrumentalMergeService.test.js`
 
 **Interfaces :**
+
 - Consumes : `planInstrumentalMerges`, `isInstrumentalTxt` (Task 1) ; `deleteFileWithBackup`, `editor.setInstrumentalFile` (Task 2) ; `catalog.getSongs()`, `catalog.getSong(id)`, `catalog.resolveSongFolder(song)`, `catalog.replaceFolder(folder, folder)` ; `decodeSongBuffer`, `SongEditError`.
 - Produces :
+
   ```js
   /** @typedef {import('../parsers/instrumentalMerge.js').MergePlan & { id: string,
    *   targetId: string | null, folder: string, modifiedAt: number,
@@ -184,6 +193,7 @@ git commit -m "feat: suppression sauvegardée d'un fichier et ajout de #INSTRUME
       targetExpectedModifiedAt: number }): Promise<{ backups: string[] }>,
   }
   ```
+
   `id` = id catalogue du `.txt` instru, `targetId` = id du `.txt` cible. `merge` lève
   `SongEditError` : `SONG_NOT_FOUND` (404), `SONG_CHANGED` (409), ou le code de blocage du plan
   recalculé (409, ex. `NOTES_DIFFER`), ou `TARGET_MISMATCH` (409) si la cible du plan n'est
@@ -237,11 +247,13 @@ git commit -m "feat: service de fusion des .txt instrumentaux"
 ### Task 4 : Route admin `POST /api/bulk/merge-instrumental`
 
 **Files :**
+
 - Create : `src/controllers/instrumentalController.js` (contrôleur dédié plutôt que `bulkController.js`, qui a déjà 7 paramètres positionnels)
 - Modify : `src/app.js` (créer le service après `editor`), `src/routes/api.js` (dépendance + route, section « Corrections en masse »), `public/locales/en.json`, `public/locales/fr.json` (`errors.*`)
 - Test : `test/routes/bulkInstrumental.test.js`
 
 **Interfaces :**
+
 - Consumes : `createInstrumentalMerger` (Task 3), `MAX_BULK_ITEMS` de `bulkController.js`.
 - Produces :
   - `export function createInstrumentalController(catalog, merger): { merge(req, res) }`
@@ -285,10 +297,12 @@ git commit -m "feat: route admin de fusion des .txt instrumentaux (simulation pu
 ### Task 5 : Onglet « Instrumentaux »
 
 **Files :**
+
 - Create : `public/js/bulkInstrumentalTool.js`
 - Modify : `public/js/api.js` (à côté de `bulkMigrateFormat`, l. 475), `public/index.html` (bouton d'onglet après `#bulk-tab-format`, panneau après `#bulk-pane-format`), `public/js/main.js` (création à côté de `bulkFormatTool`, visibilité dans `init()` après le calcul des rôles), `public/locales/en.json`, `public/locales/fr.json` (`bulk.instrumental.*`)
 
 **Interfaces :**
+
 - Consumes : la route de Task 4 ; `chunk`, `summarizeResults`, `BULK_BATCH_SIZE` de `bulkCore.js` ; `t`, `onLanguageChange` de `i18n.js`.
 - Produces :
   - `export const bulkMergeInstrumental = (body) => postJson('/bulk/merge-instrumental', body);`
@@ -309,7 +323,7 @@ depuis `main.js`.
 
 - [ ] **Step 2 : vérifier sans la vraie bibliothèque**
 
-Copier dans le scratchpad uniquement les deux `.txt` et les deux `.mp3` du dossier *Jimmy*
+Copier dans le scratchpad uniquement les deux `.txt` et les deux `.mp3` du dossier _Jimmy_
 (lecture seule de `samplesongs/` ou de la bibliothèque, aucune écriture dedans), lancer
 `npm run dev` avec `SONG_DIR` pointé sur cette copie, ouvrir l'onglet en admin : la paire
 apparaît, décochée, avec `beat 784 « le » / « la »` et `beat 2899 « le » / « la »` ; cocher,

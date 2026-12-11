@@ -13,7 +13,7 @@ titre (« … (Instrumental) ») et quelques en-têtes. La norme 1.1.0 prévoit 
 2. effacer le `.txt` instru (après sauvegarde).
 
 Relevé sur la bibliothèque réelle (lecture seule) : 15 `.txt` instru ont un voisin ; ~10 ont
-des notes strictement identiques, *Jimmy* (cas de référence) a les mêmes notes mais 2 syllabes
+des notes strictement identiques, _Jimmy_ (cas de référence) a les mêmes notes mais 2 syllabes
 différentes (« le » / « la ») ; 2 dossiers ont des notes très différentes (Jenifer « Encore et
 encore », Les Frangines) ; les dossiers `[MULTI]` ont 3 `.txt` et l'instru correspond au
 `[MULTI]`, pas au `.txt` simple.
@@ -41,7 +41,7 @@ encore », Les Frangines) ; les dossiers `[MULTI]` ont 3 `.txt` et l'instru corr
 
 ## Approches envisagées
 
-1. **Onglet « Instrumentaux » dans les corrections en masse** — *retenue par Davo*. Même
+1. **Onglet « Instrumentaux » dans les corrections en masse** — _retenue par Davo_. Même
    modèle que les onglets Format / ReplayGain ; toutes les paires réglées en une fois.
 2. Avertissement catalogue + bouton dans la fenêtre Info — visible au fil de la navigation,
    mais une chanson à la fois et scan du catalogue plus lourd (comparaison des `.txt` voisins).
@@ -54,7 +54,7 @@ hauteur), les paroles peuvent différer ; les différences sont montrées en sim
 
 ### 1. Parser pur `src/parsers/instrumentalMerge.js`
 
-- `isInstrumentalTxt(fileName, headers)` — *mon choix* : le nom du `.txt` (sans extension) ou
+- `isInstrumentalTxt(fileName, headers)` — _mon choix_ : le nom du `.txt` (sans extension) ou
   `#TITLE` contient une marque `(instru)`, `(instrumental)`, `[instru]`, `[instrumental]`,
   `[INSTR]` (casse ignorée), ou `#EDITION` vaut `Instrumental`. « Karaoke » n'est pas retenu
   (le seul cas trouvé n'a pas de voisin).
@@ -87,7 +87,7 @@ hauteur), les paroles peuvent différer ; les différences sont montrées en sim
   Renvoie le chemin de la sauvegarde.
 - `songEditService.js` : nouvelle méthode `setInstrumentalFile(id, file, { expectedModifiedAt })`
   sur le modèle de `setVideoFile` (passe par `writeHeaders`, donc `updateHeaders` +
-  encodage d'origine). *Mon choix* : la ligne est ajoutée là où `updateHeaders` place un
+  encodage d'origine). _Mon choix_ : la ligne est ajoutée là où `updateHeaders` place un
   nouvel en-tête ; `#VERSION` n'est pas ajouté.
 
 ### 3. Service `src/services/instrumentalMergeService.js`
@@ -101,9 +101,9 @@ hauteur), les paroles peuvent différer ; les différences sont montrées en sim
   2. `setInstrumentalFile` sur la cible (sauf « effacer seulement ») ;
   3. `deleteFileWithBackup` du `.txt` instru ;
   4. `catalog.replaceFolder(folder, folder)` pour relire le dossier (l'instru disparaît).
-  Ordre volontaire : si l'effacement échoue, la cible a déjà `#INSTRUMENTAL` et une nouvelle
-  simulation propose « effacer seulement » — l'opération est rejouable. Le MP3 instru n'est
-  jamais touché.
+     Ordre volontaire : si l'effacement échoue, la cible a déjà `#INSTRUMENTAL` et une nouvelle
+     simulation propose « effacer seulement » — l'opération est rejouable. Le MP3 instru n'est
+     jamais touché.
 
 ### 4. API
 
@@ -133,8 +133,8 @@ Instrumentaux — 12 paires trouvées, 10 fusionnables
                                               [Fusionner les paires cochées]
 ```
 
-Cases cochées par défaut pour les paires sans différence de paroles, décochées sinon *(mon
-choix : une différence de paroles demande un regard)*. Application par lots (`chunk`), bilan
+Cases cochées par défaut pour les paires sans différence de paroles, décochées sinon _(mon
+choix : une différence de paroles demande un regard)_. Application par lots (`chunk`), bilan
 `summarizeResults`, catalogue rechargé à la fin. DOM construit en `createElement` /
 `textContent` (noms de fichiers issus de la bibliothèque).
 
