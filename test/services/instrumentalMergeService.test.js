@@ -19,7 +19,7 @@ const MP3 = Buffer.from('ID3 instru');
 /**
  * Bibliothèque temporaire, catalogue, éditeur et service.
  * @param {Record<string, string | Buffer>} files  Fichiers sous lib/.
- * @param {{ deleteFile?: any }} [options]
+ * @param {{ deleteFile?: any, wrapCatalog?: (catalog: any) => any }} [options]
  */
 async function setup(files, options = {}) {
   const dir = await createSongLibrary(
@@ -31,7 +31,13 @@ async function setup(files, options = {}) {
   await catalog.load();
   const backupDir = path.join(dir.root, 'backups');
   const editor = createSongEditor({ catalog, backupDir, logger });
-  const merger = createInstrumentalMerger({ catalog, editor, backupDir, logger, ...options });
+  const merger = createInstrumentalMerger({
+    catalog: options.wrapCatalog ? options.wrapCatalog(catalog) : catalog,
+    editor,
+    backupDir,
+    logger,
+    ...(options.deleteFile ? { deleteFile: options.deleteFile } : {}),
+  });
   /** @param {string} name */
   const songOf = (name) => {
     const song = catalog.getSongs().find((s) => s.txtFile === name);
@@ -178,6 +184,25 @@ describe('instrumentalMergeService', () => {
       const { backups } = await app.merger.merge(app.request());
       assert.deepEqual(backups, ['sauvegarde.txt']);
       await assert.rejects(access(app.file('A/A (instru).txt')), { code: 'ENOENT' });
+    } finally {
+      await app.dir.cleanup();
+    }
+  });
+
+  it('relecture du catalogue en échec après effacement : fusion annoncée réussie, journalisée', async () => {
+    const app = await setup(PAIR, {
+      wrapCatalog: (catalog) => ({
+        ...catalog,
+        replaceFolder: async () => {
+          throw new Error('scan impossible');
+        },
+      }),
+    });
+    try {
+      const { backups } = await app.merger.merge(app.request());
+      assert.equal(backups.length, 2);
+      await assert.rejects(access(app.file('A/A (instru).txt')), { code: 'ENOENT' });
+      assert.equal(app.warnings.length, 1);
     } finally {
       await app.dir.cleanup();
     }

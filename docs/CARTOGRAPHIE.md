@@ -174,12 +174,13 @@ Images des catégories (tuiles des filtres).
 
 Fusion des `.txt` instrumentaux (correction en masse, niveau admin : un fichier est effacé).
 
-- INVALID_REQUEST :9
-- NOT_READY :13
-- isId() :19
-- isValidItems() :27 — Paires à fusionner : 1 à MAX_BULK_ITEMS objets aux 4 champs attendus.
-- **createInstrumentalController()** :48
-    - merge() :60 — POST /api/bulk/merge-instrumental  - `{ dryRun: true }` → `{ data: { items: MergeCandidate[] } }` : rien n'es…
+- INVALID_REQUEST :10
+- NOT_READY :14
+- isId() :20
+- isValidItems() :28 — Paires à fusionner : 1 à MAX_BULK_ITEMS objets aux 4 champs attendus.
+- errorResult() :54 — Résultat en erreur d'une paire.
+- **createInstrumentalController()** :77
+    - merge() :89 — POST /api/bulk/merge-instrumental  - `{ dryRun: true }` → `{ data: { items: MergeCandidate[] } }` : rien n'es…
 
 ### [src/controllers/musicBrainzController.js](../src/controllers/musicBrainzController.js)
 
@@ -1082,42 +1083,42 @@ Accès à l'API du serveur.
 - **migrateSongFormat()** :425 — Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
 - **bulkConvertToUtf8()** :454 — Conversion en masse en UTF-8 sans BOM (niveau écriture).
 - **bulkMigrateFormat()** :475 — Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon application sur les élém…
-- **bulkMergeInstrumental()** :508 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
-- **bulkRename()** :533 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
-- **bulkRepairPlaylists()** :594 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
-- **convertSongVideo()** :603 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
-- **extractSongAudio()** :613 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
-- **convertSongAudio()** :631 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
-- **songReplayGain()** :641 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
-- **getVideoJob()** :649 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
-- **bulkConvertVideos()** :683 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getVideoBatch()** :686
-- **stopVideoBatch()** :689
-- **bulkExtractAudio()** :708 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getAudioBatch()** :711
-- **stopAudioBatch()** :714
-- **bulkConvertMp3()** :744 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
-- **getMp3Batch()** :747
-- **stopMp3Batch()** :750
-- **bulkReplayGain()** :778 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
-- **getReplayGainBatch()** :781
-- **stopReplayGainBatch()** :784
-- **searchMusicBrainz()** :814 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
-- **getMusicBrainzSuggestion()** :822 — Valeurs proposées pour l'enregistrement choisi.
-- **searchDiscogs()** :839 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
-- **getDiscogsSuggestion()** :847 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
-- **getSettings()** :860
-- **saveSettings()** :867 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
-- **previewRename()** :909 — Simulation du renommage du dossier d'une chanson (niveau écriture).
-- **applyRename()** :920 — Applique le renommage simulé.
-- **undoRename()** :928 — Annule un renommage.
-- **rescanCatalog()** :934 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
-- **videoUrl()** :941 — URL du fichier vidéo d'une chanson.
-- **audioUrl()** :952 — URL du fichier audio d'une chanson.
-- **coverPreviewUrl()** :961 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :971 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :984 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :992 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **bulkMergeInstrumental()** :509 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
+- **bulkRename()** :534 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
+- **bulkRepairPlaylists()** :595 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
+- **convertSongVideo()** :604 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
+- **extractSongAudio()** :614 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
+- **convertSongAudio()** :632 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
+- **songReplayGain()** :642 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
+- **getVideoJob()** :650 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
+- **bulkConvertVideos()** :684 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getVideoBatch()** :687
+- **stopVideoBatch()** :690
+- **bulkExtractAudio()** :709 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getAudioBatch()** :712
+- **stopAudioBatch()** :715
+- **bulkConvertMp3()** :745 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
+- **getMp3Batch()** :748
+- **stopMp3Batch()** :751
+- **bulkReplayGain()** :779 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
+- **getReplayGainBatch()** :782
+- **stopReplayGainBatch()** :785
+- **searchMusicBrainz()** :815 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
+- **getMusicBrainzSuggestion()** :823 — Valeurs proposées pour l'enregistrement choisi.
+- **searchDiscogs()** :840 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
+- **getDiscogsSuggestion()** :848 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
+- **getSettings()** :861
+- **saveSettings()** :868 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
+- **previewRename()** :910 — Simulation du renommage du dossier d'une chanson (niveau écriture).
+- **applyRename()** :921 — Applique le renommage simulé.
+- **undoRename()** :929 — Annule un renommage.
+- **rescanCatalog()** :935 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
+- **videoUrl()** :942 — URL du fichier vidéo d'une chanson.
+- **audioUrl()** :953 — URL du fichier audio d'une chanson.
+- **coverPreviewUrl()** :962 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :972 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :985 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :993 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1199,19 +1200,19 @@ Onglet « Format 1.1.0 » des corrections en masse (niveau écriture).
 Onglet « Instrumentaux » des corrections en masse (niveau admin : un fichier est effacé).
 
 - codeOf() :21
-- resultMessage() :24
-- el() :35
-- changesCell() :48 — Détail d'une paire : ligne ajoutée, fichier effacé, différences.
-- **createBulkInstrumentalTool()** :107
-  - part() :111
-  - mergeable() :144 — Paires fusionnables (hors notes différentes, cible ambiguë…).
-  - renderRows() :146
-  - renderErrors() :169
-  - statusText() :182
-  - render() :211
-  - simulate() :236
-  - apply() :258
-    - setVisible() :308 — Affiche ou masque l'onglet (niveau admin).
+- resultMessage() :27
+- el() :38
+- changesCell() :51 — Détail d'une paire : ligne ajoutée, fichier effacé, différences.
+- **createBulkInstrumentalTool()** :110
+  - part() :114
+  - mergeable() :147 — Paires fusionnables (hors notes différentes, cible ambiguë…).
+  - renderRows() :149
+  - renderErrors() :172
+  - statusText() :185
+  - render() :214
+  - simulate() :239
+  - apply() :261
+    - setVisible() :311 — Affiche ou masque l'onglet (niveau admin).
 
 ### [public/js/bulkMp3Tool.js](../public/js/bulkMp3Tool.js)
 

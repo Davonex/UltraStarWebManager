@@ -211,7 +211,10 @@ export function createInstrumentalMerger({
         if (backup) backups.push(backup);
       }
       backups.push(await deleteInstrumental(folderPath, instru));
-      await catalog.replaceFolder(instru.folder, instru.folder);
+      // Fichiers déjà modifiés : un échec de relecture ne doit pas faire croire à un échec.
+      await catalog.replaceFolder(instru.folder, instru.folder).catch((error) => {
+        logger.warn(`Cannot rescan ${instru.folder} after merge: ${error}`);
+      });
       logger.info(
         `Merged ${instru.folder}/${instru.txtFile} into ${target.txtFile} (#INSTRUMENTAL: ${plan.audio})`,
       );

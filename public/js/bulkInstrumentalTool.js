@@ -20,11 +20,14 @@ import { t } from './i18n.js';
 /** @param {unknown} error */
 const codeOf = (error) => (error instanceof ApiError ? error.code : 'NETWORK_ERROR');
 
-/** @param {string | undefined} code */
-function resultMessage(code) {
+/**
+ * @param {string | undefined} code
+ * @param {Record<string, unknown>} [params]  Variables du message (caractère non encodable…).
+ */
+function resultMessage(code, params) {
   return code === 'SONG_CHANGED'
     ? t('bulk.changedSinceSimulation')
-    : t(`errors.${code ?? 'INTERNAL_ERROR'}`);
+    : t(`errors.${code ?? 'INTERNAL_ERROR'}`, params);
 }
 
 /**
@@ -173,7 +176,7 @@ export function createBulkInstrumentalTool({ modal, onDone }) {
         .filter((result) => result.status === 'error')
         .map((result) => {
           const folder = byId.get(result.id)?.folder ?? result.id;
-          return el('li', '', `${folder} : ${resultMessage(result.code)}`);
+          return el('li', '', `${folder} : ${resultMessage(result.code, result.params)}`);
         }),
     );
     errorList.hidden = errorList.childElementCount === 0;

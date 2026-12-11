@@ -3,6 +3,7 @@
  * Fusion des `.txt` instrumentaux (correction en masse, niveau admin : un fichier est effacé).
  * @module controllers/instrumentalController
  */
+import { LOCKED_FILE_CODES } from '../services/fileWriter.js';
 import { SongEditError } from '../services/songEditService.js';
 import { MAX_BULK_ITEMS } from './bulkController.js';
 
@@ -42,10 +43,38 @@ function isValidItems(items) {
 }
 
 /**
+ * Résultat en erreur d'une paire. Une erreur disque inattendue (fichier verrouillé…) devient
+ * un code par élément : le lot continue et l'interface garde le bilan des paires déjà
+ * fusionnées. Les variables du message (caractère non encodable…) sont transmises.
+ * @param {string} id
+ * @param {unknown} error
+ * @param {Pick<Console, 'error'>} logger
+ * @returns {{ id: string, status: 'error', code: string, params?: Record<string, unknown> }}
+ */
+function errorResult(id, error, logger) {
+  if (error instanceof SongEditError) {
+    return {
+      id,
+      status: 'error',
+      code: error.code,
+      ...(error.params ? { params: error.params } : {}),
+    };
+  }
+  logger.error(error);
+  const code = /** @type {NodeJS.ErrnoException} */ (error)?.code ?? '';
+  return {
+    id,
+    status: 'error',
+    code: LOCKED_FILE_CODES.has(code) ? 'FILE_LOCKED' : 'INTERNAL_ERROR',
+  };
+}
+
+/**
  * @param {import('../services/catalogService.js').Catalog} catalog
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} merger
+ * @param {Pick<Console, 'error'>} [logger]
  */
-export function createInstrumentalController(catalog, merger) {
+export function createInstrumentalController(catalog, merger, logger = console) {
   return {
     /**
      * POST /api/bulk/merge-instrumental
@@ -71,15 +100,14 @@ export function createInstrumentalController(catalog, merger) {
         res.status(400).json({ error: INVALID_REQUEST });
         return;
       }
-      /** @type {{ id: string, status: string, code?: string, backups?: string[] }[]} */
+      /** @type {{ id: string, status: string, code?: string, params?: Record<string, unknown>, backups?: string[] }[]} */
       const results = [];
       for (const item of items) {
         try {
           const { backups } = await merger.merge(item);
           results.push({ id: item.id, status: 'merged', backups });
         } catch (error) {
-          if (!(error instanceof SongEditError)) throw error;
-          results.push({ id: item.id, status: 'error', code: error.code });
+          results.push(errorResult(item.id, error, logger));
         }
       }
       res.json({ data: { results } });

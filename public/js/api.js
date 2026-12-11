@@ -495,6 +495,7 @@ export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body
  * @property {string} id
  * @property {'merged' | 'error'} status
  * @property {string} [code]
+ * @property {Record<string, unknown>} [params]  Variables du message d'erreur.
  * @property {string[]} [backups]
  */
 
