@@ -483,6 +483,36 @@
       },
       "encoding": "Encoding {from} → UTF-8 without BOM"
     },
+    "instrumental": {
+      "tab": "Instrumentals",
+      "title": "Merge instrumental .txt files",
+      "hint": "When a folder has a normal .txt and an \"instru\" copy with the same notes, the normal .txt gets #INSTRUMENTAL (the instrumental audio) and the instru .txt is saved to the backups, then deleted. The audio files are not touched.",
+      "compat": "#INSTRUMENTAL is a format 1.1.0 header: UltraStar World Party refuses these files.",
+      "reading": "Comparing song files…",
+      "none": "No instrumental .txt to merge.",
+      "found": {
+        "one": "{count} pair can be merged.",
+        "other": "{count} pairs can be merged."
+      },
+      "blocked": {
+        "one": "{count} pair cannot be merged.",
+        "other": "{count} pairs cannot be merged."
+      },
+      "apply": {
+        "one": "Merge {count} pair",
+        "other": "Merge {count} pairs"
+      },
+      "folder": "Folder",
+      "alreadyThere": "#INSTRUMENTAL already in {file}",
+      "deleted": "(saved, then deleted)",
+      "lyricDiffs": {
+        "one": "{count} syllable differs (the normal version is kept):",
+        "other": "{count} syllables differ (the normal version is kept):"
+      },
+      "lyricDiff": "beat {beat}: “{normal}” / “{instru}”",
+      "headerDiffs": "Other differing headers (normal version kept): {headers}",
+      "summary": "Done: {merged} merged, {errors} error(s)."
+    },
     "applying": "Applying…",
     "rename": {
       "tab": "Renaming",

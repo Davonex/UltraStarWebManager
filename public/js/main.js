@@ -20,6 +20,7 @@ import { createAuthView } from './authView.js';
 import { createBulkAudioTool } from './bulkAudioTool.js';
 import { createBulkDuplicatesTool } from './bulkDuplicatesTool.js';
 import { createBulkFormatTool } from './bulkFormatTool.js';
+import { createBulkInstrumentalTool } from './bulkInstrumentalTool.js';
 import { createBulkMp3Tool } from './bulkMp3Tool.js';
 import { createBulkPlaylistTool } from './bulkPlaylistTool.js';
 import { createBulkRenameTool } from './bulkRenameTool.js';
@@ -674,6 +675,10 @@ const bulkVideoTool = createBulkVideoTool({ modal: byId('bulk-modal'), onDone: l
 const bulkAudioTool = createBulkAudioTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkMp3Tool = createBulkMp3Tool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkFormatTool = createBulkFormatTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+const bulkInstrumentalTool = createBulkInstrumentalTool({
+  modal: byId('bulk-modal'),
+  onDone: loadCatalog,
+});
 /** Réparation des playlists : après écriture, catalogue et playlists rechargés. */
 const bulkPlaylistTool = createBulkPlaylistTool({
   modal: byId('bulk-modal'),
@@ -794,6 +799,7 @@ async function init() {
     bulkMp3Tool.refresh();
     bulkReplayGainTool.refresh();
     bulkFormatTool.refresh();
+    bulkInstrumentalTool.refresh();
     bulkPlaylistTool.refresh();
     playlistEditor.refresh();
     renderPlaylistAlert();
@@ -822,6 +828,8 @@ async function init() {
   const canWrite = ROLE_ORDER.indexOf(me.role ?? '') >= ROLE_ORDER.indexOf('write');
   rescanButton.hidden = !canWrite;
   bulkButton.hidden = !canWrite;
+  // Onglet « Instrumentaux » : un fichier y est effacé, niveau admin.
+  bulkInstrumentalTool.setVisible(me.role === 'admin');
   // Entrées réservées à un niveau d'accès (séparateurs compris).
   for (const item of mainMenu.querySelectorAll('[data-requires]')) {
     const needed = /** @type {HTMLElement} */ (item).dataset.requires ?? 'admin';

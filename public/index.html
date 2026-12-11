@@ -681,6 +681,21 @@
                 <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#file-earmark-arrow-up" /></svg>
                 <span data-i18n="bulk.format.tab">Format 1.1.0</span>
               </button>
+              <!-- Niveau admin : un fichier .txt est effacé (après sauvegarde) -->
+              <button
+                id="bulk-tab-instrumental"
+                class="nav-link"
+                type="button"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#bulk-pane-instrumental"
+                aria-controls="bulk-pane-instrumental"
+                aria-selected="false"
+                hidden
+              >
+                <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#music-note-list" /></svg>
+                <span data-i18n="bulk.instrumental.tab">Instrumentals</span>
+              </button>
             </div>
             <div class="tab-content">
               <div id="bulk-pane-utf8" class="tab-pane fade show active" role="tabpanel" aria-labelledby="bulk-tab-utf8">
@@ -832,6 +847,49 @@
                           </th>
                           <th scope="col" data-i18n="bulk.song">Song</th>
                           <th scope="col" data-i18n="bulk.format.version">Version</th>
+                          <th scope="col" data-i18n="bulk.format.changes">Changes</th>
+                        </tr>
+                      </thead>
+                      <tbody data-part="rows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+              </div>
+              <div id="bulk-pane-instrumental" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-instrumental">
+              <section class="bulk-tool" data-bulk-tool="instrumental" aria-labelledby="bulk-instrumental-title">
+                <h3 id="bulk-instrumental-title" class="h6" data-i18n="bulk.instrumental.title">Merge instrumental .txt files</h3>
+                <p class="small text-body-secondary" data-i18n="bulk.instrumental.hint">
+                  When a folder has a normal .txt and an "instru" copy with the same notes, the normal .txt gets #INSTRUMENTAL (the instrumental audio) and the instru .txt is saved to the backups, then deleted. The audio files are not touched.
+                </p>
+                <p class="small text-warning-emphasis" data-i18n="bulk.instrumental.compat">
+                  #INSTRUMENTAL is a format 1.1.0 header: UltraStar World Party refuses these files.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
+                    <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
+                    <span data-i18n="bulk.simulate">Simulate</span>
+                  </button>
+                  <p class="small mb-0" data-part="status" aria-live="polite"></p>
+                </div>
+                <progress class="bulk-progress w-100 mb-2" data-part="progress" hidden></progress>
+                <ul class="small text-danger mb-2" data-part="errors" hidden></ul>
+                <button type="button" class="btn btn-sm btn-primary mb-2" data-part="apply" hidden>Merge</button>
+                <div data-part="list" hidden>
+                  <div class="table-responsive bulk-table">
+                    <table class="table table-sm align-middle mb-2">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                            <input
+                              type="checkbox"
+                              class="form-check-input"
+                              data-part="select-all"
+                              aria-label="Select all"
+                              data-i18n-aria-label="bulk.selectAll"
+                            />
+                          </th>
+                          <th scope="col" data-i18n="bulk.instrumental.folder">Folder</th>
                           <th scope="col" data-i18n="bulk.format.changes">Changes</th>
                         </tr>
                       </thead>

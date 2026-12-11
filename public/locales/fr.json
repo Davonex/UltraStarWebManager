@@ -483,6 +483,36 @@
       },
       "encoding": "Encodage {from} → UTF-8 sans BOM"
     },
+    "instrumental": {
+      "tab": "Instrumentaux",
+      "title": "Fusionner les .txt instrumentaux",
+      "hint": "Quand un dossier contient un .txt normal et une copie « instru » aux mêmes notes, le .txt normal reçoit #INSTRUMENTAL (l’audio instrumental) et le .txt instru est sauvegardé, puis effacé. Les fichiers audio ne sont pas touchés.",
+      "compat": "#INSTRUMENTAL est une balise du format 1.1.0 : UltraStar World Party refuse ces fichiers.",
+      "reading": "Comparaison des fichiers chanson…",
+      "none": "Aucun .txt instrumental à fusionner.",
+      "found": {
+        "one": "{count} paire fusionnable.",
+        "other": "{count} paires fusionnables."
+      },
+      "blocked": {
+        "one": "{count} paire non fusionnable.",
+        "other": "{count} paires non fusionnables."
+      },
+      "apply": {
+        "one": "Fusionner {count} paire",
+        "other": "Fusionner {count} paires"
+      },
+      "folder": "Dossier",
+      "alreadyThere": "#INSTRUMENTAL déjà présent dans {file}",
+      "deleted": "(sauvegardé, puis effacé)",
+      "lyricDiffs": {
+        "one": "{count} syllabe diffère (la version normale est conservée) :",
+        "other": "{count} syllabes diffèrent (la version normale est conservée) :"
+      },
+      "lyricDiff": "beat {beat} : « {normal} » / « {instru} »",
+      "headerDiffs": "Autres en-têtes différents (version normale conservée) : {headers}",
+      "summary": "Terminé : {merged} fusionnée(s), {errors} erreur(s)."
+    },
     "applying": "Application…",
     "rename": {
       "tab": "Renommage",
