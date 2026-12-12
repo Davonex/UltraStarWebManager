@@ -410,3 +410,31 @@ describe('warningMessageKey', () => {
     assert.equal(warningMessageKey(outdated('1.0.0')), 'warnings.FORMAT_OUTDATED');
   });
 });
+
+describe('facette « difficulty »', () => {
+  const songs = [
+    song({ title: 'Lente', difficultyLevel: 'easy' }),
+    song({ title: 'Rap', difficultyLevel: 'hard' }),
+    song({ title: 'Moyenne', difficultyLevel: 'medium' }),
+    song({ title: 'Courte', difficultyLevel: null }),
+  ];
+
+  it('filtre par niveau, options de Facile à Difficile', () => {
+    const titles = (/** @type {string[]} */ difficulty) =>
+      filterSongs(songs, { ...defaultCriteria(), difficulty }).map((s) => s.title);
+    assert.deepEqual(titles(['easy', 'medium']), ['Lente', 'Moyenne']);
+    assert.deepEqual(
+      facetOptions(songs, defaultCriteria(), 'difficulty', 'fr').map((o) => o.value),
+      ['easy', 'medium', 'hard'],
+    );
+  });
+
+  it('gardé dans l’URL ; valeur inconnue ignorée', () => {
+    const params = criteriaToParams({ ...defaultCriteria(), difficulty: ['hard'] });
+    assert.equal(params.toString(), 'difficulty=hard');
+    assert.deepEqual(
+      criteriaFromParams(new URLSearchParams('difficulty=hard&difficulty=extreme')).difficulty,
+      ['hard'],
+    );
+  });
+});

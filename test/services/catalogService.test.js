@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { parseUltrastarTxt } from '../../src/parsers/ultrastarTxt.js';
 import { createCatalog, previewOf } from '../../src/services/catalogService.js';
-import { createSongLibrary, SAMPLE_LIBRARY } from '../helpers/songLibrary.js';
+import { createSongLibrary, SAMPLE_LIBRARY, songTxt } from '../helpers/songLibrary.js';
 
 const silentLogger = { info() {}, warn() {}, error() {} };
 
@@ -354,5 +354,25 @@ describe('catalogService — audio pas en MP3 et avertissements désactivés', (
     } finally {
       await library.cleanup();
     }
+  });
+});
+
+describe('catalogService : nommage d’un duo', () => {
+  it('suit l’artiste de la version standard, comme le renommage', async () => {
+    const content = (artist, body) =>
+      songTxt({ TITLE: 'Song', ARTIST: artist, MP3: 'Solo - Song.mp3', BPM: '300' }, body);
+    const library = await createSongLibrary({
+      'Solo - Song/Solo - Song.txt': content('Solo'),
+      'Solo - Song/Solo - Song [DUET].txt': content('Solo & Guest', 'P1\n: 0 4 0 la\nP2\nE\n'),
+      'Solo - Song/Solo - Song.mp3': '',
+    });
+    const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+    const naming = catalog
+      .getSongs()
+      .flatMap((song) => song.warnings)
+      .filter((warning) => warning.code.startsWith('NAMING_'));
+    await library.cleanup();
+    assert.deepEqual(naming, []);
   });
 });

@@ -15,6 +15,7 @@ import { createCoverController } from '../controllers/coverController.js';
 import { createDiscogsController } from '../controllers/discogsController.js';
 import { createFacetImagesController } from '../controllers/facetImagesController.js';
 import { getHealth } from '../controllers/healthController.js';
+import { createInstrumentalController } from '../controllers/instrumentalController.js';
 import { createMusicBrainzController } from '../controllers/musicBrainzController.js';
 import { createPlaylistsController } from '../controllers/playlistsController.js';
 import { createRenameController } from '../controllers/renameController.js';
@@ -39,6 +40,7 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {import('../services/replayGainService.js').ReplayGainTool} deps.replayGain
  * @param {import('../services/settingsService.js').SettingsStore} deps.settings
  * @param {import('../services/renameService.js').Renamer} deps.renamer
+ * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} deps.instrumentals
  * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
  * @param {import('../services/usdxService.js').Usdx} deps.usdx
  * @returns {import('express').Router}
@@ -56,6 +58,7 @@ export function createApiRouter({
   replayGain,
   settings,
   renamer,
+  instrumentals,
   audio,
   usdx,
 }) {
@@ -73,6 +76,7 @@ export function createApiRouter({
   const renames = createRenameController(catalog, renamer);
   const audioCtl = createAudioController(catalog, audio);
   const usdxCtl = createUsdxController(usdx);
+  const instrumentalCtl = createInstrumentalController(catalog, instrumentals);
   const session = createAuthController(auth);
   const read = requireRole('read');
 
@@ -150,6 +154,8 @@ export function createApiRouter({
 
   // Administration : préférences communes à tous (modèles de nommage…)
   router.put('/settings', requireRole('admin'), preferences.update);
+  // Fusion des .txt instrumentaux : un .txt est effacé (après sauvegarde)
+  router.post('/bulk/merge-instrumental', requireRole('admin'), instrumentalCtl.merge);
 
   return router;
 }

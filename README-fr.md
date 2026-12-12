@@ -18,8 +18,9 @@ framework, aucune étape de build).
   fenêtre Info et les playlists.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
   accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
-  nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos** et
-  **Avertissements** (par type). Les filtres sont gardés dans l'adresse.
+  nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
+  **Difficulté** (Facile / Moyen / Difficile : tiers de votre bibliothèque selon la difficulté à
+  chanter) et **Avertissements** (par type). Les filtres sont gardés dans l'adresse.
 - **Extrait audio** : 30 secondes à partir de `#PREVIEWSTART` (ou du medley, ou de 30 % de la
   chanson), avec fondu, barre de progression cliquable et volume mémorisé.
 - **Vidéo muette** synchronisée avec l'extrait, décalée de `#VIDEOGAP` comme UltraStar Deluxe.
@@ -230,6 +231,10 @@ décalage avec la musique se voit tout de suite. Les boutons **Décalage testé*
 enregistre le nouveau `#GAP`, avec sauvegarde avant. Cliquer sur une phrase la fait écouter
 depuis juste avant. Les notes dorées sont en jaune, le freestyle et le rap en italique ; les phrases
 d'un duo indiquent P1 ou P2.
+L'interrupteur **Vidéo** affiche la vidéo de la chanson au-dessus des paroles, sans le son et placée
+comme dans UltraStar Deluxe (temps vidéo = temps de la musique + `#VIDEOGAP`) : son propre
+**décalage testé** (−0,5, −0,1, +0,1, +0,5 s) la déplace en direct, et **Appliquer au VIDEOGAP**
+(niveau écriture) enregistre la nouvelle valeur, avec sauvegarde avant.
 
 ![Fenêtre Paroles : la phrase chantée en gras, sa syllabe en cours en surbrillance](img/Lyrics.png)
 

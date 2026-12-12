@@ -42,6 +42,10 @@
  * @property {number} [addedAt]  Date d’ajout (création du dossier de la chanson).
  * @property {number} [timesPlayed]  Passages dans UltraStar Deluxe (ajouté par main.js).
  * @property {number} [bestScore]    Meilleur score dans UltraStar Deluxe (ajouté par main.js).
+ * @property {{ speed: number, holds: number, jumps: number, irregular: number, range: number }
+ *   | null} [difficulty]  Profil de difficulté (null : trop peu de notes).
+ * @property {'easy' | 'medium' | 'hard' | null} [difficultyLevel]  Tiers de la bibliothèque
+ *   (ajouté par main.js à partir de difficulty).
  */
 
 /** Erreur d'API portant un code traduisible. */
@@ -469,6 +473,40 @@ export const bulkConvertToUtf8 = (body) => postJson('/bulk/convert-utf8', body);
  * @returns {Promise<{ data: { items?: FormatCandidate[], results?: BulkResult[] } }>}
  */
 export const bulkMigrateFormat = (body) => postJson('/bulk/migrate-format', body);
+
+/**
+ * @typedef {object} MergeCandidate  `.txt` instru à fusionner dans sa version normale.
+ * @property {string} id                 Chanson du `.txt` instru (effacé).
+ * @property {string | null} targetId    Chanson du `.txt` normal (reçoit #INSTRUMENTAL).
+ * @property {string} folder
+ * @property {string} instruFile
+ * @property {string | null} targetFile
+ * @property {string | null} audio       Piste instrumentale.
+ * @property {boolean} addsHeader        Faux : #INSTRUMENTAL déjà présent, effacement seul.
+ * @property {{ beat: number, normal: string, instru: string }[]} lyricDiffs
+ * @property {{ header: string, normal: string | null, instru: string | null }[]} headerDiffs
+ * @property {string} [blocked]          Code : fusion impossible (notes différentes…).
+ * @property {number} modifiedAt
+ * @property {number | null} targetModifiedAt
+ */
+
+/**
+ * @typedef {object} MergeResult
+ * @property {string} id
+ * @property {'merged' | 'error'} status
+ * @property {string} [code]
+ * @property {Record<string, unknown>} [params]  Variables du message d'erreur.
+ * @property {string[]} [backups]
+ */
+
+/**
+ * Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon
+ * application sur les paires données.
+ * @param {{ dryRun: true } | { items: { id: string, expectedModifiedAt: number,
+ *   targetId: string, targetExpectedModifiedAt: number }[] }} body
+ * @returns {Promise<{ data: { items?: MergeCandidate[], results?: MergeResult[] } }>}
+ */
+export const bulkMergeInstrumental = (body) => postJson('/bulk/merge-instrumental', body);
 
 /**
  * Chanson à renommer selon les normes (simulation du renommage en masse).

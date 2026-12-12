@@ -1,10 +1,11 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import {
   backupFile,
+  deleteFileWithBackup,
   fileTimestamp,
   replaceFile,
   writeFileAtomic,
@@ -102,5 +103,67 @@ describe('fileWriter', () => {
     await assert.rejects(replaceFile(source, target, { attempts: 1, renameFn }), /EPERM/);
     assert.equal(await readFile(target, 'utf8'), 'ancienne');
     assert.equal(await readFile(source, 'utf8'), 'nouvelle');
+  });
+});
+
+describe('deleteFileWithBackup', () => {
+  /** @param {string} content */
+  async function setup(content) {
+    const dir = await createSongLibrary({ 'lib/S/instru.txt': content });
+    return {
+      dir,
+      file: path.join(dir.root, 'lib', 'S', 'instru.txt'),
+      backupDir: path.join(dir.root, 'backups'),
+    };
+  }
+
+  it('sauvegarde puis efface le fichier', async () => {
+    const { dir, file, backupDir } = await setup('contenu instru');
+    try {
+      const backup = await deleteFileWithBackup({ file, relativePath: 'S/instru.txt', backupDir });
+      await assert.rejects(access(file), { code: 'ENOENT' });
+      assert.match(backup, /^S\/instru\..+\.txt$/);
+      assert.equal(await readFile(path.join(backupDir, backup), 'utf8'), 'contenu instru');
+    } finally {
+      await dir.cleanup();
+    }
+  });
+
+  it('réessaie si le fichier est verrouillé, puis abandonne sans l’effacer', async () => {
+    const { dir, file, backupDir } = await setup('x');
+    try {
+      let calls = 0;
+      /** @param {string} target */
+      const flaky = async (target) => {
+        calls++;
+        if (calls === 1) throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+        await rm(target);
+      };
+      await deleteFileWithBackup({
+        file,
+        relativePath: 'S/instru.txt',
+        backupDir,
+        retry: { delayMs: 1, rmFn: flaky },
+      });
+      assert.equal(calls, 2);
+      await assert.rejects(access(file), { code: 'ENOENT' });
+
+      await writeFile(file, 'y');
+      const locked = async () => {
+        throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+      };
+      await assert.rejects(
+        deleteFileWithBackup({
+          file,
+          relativePath: 'S/instru.txt',
+          backupDir,
+          retry: { attempts: 2, delayMs: 1, rmFn: locked },
+        }),
+        { code: 'EBUSY' },
+      );
+      assert.equal(await readFile(file, 'utf8'), 'y');
+    } finally {
+      await dir.cleanup();
+    }
   });
 });
