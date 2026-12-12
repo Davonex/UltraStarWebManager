@@ -959,6 +959,64 @@ summary.details-heading {
 .bulk-progress {
   height: 0.5rem;
 }
+/* Hauteur minimale : la bulle d'aide reste visible quand l'outil n'a encore rien listé. */
+#bulk-modal .modal-body {
+  min-height: min(34rem, 70vh);
+}
+
+/* Aide d'un outil : « ? » rond à côté du titre, bulle au survol ou au clic (focus). */
+.bulk-heading {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.bulk-help-button {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  cursor: help;
+  background: transparent;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+.bulk-help-button.is-warning {
+  color: var(--bs-warning-text-emphasis);
+}
+.bulk-help-button:hover,
+.bulk-help-button:focus-visible {
+  color: var(--bs-primary);
+}
+.bulk-help {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  display: none;
+  width: min(44rem, 100%);
+  padding: 1rem 1.25rem;
+  font-size: 1.05rem;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--bs-box-shadow-lg);
+}
+.bulk-help > :last-child {
+  margin-bottom: 0;
+}
+.bulk-help-details {
+  white-space: pre-line;
+}
+.bulk-help-button:hover + .bulk-help,
+.bulk-help-button:focus + .bulk-help,
+.bulk-help:hover,
+.bulk-help:focus-within {
+  display: block;
+}
 
 /* Conversion vidéo (fenêtre info) */
 .details-video-progress {
@@ -1525,17 +1583,19 @@ summary.details-heading {
   outline: none;
 }
 
-/* Fenêtre Info : plus large, et petites marges quand l'écran est juste (Bootstrap la
+/* Fenêtres Info et Corrections en masse : plus larges, et petites marges quand l'écran est juste (Bootstrap la
    limite sinon à 500 px entre 576 et 992 px de large). Plein écran sur téléphone. */
 @media (min-width: 576px) {
-  #song-modal .modal-dialog {
+  #song-modal .modal-dialog,
+  #bulk-modal .modal-dialog {
     max-width: min(64rem, calc(100vw - 1rem));
     margin-inline: auto;
   }
 }
 
 @media (min-width: 576px) and (max-width: 991.98px) {
-  #song-modal {
+  #song-modal,
+  #bulk-modal {
     --bs-modal-margin: 0.5rem; /* marge haute et basse (Bootstrap : 1,75 rem) */
   }
 }

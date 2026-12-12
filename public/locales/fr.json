@@ -381,7 +381,8 @@
         "one": "Convertir {count} fichier",
         "other": "Convertir {count} fichiers"
       },
-      "tab": "Encodage UTF-8"
+      "tab": "Encodage UTF-8",
+      "details": "• « Simuler » liste chaque fichier concerné, avec son encodage actuel (Windows-1252 ou UTF-8 avec BOM). Rien n’est écrit.\n• Décochez les fichiers à laisser, puis « Convertir ».\n• Seul l’encodage change : même texte, mêmes fins de ligne.\n• Chaque fichier est sauvegardé avant. Un fichier modifié depuis la simulation est ignoré."
     },
     "size": "Taille",
     "megabytes": "{value} Mo",
@@ -408,7 +409,8 @@
       "summary": "Lot terminé : {converted} convertie(s), {errors} erreur(s).",
       "stopped": "Lot arrêté : {converted} convertie(s), {errors} erreur(s), {skipped} non traitée(s).",
       "isAudio": "sert aussi de musique (#MP3) : créez d’abord le MP3 depuis la fenêtre info",
-      "noBackup": "Sauvegarde des originaux désactivée dans les préférences : les vidéos d’origine seront supprimées après conversion."
+      "noBackup": "Sauvegarde des originaux désactivée dans les préférences : les vidéos d’origine seront supprimées après conversion.",
+      "details": "• La liste indique format, résolution, taille et la place nécessaire pour sauvegarder les originaux.\n• Choisissez la taille du lot (200 vidéos au plus). ffmpeg est nécessaire.\n• Les vidéos passent l’une après l’autre en priorité basse, le PC reste utilisable : 15 à 30 s pour un clip SD, 1 à 2 min en 1080p sur un PC récent.\n• L’arrêt attend la fin de la vidéo en cours : aucun fichier à moitié converti."
     },
     "audio": {
       "tab": "Musique dans la vidéo",
@@ -429,7 +431,8 @@
       "stop": "Arrêter après la chanson en cours",
       "stopping": "Arrêt après la chanson en cours…",
       "summary": "Lot terminé : {created} MP3 créé(s), {errors} erreur(s).",
-      "stopped": "Lot arrêté : {created} MP3 créé(s), {errors} erreur(s), {skipped} non traitée(s)."
+      "stopped": "Lot arrêté : {created} MP3 créé(s), {errors} erreur(s), {skipped} non traitée(s).",
+      "details": "• Le MP3 prend le nom de la vidéo (ffmpeg, LAME VBR qualité 2).\n• #AUDIO et/ou #MP3 pointent ensuite dessus, selon ceux du .txt ; chaque .txt modifié est sauvegardé avant.\n• Si une autre version du même dossier (duo…) a déjà créé ce MP3, il est réutilisé.\n• Un seul lot ffmpeg tourne à la fois."
     },
     "replayGain": {
       "tab": "ReplayGain",
@@ -455,7 +458,8 @@
       "stopping": "Arrêt après le fichier en cours…",
       "summary": "Lot terminé : {written} ReplayGain écrit(s), {errors} erreur(s), {skipped} déjà fait(s).",
       "stopped": "Lot arrêté : {written} ReplayGain écrit(s), {errors} erreur(s), {skipped} non traité(s) ou déjà fait(s).",
-      "noBackup": "Sauvegarde des MP3 désactivée dans les préférences : seul le tag ID3 est réécrit, sans copie."
+      "noBackup": "Sauvegarde des MP3 désactivée dans les préférences : seul le tag ID3 est réécrit, sans copie.",
+      "details": "• ReplayGain permet au lecteur d’égaliser le volume entre les chansons.\n• Une ligne par MP3 : un solo et un duo qui le partagent ne sont calculés qu’une fois.\n• La taille est indiquée car chaque MP3 est copié dans les sauvegardes avant l’écriture de son tag (sauf si désactivé dans les préférences).\n• Le traitement se fait par lots et peut être arrêté après le fichier en cours."
     },
     "format": {
       "tab": "Format 1.1.0",
@@ -481,7 +485,8 @@
         "one": "{count} modification",
         "other": "{count} modifications"
       },
-      "encoding": "Encodage {from} → UTF-8 sans BOM"
+      "encoding": "Encodage {from} → UTF-8 sans BOM",
+      "details": "• La simulation montre les changements prévus pour chaque fichier. Rien n’est écrit.\n• Vérifiez avec quelle application vous jouez avant d’appliquer : les anciennes peuvent ne pas lire les fichiers 1.1.0.\n• Chaque fichier est sauvegardé avant. Un fichier modifié depuis la simulation est ignoré."
     },
     "instrumental": {
       "tab": "Instrumentaux",
@@ -511,7 +516,8 @@
       },
       "lyricDiff": "beat {beat} : « {normal} » / « {instru} »",
       "headerDiffs": "Autres en-têtes différents (version normale conservée) : {headers}",
-      "summary": "Terminé : {merged} fusionnée(s), {errors} erreur(s)."
+      "summary": "Terminé : {merged} fusionnée(s), {errors} erreur(s).",
+      "details": "• Deux .txt forment une paire quand leurs notes sont identiques (type, temps, durée, hauteur). Les paroles peuvent différer.\n• La simulation montre la ligne ajoutée, le fichier effacé, ainsi que les paroles et en-têtes qui diffèrent.\n• Une paire dont les paroles diffèrent est décochée par défaut : à vérifier.\n• La fusion est impossible si les notes ou le rythme diffèrent, s’il y a plusieurs cibles possibles ou si l’audio instrumental manque.\n• Le .txt instru est sauvegardé avant d’être effacé."
     },
     "applying": "Application…",
     "rename": {
@@ -546,7 +552,8 @@
       "fileCount": {
         "one": "{count} fichier, {headers} en-tête(s)",
         "other": "{count} fichiers, {headers} en-tête(s)"
-      }
+      },
+      "details": "• La simulation montre ancien → nouveau nom pour chaque dossier et fichier.\n• Tout le dossier est renommé, solo et duo compris.\n• « Annuler ce renommage » est proposé juste après ; refusé pour une chanson modifiée depuis.\n• Les chansons bloquées (nom invalide, même nom qu’une autre, souvent un doublon) se renomment à la main depuis leur fiche."
     },
     "duplicates": {
       "tab": "Doublons",
@@ -619,7 +626,8 @@
         "format": "format 1.1.0 / UTF-8",
         "replayGain": "ReplayGain",
         "playlists": "dans plus de playlists"
-      }
+      },
+      "details": "• « Comparer » affiche les exemplaires côte à côte : notes, encodage, version du format, avertissements, audio, vidéo.\n• La meilleure valeur de chaque critère est mise en avant et un exemplaire à garder est recommandé.\n• « Ouvrir » affiche la fiche d’un exemplaire."
     },
     "playlists": {
       "tab": "Playlists",
@@ -695,7 +703,8 @@
       "allUpdate": "all.upl : +{added} −{removed}.",
       "allUpToDate": "all.upl est à jour.",
       "allConfirm": "Confirmer",
-      "allDone": "{file} mise à jour."
+      "allDone": "{file} mise à jour.",
+      "details": "• Pour chaque ligne : une chanson suggérée, « Autre chanson… », le retrait de la playlist, ou aucun changement.\n• Quand c’est la chanson qui est mal écrite, « Corriger la chanson » lui donne l’écriture de la playlist.\n• Une écriture par playlist, sauvegardée avant et refusée si le fichier a changé.\n• Si ULTRASTAR_DIR est configuré, les lignes refusées par UltraStar Deluxe lors de sa dernière session sont signalées."
     },
     "mp3": {
       "tab": "Pas en MP3",
@@ -721,8 +730,10 @@
       "stopping": "Arrêt après la chanson en cours…",
       "summary": "Lot terminé : {created} convertie(s), {errors} erreur(s).",
       "stopped": "Lot arrêté : {created} convertie(s), {errors} erreur(s), {skipped} non traitée(s).",
-      "noBackup": "Sauvegarde des originaux désactivée dans les préférences : les musiques d’origine seront supprimées après conversion."
-    }
+      "noBackup": "Sauvegarde des originaux désactivée dans les préférences : les musiques d’origine seront supprimées après conversion.",
+      "details": "• Une ligne par fichier audio : la musique partagée par un solo et un duo est convertie une seule fois.\n• Les chansons concernées sont celles signalées « Musique pas en MP3 » dans les préférences.\n• « Arrêter après la chanson en cours » ne laisse jamais de fichier à moitié converti.\n• Un seul lot ffmpeg tourne à la fois."
+    },
+    "help": "Aide"
   },
   "video": {
     "convert": "Convertir la vidéo en MP4 H.264",
