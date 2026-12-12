@@ -698,32 +698,33 @@ Catalogue des chansons : parcourt SONG_DIR, lit chaque fichier .txt UltraStar et
 - ID_LENGTH :38 — Longueur de l'identifiant (hexadécimal) d'une chanson.
 - COVER_MARKER :39
 - IMAGE_EXTENSIONS :40
-- findSongDirectories() :124 — Parcourt récursivement `root` et renvoie les dossiers contenant des .txt.
-  - walk() :132
-- findFile() :158 — Retrouve le nom réel d'un fichier référencé, sans tenir compte de la casse ni des accents composés/décomposés.
-- guessCover() :168 — Cherche une pochette nommée avec le marqueur [CO] quand #COVER est absent ou introuvable.
-- **songId()** :183 — Identifiant stable d'une chanson à partir de son chemin relatif.
-- **buildSong()** :203 — Construit l'objet Song à partir d'un fichier analysé.
-- **withVideoInfo()** :323 — Ajoute à une chanson la description de sa vidéo, avec un avertissement si ce n'est pas le format recommandé (…
-- **REPLAYGAIN_EXTENSIONS** :346 — Formats audio dont les tags ReplayGain sont lus (et donc signalés quand ils manquent).
-- **withAudioFormat()** :357 — Musique pas en MP3 (M4A, OGG, FLAC, WAV…, ou faux MP3 : WAV renommé) : avertissement AUDIO_NOT_MP3 (conversio…
-- **withReplayGain()** :386 — Ajoute à une chanson ses tags ReplayGain, avec un avertissement s'ils manquent (seulement pour les formats lu…
-- **previewOf()** :401 — Début de la preview : #PREVIEWSTART, sinon début du medley (#MEDLEYSTARTBEAT).
-- compareSongs() :422 — Tri par artiste puis titre, insensible à la casse et aux accents.
-- **createCatalog()** :441 — Crée le catalogue.
-  - readSong() :470
-  - scan() :514
-    - load() :574 — Lance (ou relance) le scan.
-    - getSongs() :582
-    - getSong() :590
-    - getStatus() :595
-    - readDetails() :604 — Détail complet d'une chanson : relit son .txt (tous les en-têtes, statistiques).
-        - seconds() :623
-    - readLyrics() :657 — Paroles avec le moment de chaque syllabe (vue « Paroles » synchronisée à l'audio).
-    - resolveSongFile() :674 — Fichier .txt absolu d'une chanson, garanti à l'intérieur de SONG_DIR (sinon null).
-    - refreshSong() :684 — Relit une seule chanson (après une modification) et met le catalogue à jour.
-    - replaceFolder() :707 — Relit toutes les chansons d'un dossier, après un renommage : les chansons de l'ancien dossier disparaissent, …
-    - resolveSongFolder() :734 — Dossier absolu d'une chanson, garanti à l'intérieur de SONG_DIR (sinon null).
+- findSongDirectories() :126 — Parcourt récursivement `root` et renvoie les dossiers contenant des .txt.
+  - walk() :134
+- findFile() :160 — Retrouve le nom réel d'un fichier référencé, sans tenir compte de la casse ni des accents composés/décomposés.
+- guessCover() :170 — Cherche une pochette nommée avec le marqueur [CO] quand #COVER est absent ou introuvable.
+- **songId()** :185 — Identifiant stable d'une chanson à partir de son chemin relatif.
+- **buildSong()** :207 — Construit l'objet Song à partir d'un fichier analysé.
+- **withVideoInfo()** :328 — Ajoute à une chanson la description de sa vidéo, avec un avertissement si ce n'est pas le format recommandé (…
+- **REPLAYGAIN_EXTENSIONS** :351 — Formats audio dont les tags ReplayGain sont lus (et donc signalés quand ils manquent).
+- **withAudioFormat()** :362 — Musique pas en MP3 (M4A, OGG, FLAC, WAV…, ou faux MP3 : WAV renommé) : avertissement AUDIO_NOT_MP3 (conversio…
+- **withReplayGain()** :391 — Ajoute à une chanson ses tags ReplayGain, avec un avertissement s'ils manquent (seulement pour les formats lu…
+- **previewOf()** :406 — Début de la preview : #PREVIEWSTART, sinon début du medley (#MEDLEYSTARTBEAT).
+- compareSongs() :427 — Tri par artiste puis titre, insensible à la casse et aux accents.
+- **createCatalog()** :446 — Crée le catalogue.
+  - standardIdentity() :475 — Artiste et titre de la version standard d'un dossier (premier .txt qui n'est pas un duo).
+  - readSong() :494
+  - scan() :546
+    - load() :606 — Lance (ou relance) le scan.
+    - getSongs() :614
+    - getSong() :622
+    - getStatus() :627
+    - readDetails() :636 — Détail complet d'une chanson : relit son .txt (tous les en-têtes, statistiques).
+        - seconds() :655
+    - readLyrics() :689 — Paroles avec le moment de chaque syllabe (vue « Paroles » synchronisée à l'audio).
+    - resolveSongFile() :706 — Fichier .txt absolu d'une chanson, garanti à l'intérieur de SONG_DIR (sinon null).
+    - refreshSong() :716 — Relit une seule chanson (après une modification) et met le catalogue à jour.
+    - replaceFolder() :739 — Relit toutes les chansons d'un dossier, après un renommage : les chansons de l'ancien dossier disparaissent, …
+    - resolveSongFolder() :766 — Dossier absolu d'une chanson, garanti à l'intérieur de SONG_DIR (sinon null).
 
 ### [src/services/coverService.js](../src/services/coverService.js)
 

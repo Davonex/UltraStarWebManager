@@ -13,7 +13,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { filesForHeader } from '../parsers/mediaFiles.js';
 import { isOversizedVideo, isRecommendedVideo } from '../parsers/mp4Video.js';
-import { checkNaming, DEFAULT_NAMING } from '../parsers/naming.js';
+import { checkNaming, DEFAULT_NAMING, isDuetVersion } from '../parsers/naming.js';
 import { songDifficulty } from '../parsers/songDifficulty.js';
 import { parseLyrics } from '../parsers/ultrastarLyrics.js';
 import {
@@ -114,6 +114,8 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  * @property {string[]} fileNames
  */
 
+/** @typedef {{ artist: string, title: string }} SongIdentity */
+
 /**
  * Parcourt récursivement `root` et renvoie les dossiers contenant des .txt.
  * Les dossiers et fichiers cachés (commençant par « . ») sont ignorés.
@@ -198,6 +200,8 @@ export function songId(relativePath) {
  * @param {number} input.modifiedAt
  * @param {number} [input.addedAt]  Date d'ajout (défaut : modifiedAt).
  * @param {import('../parsers/naming.js').NamingRules} [input.naming]  Modèles de nommage.
+ * @param {SongIdentity | null} [input.identity]  Artiste et titre de la version standard, pour le
+ *   nommage d'un duo (le dossier et ses médias sont nommés d'après elle, comme au renommage).
  * @returns {Song}
  */
 export function buildSong({
@@ -208,6 +212,7 @@ export function buildSong({
   modifiedAt,
   addedAt = modifiedAt,
   naming,
+  identity,
 }) {
   const { meta, stats, encoding } = parsed;
   const filesByKey = new Map(fileNames.map((name) => [fileNameKey(name), name]));
@@ -256,8 +261,8 @@ export function buildSong({
   // Nommage des dossiers et fichiers (« Artiste - Titre [suffixe] », voir parsers/naming.js).
   for (const problem of checkNaming(
     {
-      artist: meta.artist,
-      title: meta.title,
+      artist: identity?.artist ?? meta.artist,
+      title: identity?.title ?? meta.title,
       folderName: path.basename(relativeDir),
       txtFile,
       isDuet: stats.isDuet,
@@ -462,6 +467,25 @@ export function createCatalog({
   let loading = null;
 
   /**
+   * Artiste et titre de la version standard d'un dossier (premier .txt qui n'est pas un duo).
+   * @param {string} root
+   * @param {SongDirectory} directory
+   * @returns {Promise<SongIdentity | null>}
+   */
+  async function standardIdentity(root, { relativeDir, fileNames }) {
+    const txtFiles = fileNames.filter((name) => path.extname(name).toLowerCase() === '.txt');
+    for (const txtFile of txtFiles) {
+      const buffer = await readFile(path.join(root, relativeDir, txtFile)).catch(() => null);
+      if (!buffer) continue;
+      const { meta, stats } = parseUltrastarTxt(buffer);
+      const { artist, title } = meta;
+      if (!artist || !title) continue;
+      if (!isDuetVersion({ isDuet: stats.isDuet, title, txtFile })) return { artist, title };
+    }
+    return null;
+  }
+
+  /**
    * @param {string} root
    * @param {SongDirectory} directory
    * @param {string} txtFile
@@ -479,7 +503,15 @@ export function createCatalog({
       if (!parsed.headers.TITLE && !parsed.headers.ARTIST) {
         return { skipped: 'Not an UltraStar file (no #TITLE / #ARTIST)' };
       }
+      // Seul un duo dépend des autres .txt : les autres chansons ne coûtent aucune lecture.
+      const isDuet = isDuetVersion({
+        isDuet: parsed.stats.isDuet,
+        title: parsed.meta.title,
+        txtFile,
+      });
+      const identity = isDuet ? await standardIdentity(root, { relativeDir, fileNames }) : null;
       const song = buildSong({
+        identity,
         relativeDir,
         txtFile,
         fileNames,
