@@ -136,7 +136,9 @@ export function createJukebox({ player, getSong, onChange }) {
       if (!queue) return;
       clearTimer();
       const { currentTime, window, song } = player.getState();
-      if (previousAction(queue.position().index, currentTime) === 'restart' && song) {
+      // Temps écoulé depuis le début de l'extrait (un aperçu ne commence pas à 0).
+      const elapsed = currentTime - window.start;
+      if (previousAction(queue.position().index, elapsed) === 'restart' && song) {
         player.seek(window.start);
         return;
       }

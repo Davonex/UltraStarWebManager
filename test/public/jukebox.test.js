@@ -187,6 +187,16 @@ describe('Juke box', () => {
     assert.equal(player.plays.at(-1)?.id, 'a');
   });
 
+  it('précédent pendant un aperçu : compte le temps depuis le début de l’extrait', () => {
+    const { player, jukebox } = setup();
+    jukebox.next();
+    player.state.window = { start: 60, end: 90 };
+    player.state.currentTime = 61;
+    jukebox.previous();
+    assert.equal(player.plays.at(-1)?.id, 'a');
+    assert.deepEqual(player.seeks, []);
+  });
+
   it('ignore les fins de lecture quand il est inactif', () => {
     const { player, jukebox, byId } = setup();
     jukebox.stop();
