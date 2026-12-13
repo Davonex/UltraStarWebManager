@@ -123,6 +123,11 @@ const EDIT_LABELS = Object.freeze({
   COVER: 'details.cover',
   BACKGROUND: 'details.background',
 });
+/** Pistes séparées (en-tête, icône, libellé), affichées en lecture seule si déclarées. */
+const SEPARATE_TRACKS = /** @type {const} */ ([
+  ['VOCALS', 'mic', 'details.vocals'],
+  ['INSTRUMENTAL', 'file-earmark-music', 'details.instrumental'],
+]);
 /** Fichiers : choix dans une liste des fichiers du dossier (bon type). */
 const FILE_FIELDS = new Set(['AUDIO', 'VIDEO', 'COVER', 'BACKGROUND']);
 /** Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé). */
@@ -529,6 +534,26 @@ export function createSongDetailsView(
       );
     }
     return wrap;
+  }
+
+  /**
+   * Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le
+   * fichier .txt les déclare : la plupart des chansons n'en ont pas.
+   * @param {Record<string, string>} headers
+   * @param {string[]} audioFiles  Fichiers audio du dossier.
+   * @returns {[string, string, Node | string][]}
+   */
+  function separateTrackRows(headers, audioFiles) {
+    /** @type {[string, string, Node | string][]} */
+    const rows = [];
+    for (const [header, iconName, labelKey] of SEPARATE_TRACKS) {
+      const declared = headers[header];
+      if (!declared) continue;
+      // Windows ignore la casse des noms de fichiers.
+      const found = audioFiles.find((name) => name.toLowerCase() === declared.toLowerCase());
+      rows.push([iconName, t(labelKey), fileState(found, declared)]);
+    }
+    return rows;
   }
 
   // --- Rendu ---------------------------------------------------------------------------
@@ -1965,6 +1990,7 @@ export function createSongDetailsView(
             t('details.background'),
             editableValue('BACKGROUND', fileState(song.files.background, headers.BACKGROUND)),
           ],
+          ...separateTrackRows(headers, details.fileChoices.AUDIO),
         ],
         renameButton(),
       ),

@@ -1882,85 +1882,87 @@ Fenêtre « info » d'une chanson : pochette, informations, synchronisation, fic
 - CODEC_LABELS :83 — Noms lisibles des codecs vidéo.
 - videoFormat() :95 — « MP4 · H.264 », « AVI · MPEG-4 Part 2 »…
 - EDIT_LABELS :102
-- FILE_FIELDS :127 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
-- TIMING_FIELDS :129 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
-- SINGLE_VALUE_FIELDS :140 — Champs à une seule valeur : saisie simple au lieu des pastilles.
-- IDENTITY_FIELDS :142 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
-- **propagationText()** :149 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
-- el() :171
-- icon() :184 — Icône du sprite Bootstrap Icons.
-- copyText() :201 — Copie un texte dans le presse-papiers.
-- number() :232
-- time() :241
-- audioDuration() :259
-      - done() :266
-- **createSongDetailsView()** :305
-  - openRename() :420 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
-  - openMusicBrainz() :428 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
-  - section() :463 — Section avec titre et liste de lignes « libellé : valeur ».
-  - chips() :490 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
-  - fileState() :517 — État d'un fichier référencé : présent, manquant, ou non renseigné.
-  - renderHeader() :536
-  - messageBlock() :563 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
-  - headerLabel() :574 — Libellé d'un en-tête modifiable.
-  - namingItem() :581 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
-  - convertButton() :607
-  - convertEncoding() :621 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
-  - repairBlock() :649 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
-    - action() :652
-  - previewTextRepair() :691 — 1.
-  - applyTextRepair() :711 — 2.
-  - formatBlock() :741 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
-    - action() :744
-  - previewFormatMigration() :789 — 1.
-  - applyFormatMigration() :809 — 2.
-  - renameButton() :838 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
-  - musicBrainzButton() :852 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
-  - replayGainBlock() :871 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
-    - action() :878
-  - measureReplayGain() :919 — 1.
-  - writeReplayGain() :935 — 2.
-  - audioBlock() :967 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
-  - audioConversionBlock() :1019 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
-  - proposeAudioConversion() :1074 — 1.
-  - convertAudio() :1094 — 2.
-  - proposeAudioExtraction() :1122 — 1.
-  - extractAudio() :1142 — 2.
-  - videoRunning() :1174 — Conversion de la chanson affichée, en cours ?
-  - videoProgressText() :1177 — Texte de progression (« Conversion… 42 % »).
-  - videoBlock() :1185 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
-  - proposeVideoConversion() :1252 — 1.
-  - startVideoConversion() :1272 — 2.
-  - pollVideoJob() :1293 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
-  - updateVideoProgress() :1314 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
-  - videoJobFinished() :1325
-  - errorText() :1364 — Traduit une erreur d'API en message.
-  - valuesOf() :1377 — Valeurs actuelles d'un en-tête modifiable.
-    - one() :1379
-  - startEdit() :1414 — Passe un champ en modification (double-clic ou crayon).
-  - cancelEdit() :1422
-  - editableValue() :1434 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
-  - renderInlineEditor() :1464 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
-  - createFileSelect() :1516 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
-    - option() :1525
-    - getValues() :1544
-  - createSingleInput() :1568 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
-    - getValues() :1584
-  - saveEdit() :1610 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
-  - replayGainText() :1663 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
-    - db() :1666
-    - part() :1668
-  - videoRows() :1695 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
-  - difficultyBlock() :1727 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
-    - svgEl() :1733
-    - ring() :1741
-    - label() :1742
-  - renderBody() :1816
-    - medleyBeat() :1862 — Beat du medley : « 0:42 (beat 395) ».
-  - folderValue() :2058 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
-  - ultrastarSection() :2089 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
-  - openDetails() :2113 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
-    - refresh() :2165 — Retraduit la fenêtre ouverte après un changement de langue.
+- SEPARATE_TRACKS :127 — Pistes séparées (en-tête, icône, libellé), affichées en lecture seule si déclarées.
+- FILE_FIELDS :132 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
+- TIMING_FIELDS :134 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
+- SINGLE_VALUE_FIELDS :145 — Champs à une seule valeur : saisie simple au lieu des pastilles.
+- IDENTITY_FIELDS :147 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
+- **propagationText()** :154 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
+- el() :176
+- icon() :189 — Icône du sprite Bootstrap Icons.
+- copyText() :206 — Copie un texte dans le presse-papiers.
+- number() :237
+- time() :246
+- audioDuration() :264
+      - done() :271
+- **createSongDetailsView()** :310
+  - openRename() :425 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
+  - openMusicBrainz() :433 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
+  - section() :468 — Section avec titre et liste de lignes « libellé : valeur ».
+  - chips() :495 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
+  - fileState() :522 — État d'un fichier référencé : présent, manquant, ou non renseigné.
+  - separateTrackRows() :546 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
+  - renderHeader() :561
+  - messageBlock() :588 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
+  - headerLabel() :599 — Libellé d'un en-tête modifiable.
+  - namingItem() :606 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
+  - convertButton() :632
+  - convertEncoding() :646 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
+  - repairBlock() :674 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
+    - action() :677
+  - previewTextRepair() :716 — 1.
+  - applyTextRepair() :736 — 2.
+  - formatBlock() :766 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
+    - action() :769
+  - previewFormatMigration() :814 — 1.
+  - applyFormatMigration() :834 — 2.
+  - renameButton() :863 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
+  - musicBrainzButton() :877 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
+  - replayGainBlock() :896 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
+    - action() :903
+  - measureReplayGain() :944 — 1.
+  - writeReplayGain() :960 — 2.
+  - audioBlock() :992 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
+  - audioConversionBlock() :1044 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
+  - proposeAudioConversion() :1099 — 1.
+  - convertAudio() :1119 — 2.
+  - proposeAudioExtraction() :1147 — 1.
+  - extractAudio() :1167 — 2.
+  - videoRunning() :1199 — Conversion de la chanson affichée, en cours ?
+  - videoProgressText() :1202 — Texte de progression (« Conversion… 42 % »).
+  - videoBlock() :1210 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
+  - proposeVideoConversion() :1277 — 1.
+  - startVideoConversion() :1297 — 2.
+  - pollVideoJob() :1318 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
+  - updateVideoProgress() :1339 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
+  - videoJobFinished() :1350
+  - errorText() :1389 — Traduit une erreur d'API en message.
+  - valuesOf() :1402 — Valeurs actuelles d'un en-tête modifiable.
+    - one() :1404
+  - startEdit() :1439 — Passe un champ en modification (double-clic ou crayon).
+  - cancelEdit() :1447
+  - editableValue() :1459 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
+  - renderInlineEditor() :1489 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
+  - createFileSelect() :1541 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
+    - option() :1550
+    - getValues() :1569
+  - createSingleInput() :1593 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
+    - getValues() :1609
+  - saveEdit() :1635 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
+  - replayGainText() :1688 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
+    - db() :1691
+    - part() :1693
+  - videoRows() :1720 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
+  - difficultyBlock() :1752 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
+    - svgEl() :1758
+    - ring() :1766
+    - label() :1767
+  - renderBody() :1841
+    - medleyBeat() :1887 — Beat du medley : « 0:42 (beat 395) ».
+  - folderValue() :2084 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
+  - ultrastarSection() :2115 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
+  - openDetails() :2139 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
+    - refresh() :2191 — Retraduit la fenêtre ouverte après un changement de langue.
 
 ### [public/js/songDuplicates.js](../public/js/songDuplicates.js)
 

@@ -309,6 +309,8 @@
     "video": "Video",
     "cover": "Cover",
     "background": "Background",
+    "vocals": "Vocals",
+    "instrumental": "Instrumental",
     "missing": "missing",
     "none": "none",
     "coverGuessed": "found by the [CO] marker",

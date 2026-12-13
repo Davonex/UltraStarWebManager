@@ -309,6 +309,8 @@
     "video": "Vidéo",
     "cover": "Pochette",
     "background": "Fond",
+    "vocals": "Voix seule",
+    "instrumental": "Instrumental",
     "missing": "introuvable",
     "none": "aucun",
     "coverGuessed": "trouvée par le marqueur [CO]",
