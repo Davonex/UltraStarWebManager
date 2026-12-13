@@ -205,6 +205,16 @@
     "showVideo": "Afficher la vidéo",
     "hideVideo": "Masquer la vidéo"
   },
+  "jukebox": {
+    "previous": "Chanson précédente",
+    "next": "Chanson suivante",
+    "fullscreen": "Plein écran",
+    "position": "{index} / {total}",
+    "modePreviewShort": "Aperçu",
+    "modeFullShort": "Chanson",
+    "modeNextPreview": "Chansons suivantes : aperçus",
+    "modeNextFull": "Chansons suivantes : complètes"
+  },
   "common": {
     "cancel": "Annuler",
     "close": "Fermer",

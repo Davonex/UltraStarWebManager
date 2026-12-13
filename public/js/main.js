@@ -31,6 +31,7 @@ import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
 import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
+import { createJukebox } from './jukebox.js';
 import { initLanguageMenu } from './languageSelector.js';
 import { createLyricsView } from './lyricsView.js';
 import { createPlayerBar } from './playerBar.js';
@@ -86,10 +87,14 @@ const ROLE_ORDER = ['read', 'write', 'admin'];
  * @param {import('./previewPlayer.js').PlayerState} playerState
  */
 function renderPlayerBar(playerState) {
-  playerBar.render(playerState, {
-    available: videoPanel.isAvailable(playerState.song),
-    enabled: videoPanel.isEnabled(),
-  });
+  playerBar.render(
+    playerState,
+    {
+      available: videoPanel.isAvailable(playerState.song),
+      enabled: videoPanel.isEnabled(),
+    },
+    jukebox.getState(),
+  );
 }
 
 const player = createPreviewPlayer(/** @type {HTMLAudioElement} */ (byId('preview-player')), {
@@ -98,14 +103,48 @@ const player = createPreviewPlayer(/** @type {HTMLAudioElement} */ (byId('previe
     videoPanel.sync(playerState);
     renderPlayerBar(playerState);
   },
+  // Le Juke box enchaîne : fin d'une chanson → pause puis suivante ; échec → suivante.
+  onEnded: (song) => jukebox.handleEnded(song),
+  onFailed: (song) => jukebox.handleFailed(song),
 });
+
+/** Juke box : enchaîne les chansons d'une playlist ou de la liste affichée. */
+const jukebox = createJukebox({
+  player,
+  getSong: (id) => state.songs.find((s) => s.id === id),
+  onChange: () => renderPlayerBar(player.getState()),
+});
+
+/** Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours. */
+function stopPlayback() {
+  if (jukebox.isActive()) jukebox.stop();
+  else player.stop();
+}
+
+/**
+ * Aperçu d'une chanson (vignette, fiche). Le lecteur est partagé : il arrête le Juke box.
+ * @param {Song} song
+ */
+function previewSong(song) {
+  if (jukebox.isActive()) jukebox.stop();
+  player.toggle(song);
+}
 
 const playerBar = createPlayerBar(byId('player-bar'), {
   onToggle() {
     const { song } = player.getState();
     if (song) player.toggle(song);
   },
-  onStop: () => player.stop(),
+  onStop: stopPlayback,
+  onPrevious: () => jukebox.previous(),
+  onNext: () => jukebox.next(),
+  onModeToggle() {
+    jukebox.setMode(jukebox.getState().mode === 'full' ? 'preview' : 'full');
+  },
+  onFullscreen() {
+    // Branché sur l'écran « Soirée » à la tâche suivante.
+    jukebox.setPresentation('screen');
+  },
   onVolume: (volume) => player.setVolume(volume),
   onSeek: (seconds) => player.seek(seconds),
   onToggleVideo() {
@@ -121,7 +160,7 @@ const grid = createSongGrid({
   template: /** @type {HTMLTemplateElement} */ (byId('song-card-template')),
   onPreview(songId) {
     const song = state.songs.find((s) => s.id === songId);
-    if (song) player.toggle(song);
+    if (song) previewSong(song);
   },
   onInfo(songId) {
     const song = state.songs.find((s) => s.id === songId);
@@ -540,7 +579,7 @@ const songDetails = createSongDetailsView(
   },
   {
     getImageUrl: imageUrlFor,
-    onPlay: (song) => player.toggle(song),
+    onPlay: previewSong,
     canEdit: () => ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write'),
     getSuggestions: (header) => suggestionsFor(header),
     onSongUpdated(song) {
@@ -560,7 +599,7 @@ const songDetails = createSongDetailsView(
     },
     // Renommage : la lecture est arrêtée (fichiers libérés sous Windows), puis la liste est
     // rechargée, car les identifiants des chansons dépendent de leur chemin.
-    onBeforeApply: () => player.stop(),
+    onBeforeApply: stopPlayback,
     getUltrastarStats: (songId) =>
       state.usdxStats?.available ? (state.usdxStats.songs[songId] ?? null) : undefined,
     async onRenamed(songId) {
@@ -589,7 +628,7 @@ byId('facet-modal').addEventListener('hidden.bs.modal', () => {
 /** Paroles synchronisées : à la fermeture, retour à la fiche de la chanson. */
 const lyricsView = createLyricsView({
   modal: byId('lyrics-modal'),
-  onBeforePlay: () => player.stop(),
+  onBeforePlay: stopPlayback,
   canEdit: () => ROLE_ORDER.indexOf(state.role ?? '') >= ROLE_ORDER.indexOf('write'),
   onSongUpdated(song) {
     state.songs = state.songs.map((s) =>
@@ -815,7 +854,7 @@ async function init() {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.target instanceof HTMLInputElement) return;
     if (document.body.classList.contains('modal-open')) return; // Échap ferme d'abord la fenêtre ouverte
-    player.stop();
+    stopPlayback();
   });
   renderPlayerBar(player.getState());
 

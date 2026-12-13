@@ -10,6 +10,7 @@ import { formatTime, positionFromPointer, songFraction } from './previewCore.js'
 const PLACEHOLDER_COVER = '/img/no-cover.svg';
 
 /** @typedef {import('./previewPlayer.js').PlayerState} PlayerState */
+/** @typedef {import('./jukebox.js').JukeboxState} JukeboxState */
 
 /**
  * @param {HTMLElement} root
@@ -19,8 +20,25 @@ const PLACEHOLDER_COVER = '/img/no-cover.svg';
  * @param {(volume: number) => void} handlers.onVolume
  * @param {(seconds: number) => void} handlers.onSeek  Déplacement dans la chanson.
  * @param {() => void} handlers.onToggleVideo  Affiche / masque la vidéo.
+ * @param {() => void} handlers.onPrevious  Juke box : chanson précédente.
+ * @param {() => void} handlers.onNext  Juke box : chanson suivante.
+ * @param {() => void} handlers.onModeToggle  Juke box : aperçus ↔ chansons complètes.
+ * @param {() => void} handlers.onFullscreen  Juke box : passer en plein écran « Soirée ».
  */
-export function createPlayerBar(root, { onToggle, onStop, onVolume, onSeek, onToggleVideo }) {
+export function createPlayerBar(
+  root,
+  {
+    onToggle,
+    onStop,
+    onVolume,
+    onSeek,
+    onToggleVideo,
+    onPrevious,
+    onNext,
+    onModeToggle,
+    onFullscreen,
+  },
+) {
   /** @param {string} selector */
   const $ = (selector) => /** @type {HTMLElement} */ (root.querySelector(selector));
   const cover = /** @type {HTMLImageElement} */ ($('.player-cover'));
@@ -113,6 +131,17 @@ export function createPlayerBar(root, { onToggle, onStop, onVolume, onSeek, onTo
   });
 
   const videoButton = /** @type {HTMLButtonElement} */ ($('[data-action="video"]'));
+  const queue = $('.player-queue');
+  const jukeboxButtons = {
+    previous: $('[data-action="previous"]'),
+    next: $('[data-action="next"]'),
+    mode: $('[data-action="jukebox-mode"]'),
+    fullscreen: $('[data-action="fullscreen"]'),
+  };
+  jukeboxButtons.previous.addEventListener('click', onPrevious);
+  jukeboxButtons.next.addEventListener('click', onNext);
+  jukeboxButtons.mode.addEventListener('click', onModeToggle);
+  jukeboxButtons.fullscreen.addEventListener('click', onFullscreen);
   toggleButton.addEventListener('click', onToggle);
   videoButton.addEventListener('click', onToggleVideo);
   $('[data-action="stop"]').addEventListener('click', onStop);
@@ -121,19 +150,42 @@ export function createPlayerBar(root, { onToggle, onStop, onVolume, onSeek, onTo
     cover.src = PLACEHOLDER_COVER;
   });
 
+  /**
+   * Commandes du Juke box : visibles seulement quand il tourne.
+   * @param {JukeboxState | null} jukebox
+   */
+  function renderJukebox(jukebox) {
+    const isActive = jukebox?.active === true;
+    jukeboxButtons.previous.hidden = !isActive;
+    jukeboxButtons.next.hidden = !isActive;
+    jukeboxButtons.mode.hidden = !isActive;
+    jukeboxButtons.fullscreen.hidden = !isActive || jukebox?.presentation !== 'bar';
+    queue.hidden = !isActive;
+    if (!jukebox || !isActive) return;
+    queue.textContent = t('jukebox.position', { index: jukebox.index + 1, total: jukebox.total });
+    const isFull = jukebox.mode === 'full';
+    jukeboxButtons.mode.textContent = t(
+      isFull ? 'jukebox.modeFullShort' : 'jukebox.modePreviewShort',
+    );
+    jukeboxButtons.mode.title = t(isFull ? 'jukebox.modeNextFull' : 'jukebox.modeNextPreview');
+  }
+
   return {
     /**
      * @param {PlayerState} state
      * @param {{ available: boolean, enabled: boolean }} [video]  Vidéo de la chanson en cours.
+     * @param {JukeboxState | null} [jukebox]  Juke box (null ou inactif : barre habituelle).
      */
-    render(state, video = { available: false, enabled: false }) {
+    render(state, video = { available: false, enabled: false }, jukebox = null) {
       videoButton.hidden = !video.available;
       videoButton.classList.toggle('active', video.enabled);
       videoButton.setAttribute('aria-pressed', String(video.enabled));
       const videoLabel = t(video.enabled ? 'player.hideVideo' : 'player.showVideo');
       videoButton.title = videoLabel;
       videoButton.setAttribute('aria-label', videoLabel);
-      root.hidden = state.song === null;
+      renderJukebox(jukebox);
+      // Pendant la pause entre deux chansons du Juke box, la barre reste affichée.
+      root.hidden = state.song === null && jukebox?.active !== true;
       volume.value = String(Math.round(state.volume * 100));
       if (!state.song) {
         shownSongId = null;

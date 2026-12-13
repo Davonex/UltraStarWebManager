@@ -1499,7 +1499,11 @@
               <span class="text-body-secondary"> — </span>
               <span class="player-artist text-body-secondary"></span>
             </div>
-            <small class="player-status text-body-secondary text-nowrap"></small>
+            <span class="d-flex gap-2 text-nowrap">
+              <!-- Position dans la file du Juke box (« 3 / 42 ») -->
+              <small class="player-queue text-body-secondary" hidden></small>
+              <small class="player-status text-body-secondary"></small>
+            </span>
           </div>
           <!-- Curseur de position : clic, glisser, ou flèches du clavier (public/js/playerBar.js) -->
           <div
@@ -1518,10 +1522,47 @@
             </div>
           </div>
         </div>
+        <!-- Juke box : chanson précédente / suivante (public/js/playerBar.js) -->
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="previous"
+          aria-label="Previous song"
+          data-i18n-aria-label="jukebox.previous"
+          data-i18n-title="jukebox.previous"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1" /><path d="M19 6.1v11.8a1 1 0 0 1-1.53.85L9.2 12.85a1 1 0 0 1 0-1.7l8.27-5.9A1 1 0 0 1 19 6.1z" /></svg>
+        </button>
         <button type="button" class="play-button player-button" data-action="toggle" data-state="play">
           <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
           <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
           <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="next"
+          aria-label="Next song"
+          data-i18n-aria-label="jukebox.next"
+          data-i18n-title="jukebox.next"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1" /><path d="M5 6.1v11.8a1 1 0 0 0 1.53.85l8.27-5.9a1 1 0 0 0 0-1.7L6.53 5.25A1 1 0 0 0 5 6.1z" /></svg>
+        </button>
+        <!-- Juke box : aperçus ou chansons complètes, pour les chansons suivantes -->
+        <button type="button" class="btn btn-sm btn-outline-secondary player-mode" data-action="jukebox-mode" hidden></button>
+        <!-- Juke box : passer en plein écran « Soirée » -->
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="fullscreen"
+          aria-label="Full screen"
+          data-i18n-aria-label="jukebox.fullscreen"
+          data-i18n-title="jukebox.fullscreen"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4v2H6v3zm11-5h4a1 1 0 0 1 1 1v4h-2V6h-3zm5 11v4a1 1 0 0 1-1 1h-4v-2h3v-3zM9 20H5a1 1 0 0 1-1-1v-4h2v3h3z" /></svg>
         </button>
         <button
           type="button"
