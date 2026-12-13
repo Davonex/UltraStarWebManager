@@ -34,8 +34,8 @@ export const CARD_DURATION_S = 6;
  * @property {() => string | null} advance  Passe à la suivante (null en fin de file).
  * @property {() => string | null} back     Revient à la précédente (reste sur la première).
  * @property {() => void} noteFailure  La chanson en cours n'a pas pu être lue.
- * @property {() => void} notePlaying  La chanson en cours est lue.
- * @property {() => boolean} allFailed  Toutes les chansons ont échoué d'affilée.
+ * @property {() => void} notePlaying  Une chanson a été lue jusqu'au bout : on repart de zéro.
+ * @property {() => boolean} allFailed  Chaque chanson distincte a échoué depuis la dernière lue.
  */
 
 /**
@@ -65,7 +65,9 @@ export function createJukeboxQueue(songIds, { shuffle, loop, random = Math.rando
   let order = arrange();
   let index = 0;
   let isFinished = order.length === 0;
-  let failures = 0;
+  /** Chansons en échec : un ensemble, pour qu'une même chanson ne compte qu'une fois. */
+  const failed = new Set();
+  const distinctCount = new Set(songIds).size;
 
   const current = () => (isFinished ? null : order[index]);
 
@@ -90,12 +92,13 @@ export function createJukeboxQueue(songIds, { shuffle, loop, random = Math.rando
       return current();
     },
     noteFailure() {
-      failures++;
+      const id = current();
+      if (id !== null) failed.add(id);
     },
     notePlaying() {
-      failures = 0;
+      failed.clear();
     },
-    allFailed: () => order.length > 0 && failures >= order.length,
+    allFailed: () => distinctCount > 0 && failed.size >= distinctCount,
   };
 }
 
@@ -107,8 +110,9 @@ export function createJukeboxQueue(songIds, { shuffle, loop, random = Math.rando
  */
 export function replayGainFactor(replayGain) {
   const gain = replayGain?.trackGain;
-  if (typeof gain !== 'number' || !Number.isFinite(gain)) return 1;
-  return Math.min(1, 10 ** ((gain - REPLAYGAIN_HEADROOM_DB) / 20));
+  // Sans tag : traitée comme une chanson à 0 dB, sinon elle sonnerait plus fort que les autres.
+  const trackGain = typeof gain === 'number' && Number.isFinite(gain) ? gain : 0;
+  return Math.min(1, 10 ** ((trackGain - REPLAYGAIN_HEADROOM_DB) / 20));
 }
 
 /**
@@ -136,10 +140,11 @@ export function cardPhase(elapsed, hasVideo) {
  * Ce qui remplit l'écran : la vidéo si le navigateur sait la lire, sinon l'image de fond,
  * sinon la pochette, sinon rien.
  * @param {Song} song
+ * @param {{ isVideoBroken?: boolean }} [options]  isVideoBroken : le décodage de la vidéo a échoué.
  * @returns {'video' | 'background' | 'cover' | 'none'}
  */
-export function backdropKind(song) {
-  if (videoMimeType(song.files.video)) return 'video';
+export function backdropKind(song, { isVideoBroken = false } = {}) {
+  if (!isVideoBroken && videoMimeType(song.files.video)) return 'video';
   if (song.files.background) return 'background';
   if (song.files.cover) return 'cover';
   return 'none';

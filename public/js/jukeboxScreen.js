@@ -104,9 +104,12 @@ export function createJukeboxScreen(
   }
 
   /** Fond : vidéo lisible, sinon image [BG], sinon pochette agrandie, sinon noir. */
-  function renderBackdrop() {
+  /**
+   * @param {{ isVideoBroken?: boolean }} [options]  isVideoBroken : la vidéo n'a pas pu être décodée.
+   */
+  function renderBackdrop(options) {
     if (!song) return;
-    const kind = backdropKind(song);
+    const kind = backdropKind(song, options);
     video.hidden = kind !== 'video';
     backdrop.hidden = kind !== 'background' && kind !== 'cover';
     backdrop.classList.toggle('is-cover', kind === 'cover');
@@ -114,11 +117,17 @@ export function createJukeboxScreen(
       video.src = videoUrl(song);
       video.load();
     } else {
-      video.removeAttribute('src');
-      video.load();
+      unloadVideo();
     }
     if (kind === 'background') backdrop.src = backgroundUrl(song) ?? '';
     if (kind === 'cover') backdrop.src = coverUrl(song) ?? '';
+  }
+
+  /** Libère le fichier vidéo (connexion, verrou du fichier sous Windows). */
+  function unloadVideo() {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
   }
 
   /**
@@ -128,7 +137,9 @@ export function createJukeboxScreen(
   async function loadLyrics(target) {
     try {
       const { data } = await getSongLyrics(target.id);
-      if (song === target) lines = data.lines;
+      if (song !== target) return; // autre chanson entre-temps
+      lines = data.lines;
+      shownLine = undefined; // redessine le bandeau (1re phrase pendant l'intro)
     } catch (error) {
       console.error(error);
     }
@@ -138,7 +149,7 @@ export function createJukeboxScreen(
   function showSong(next) {
     song = next;
     lines = [];
-    shownLine = null;
+    shownLine = undefined; // force l'affichage de la 1re phrase pendant l'intro
     renderLine(part('band-current'), null); // pas de paroles de la chanson précédente
     renderLine(part('band-next'), null);
     renderCard();
@@ -237,7 +248,7 @@ export function createJukeboxScreen(
     cancelAnimationFrame(frame);
     clearTimeout(idleTimer);
     releaseWakeLock();
-    video.pause();
+    unloadVideo();
     root.hidden = true;
     root.classList.remove('is-recall', 'is-idle');
     song = null;
@@ -276,6 +287,11 @@ export function createJukeboxScreen(
     if (isOpen && document.visibilityState === 'visible' && wakeLock?.released !== false) {
       keepAwake(); // le navigateur relâche l'anti-veille quand l'onglet est masqué
     }
+  });
+  // Vidéo annoncée lisible (extension) mais que le navigateur ne décode pas (ex. HEVC) :
+  // on retombe sur l'image de fond ou la pochette, et la carte reste en grand.
+  video.addEventListener('error', () => {
+    if (isOpen && video.hasAttribute('src')) renderBackdrop({ isVideoBroken: true });
   });
   root.addEventListener('mousemove', showControls);
   /** @type {Record<string, () => void>} */

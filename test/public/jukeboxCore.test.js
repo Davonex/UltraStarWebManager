@@ -113,8 +113,44 @@ describe('createJukeboxQueue', () => {
   it('échecs consécutifs : tout a échoué quand chaque chanson a échoué', () => {
     const queue = createJukeboxQueue(['a', 'b', 'c'], { shuffle: false, loop: true });
     queue.noteFailure();
+    queue.advance();
     queue.noteFailure();
+    queue.advance();
     assert.equal(queue.allFailed(), false);
+    queue.noteFailure();
+    assert.equal(queue.allFailed(), true);
+  });
+
+  it('chansons lues puis passées : les échecs des autres ne suffisent pas à tout arrêter', () => {
+    const queue = createJukeboxQueue(['a', 'b', 'c', 'd'], { shuffle: false, loop: true });
+    for (let turn = 0; turn < 3; turn++) {
+      queue.advance(); // « a » jouée puis passée avec « suivant »
+      queue.noteFailure(); // « b » illisible
+      queue.advance();
+      queue.advance(); // « c » jouée puis passée
+      queue.noteFailure(); // « d » illisible
+      queue.advance();
+    }
+    assert.equal(queue.allFailed(), false);
+  });
+
+  it('aléatoire en boucle : la même chanson illisible deux fois ne compte qu’une fois', () => {
+    // random = 0 : le mélange donne b, c, a à chaque tour.
+    const queue = createJukeboxQueue(['a', 'b', 'c'], {
+      shuffle: true,
+      loop: true,
+      random: () => 0,
+    });
+    const failing = new Set(['b', 'c']);
+    for (let step = 0; step < 4; step++) {
+      if (failing.has(String(queue.current()))) queue.noteFailure();
+      queue.advance();
+    }
+    assert.equal(queue.allFailed(), false);
+  });
+
+  it('playlist avec doublons : tout a échoué quand chaque chanson distincte a échoué', () => {
+    const queue = createJukeboxQueue(['a', 'a'], { shuffle: false, loop: true });
     queue.noteFailure();
     assert.equal(queue.allFailed(), true);
   });
@@ -137,10 +173,11 @@ describe('replayGainFactor', () => {
     assert.equal(replayGainFactor({ trackGain: 12 }), 1);
   });
 
-  it('sans ReplayGain : volume inchangé', () => {
-    assert.equal(replayGainFactor(null), 1);
-    assert.equal(replayGainFactor(undefined), 1);
-    assert.equal(replayGainFactor({ trackGain: null }), 1);
+  it('sans ReplayGain : même marge qu’une chanson à 0 dB (pas plus fort que les autres)', () => {
+    const headroom = replayGainFactor({ trackGain: 0 });
+    assert.equal(replayGainFactor(null), headroom);
+    assert.equal(replayGainFactor(undefined), headroom);
+    assert.equal(replayGainFactor({ trackGain: null }), headroom);
   });
 });
 
@@ -176,6 +213,15 @@ describe('backdropKind', () => {
 
   it('vidéo illisible : image de fond', () => {
     assert.equal(backdropKind(withFiles({ video: 'x.avi', background: 'bg.jpg' })), 'background');
+  });
+
+  it('vidéo qui n’a pas pu être décodée : image de fond, sinon pochette', () => {
+    const broken = { isVideoBroken: true };
+    assert.equal(
+      backdropKind(withFiles({ video: 'x.mp4', background: 'bg.jpg' }), broken),
+      'background',
+    );
+    assert.equal(backdropKind(withFiles({ video: 'x.mp4', cover: 'co.jpg' }), broken), 'cover');
   });
 
   it('sans fond : pochette, sinon rien', () => {

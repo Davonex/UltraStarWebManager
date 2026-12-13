@@ -107,7 +107,7 @@ describe('Juke box', () => {
     assert.equal(player.plays.length, 1);
     mock.timers.tick(1);
     assert.equal(player.plays[1].id, 'b');
-    assert.equal(player.plays[1].gain, 1);
+    assert.equal(player.plays[1].gain, replayGainFactor(null)); // « b » n'a pas de ReplayGain
   });
 
   it('échec : chanson suivante tout de suite, sans pause', () => {

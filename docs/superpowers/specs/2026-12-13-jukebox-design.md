@@ -89,7 +89,7 @@ Davo a choisi l'approche 1.
   dernières secondes.
 - **Enchaînement** : fondu de fin, courte pause, chanson suivante.
 - **Volume ReplayGain** : appliqué quand la chanson a des tags (`Song.replayGain`),
-  multiplié au volume choisi par l'utilisateur. Sans tag : volume inchangé.
+  multiplié au volume choisi par l'utilisateur. Sans tag : traitée comme une chanson à 0 dB (même marge), pour ne pas sonner plus fort que les autres.
 - **Chanson illisible** (audio absent, erreur de chargement) : **sautée sans message
   bloquant**, on passe à la suivante. Si toute la file est illisible, le Juke box s'arrête
   (pas de boucle infinie).
