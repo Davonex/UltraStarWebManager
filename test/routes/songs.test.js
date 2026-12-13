@@ -8,7 +8,7 @@ import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/index.js';
 import { createCatalog } from '../../src/services/catalogService.js';
 import { createFacetImages } from '../../src/services/facetImageService.js';
-import { createSongLibrary, SAMPLE_LIBRARY } from '../helpers/songLibrary.js';
+import { createSongLibrary, SAMPLE_LIBRARY, songTxt } from '../helpers/songLibrary.js';
 
 const silentLogger = { info() {}, warn() {}, error() {} };
 
@@ -233,6 +233,82 @@ describe('GET /api/songs/:id/cover', () => {
     const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Test')}/cover`);
     assert.equal(res.status, 404);
     assert.equal((await res.json()).error.code, 'COVER_NOT_FOUND');
+  });
+});
+
+describe('GET /api/songs/:id/background', () => {
+  /** @type {Awaited<ReturnType<typeof createSongLibrary>>} */
+  let library;
+  /** @type {import('../../src/services/catalogService.js').Catalog} */
+  let catalog;
+
+  before(async () => {
+    library = await createSongLibrary({
+      ...SAMPLE_LIBRARY,
+      'Queen - Fond/Queen - Fond.txt': songTxt({
+        TITLE: 'Fond',
+        ARTIST: 'Queen',
+        MP3: 'q.mp3',
+        BPM: '300',
+        BACKGROUND: 'bg.jpg',
+      }),
+      'Queen - Fond/q.mp3': Buffer.from('ID3-0123456789'),
+      'Queen - Fond/bg.jpg': Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9, 9]),
+    });
+    catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+  });
+
+  after(() => library.cleanup());
+
+  /** @param {string} title */
+  const idOf = (title) => catalog.getSongs().find((s) => s.title === title)?.id;
+
+  it('renvoie l’image de fond avec le bon type', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Fond')}/background`);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('content-type'), 'image/jpeg');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('404 BACKGROUND_NOT_FOUND pour une chanson sans fond', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Zen')}/background`);
+      assert.equal(res.status, 404);
+      assert.equal((await res.json()).error.code, 'BACKGROUND_NOT_FOUND');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('404 SONG_NOT_FOUND pour un identifiant inconnu', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/inconnu/background`);
+      assert.equal(res.status, 404);
+      assert.equal((await res.json()).error.code, 'SONG_NOT_FOUND');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('lecture protégée par une clé : 401 sans connexion', async () => {
+    const app = await startApp(catalog, {
+      READ_KEY: 'lecture-1234567',
+      WRITE_KEY: 'ecriture-123456',
+      TRUST_LOCALHOST: 'false',
+    });
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Fond')}/background`);
+      assert.equal(res.status, 401);
+    } finally {
+      await app.close();
+    }
   });
 });
 

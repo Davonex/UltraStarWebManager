@@ -28,7 +28,8 @@ complètes**, pour deux usages :
 - Pas de notation, pas de micro, pas de score : ce n'est pas un jeu de karaoké.
 - Pas d'édition (#GAP, #VIDEOGAP…) depuis le Juke box : c'est le rôle de la fenêtre
   « Paroles ».
-- Aucune nouvelle route serveur, aucune écriture de fichier.
+- Aucune écriture de fichier. Une seule route ajoutée, en lecture : l'image [BG]
+  (`GET /api/songs/:id/background`), que le serveur ne servait pas encore.
 
 ## Anti-objectifs (échec même si « ça marche »)
 
@@ -56,7 +57,7 @@ complètes**, pour deux usages :
 
 ## Approches envisagées
 
-1. **Faire grandir le lecteur actuel** — *retenue*. Une file d'attente (logique pure)
+1. **Faire grandir le lecteur actuel** — _retenue_. Une file d'attente (logique pure)
    pilote `previewPlayer.js`, qui apprend la chanson complète et le volume ReplayGain.
    La barre du bas sert au mode vérification ; l'écran Soirée est une vue plein écran
    abonnée au même lecteur. Un seul `<audio>`, mode Barre presque gratuit. Risque :
@@ -119,17 +120,17 @@ Davo a choisi l'approche 1.
 
 ## Repères dans le code existant
 
-| Besoin                       | Existant à réutiliser                                                 |
-| ---------------------------- | --------------------------------------------------------------------- |
-| Fenêtre d'aperçu, fondu      | `public/js/previewCore.js` : `previewWindow`, `fadeFactor`            |
-| Lecteur unique               | `public/js/previewPlayer.js` (`createPreviewPlayer`)                  |
-| Barre de lecture             | `public/js/playerBar.js`                                              |
-| Phrase / syllabe en cours    | `public/js/lyricsCore.js` : `activeLineIndex`, `syllableState`        |
-| Paroles d'une chanson        | `getSongLyrics` (`public/js/api.js`) → `GET /api/songs/:id/lyrics`    |
-| Calage vidéo                 | `previewCore.js` : `videoMimeType`, `videoTimeFor`, `needsVideoResync` |
-| URLs audio / vidéo / images  | `public/js/api.js` : `audioUrl`, `videoUrl`…                          |
-| Playlists, liste filtrée     | `public/js/main.js` (`loadPlaylists`, `applyFilters`)                 |
-| ReplayGain d'une chanson     | `Song.replayGain` (déjà fourni par le catalogue)                      |
+| Besoin                      | Existant à réutiliser                                                  |
+| --------------------------- | ---------------------------------------------------------------------- |
+| Fenêtre d'aperçu, fondu     | `public/js/previewCore.js` : `previewWindow`, `fadeFactor`             |
+| Lecteur unique              | `public/js/previewPlayer.js` (`createPreviewPlayer`)                   |
+| Barre de lecture            | `public/js/playerBar.js`                                               |
+| Phrase / syllabe en cours   | `public/js/lyricsCore.js` : `activeLineIndex`, `syllableState`         |
+| Paroles d'une chanson       | `getSongLyrics` (`public/js/api.js`) → `GET /api/songs/:id/lyrics`     |
+| Calage vidéo                | `previewCore.js` : `videoMimeType`, `videoTimeFor`, `needsVideoResync` |
+| URLs audio / vidéo / images | `public/js/api.js` : `audioUrl`, `videoUrl`…                           |
+| Playlists, liste filtrée    | `public/js/main.js` (`loadPlaylists`, `applyFilters`)                  |
+| ReplayGain d'une chanson    | `Song.replayGain` (déjà fourni par le catalogue)                       |
 
 ## Appels de Claude (à vérifier par Davo)
 

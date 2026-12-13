@@ -80,6 +80,7 @@
     "CATALOG_LOADING": "Song catalog is loading…",
     "SONG_NOT_FOUND": "Song not found",
     "COVER_NOT_FOUND": "Cover not found",
+    "BACKGROUND_NOT_FOUND": "Background image not found",
     "AUDIO_NOT_FOUND": "This song has no audio file.",
     "AUTH_REQUIRED": "Please sign in",
     "FORBIDDEN_ROLE": "Your access level does not allow this action",

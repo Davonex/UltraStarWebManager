@@ -19,6 +19,10 @@ const UNAVAILABLE_ERRORS = Object.freeze({
 
 const SONG_NOT_FOUND = Object.freeze({ code: 'SONG_NOT_FOUND', message: 'Song not found' });
 const COVER_NOT_FOUND = Object.freeze({ code: 'COVER_NOT_FOUND', message: 'Cover not found' });
+const BACKGROUND_NOT_FOUND = Object.freeze({
+  code: 'BACKGROUND_NOT_FOUND',
+  message: 'Background not found',
+});
 const AUDIO_NOT_FOUND = Object.freeze({ code: 'AUDIO_NOT_FOUND', message: 'Audio file not found' });
 const VIDEO_NOT_FOUND = Object.freeze({ code: 'VIDEO_NOT_FOUND', message: 'Video file not found' });
 
@@ -363,6 +367,22 @@ export function createSongsController(
       sendSongFile(req, res, next, {
         kind: 'cover',
         notFound: COVER_NOT_FOUND,
+        maxAge: COVER_MAX_AGE,
+      });
+    },
+
+    /**
+     * GET /api/songs/:id/background — image de fond (#BACKGROUND), affichée par l'écran
+     * « Soirée » du Juke box quand la chanson n'a pas de vidéo lisible.
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     * @param {import('express').NextFunction} next
+     */
+    getBackground(req, res, next) {
+      sendSongFile(req, res, next, {
+        kind: 'background',
+        notFound: BACKGROUND_NOT_FOUND,
         maxAge: COVER_MAX_AGE,
       });
     },

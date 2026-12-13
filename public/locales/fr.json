@@ -80,6 +80,7 @@
     "CATALOG_LOADING": "Chargement du catalogue…",
     "SONG_NOT_FOUND": "Chanson introuvable",
     "COVER_NOT_FOUND": "Pochette introuvable",
+    "BACKGROUND_NOT_FOUND": "Image de fond introuvable",
     "AUDIO_NOT_FOUND": "Cette chanson n’a pas de fichier audio.",
     "AUTH_REQUIRED": "Veuillez vous connecter",
     "FORBIDDEN_ROLE": "Votre niveau d'accès ne permet pas cette action",
