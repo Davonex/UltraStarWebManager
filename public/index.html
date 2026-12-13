@@ -303,7 +303,12 @@
                 <span data-i18n="filters.videos">Videos</span>
               </label>
             </div>
-            <p id="results-count" class="small text-body-secondary mb-0 ms-auto" aria-live="polite"></p>
+            <!-- Juke box : enchaîne la liste affichée ou une playlist (public/js/jukeboxDialog.js) -->
+            <button id="jukebox-button" type="button" class="facet-chip ms-auto">
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#vinyl" /></svg>
+              <span data-i18n="jukebox.open">Juke box</span>
+            </button>
+            <p id="results-count" class="small text-body-secondary mb-0" aria-live="polite"></p>
             <button
               id="rescan-button"
               type="button"
@@ -490,6 +495,79 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Cancel</button>
             <button type="submit" class="btn btn-primary" data-part="submit" data-i18n="playlists.create">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lancement du Juke box (public/js/jukeboxDialog.js) -->
+    <div
+      id="jukebox-modal"
+      class="modal fade"
+      role="dialog"
+      tabindex="-1"
+      aria-labelledby="jukebox-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <form class="modal-content" novalidate>
+          <div class="modal-header">
+            <h2 id="jukebox-title" class="modal-title h5" data-i18n="jukebox.title">Juke box</h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="common.close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6" data-i18n="jukebox.source">What to play</legend>
+              <div class="form-check">
+                <input id="jukebox-source-visible" class="form-check-input" type="radio" name="source" value="visible" checked />
+                <label class="form-check-label" for="jukebox-source-visible" data-part="visible-label">Songs shown</label>
+              </div>
+              <div class="form-check" data-part="playlist-choice">
+                <input id="jukebox-source-playlist" class="form-check-input" type="radio" name="source" value="playlist" />
+                <label class="form-check-label" for="jukebox-source-playlist" data-i18n="jukebox.sourcePlaylist">Playlist</label>
+                <select class="form-select form-select-sm mt-1" name="playlist" aria-label="Playlist" data-i18n-aria-label="jukebox.sourcePlaylist"></select>
+              </div>
+            </fieldset>
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6" data-i18n="jukebox.mode">Play</legend>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-mode-preview" class="form-check-input" type="radio" name="mode" value="preview" checked />
+                <label class="form-check-label" for="jukebox-mode-preview" data-i18n="jukebox.modePreview">Previews (30 s)</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-mode-full" class="form-check-input" type="radio" name="mode" value="full" />
+                <label class="form-check-label" for="jukebox-mode-full" data-i18n="jukebox.modeFull">Full songs</label>
+              </div>
+            </fieldset>
+            <div class="form-check form-switch">
+              <input id="jukebox-shuffle" class="form-check-input" type="checkbox" name="shuffle" />
+              <label class="form-check-label" for="jukebox-shuffle" data-i18n="jukebox.shuffle">Shuffle</label>
+            </div>
+            <div class="form-check form-switch mb-3">
+              <input id="jukebox-loop" class="form-check-input" type="checkbox" name="loop" checked />
+              <label class="form-check-label" for="jukebox-loop" data-i18n="jukebox.loop">Start again at the end</label>
+            </div>
+            <fieldset>
+              <legend class="form-label fs-6" data-i18n="jukebox.presentation">Display</legend>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-presentation-screen" class="form-check-input" type="radio" name="presentation" value="screen" checked />
+                <label class="form-check-label" for="jukebox-presentation-screen" data-i18n="jukebox.presentationScreen">Full screen (party)</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-presentation-bar" class="form-check-input" type="radio" name="presentation" value="bar" />
+                <label class="form-check-label" for="jukebox-presentation-bar" data-i18n="jukebox.presentationBar">Player bar</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" data-part="start" data-i18n="jukebox.start">Start</button>
           </div>
         </form>
       </div>
@@ -1499,7 +1577,11 @@
               <span class="text-body-secondary"> — </span>
               <span class="player-artist text-body-secondary"></span>
             </div>
-            <small class="player-status text-body-secondary text-nowrap"></small>
+            <span class="d-flex gap-2 text-nowrap">
+              <!-- Position dans la file du Juke box (« 3 / 42 ») -->
+              <small class="player-queue text-body-secondary" hidden></small>
+              <small class="player-status text-body-secondary"></small>
+            </span>
           </div>
           <!-- Curseur de position : clic, glisser, ou flèches du clavier (public/js/playerBar.js) -->
           <div
@@ -1518,10 +1600,47 @@
             </div>
           </div>
         </div>
+        <!-- Juke box : chanson précédente / suivante (public/js/playerBar.js) -->
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="previous"
+          aria-label="Previous song"
+          data-i18n-aria-label="jukebox.previous"
+          data-i18n-title="jukebox.previous"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1" /><path d="M19 6.1v11.8a1 1 0 0 1-1.53.85L9.2 12.85a1 1 0 0 1 0-1.7l8.27-5.9A1 1 0 0 1 19 6.1z" /></svg>
+        </button>
         <button type="button" class="play-button player-button" data-action="toggle" data-state="play">
           <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
           <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
           <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="next"
+          aria-label="Next song"
+          data-i18n-aria-label="jukebox.next"
+          data-i18n-title="jukebox.next"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1" /><path d="M5 6.1v11.8a1 1 0 0 0 1.53.85l8.27-5.9a1 1 0 0 0 0-1.7L6.53 5.25A1 1 0 0 0 5 6.1z" /></svg>
+        </button>
+        <!-- Juke box : aperçus ou chansons complètes, pour les chansons suivantes -->
+        <button type="button" class="btn btn-sm btn-outline-secondary player-mode" data-action="jukebox-mode" hidden></button>
+        <!-- Juke box : passer en plein écran « Soirée » -->
+        <button
+          type="button"
+          class="play-button player-button"
+          data-action="fullscreen"
+          aria-label="Full screen"
+          data-i18n-aria-label="jukebox.fullscreen"
+          data-i18n-title="jukebox.fullscreen"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4v2H6v3zm11-5h4a1 1 0 0 1 1 1v4h-2V6h-3zm5 11v4a1 1 0 0 1-1 1h-4v-2h3v-3zM9 20H5a1 1 0 0 1-1-1v-4h2v3h3z" /></svg>
         </button>
         <button
           type="button"
@@ -1570,6 +1689,70 @@
           data-i18n-title="player.volume"
         />
       </div>
+    </div>
+
+    <!-- Juke box : écran « Soirée » en plein écran (public/js/jukeboxScreen.js) -->
+    <div id="jukebox-screen" class="jukebox-screen" hidden>
+      <video class="jukebox-video" data-part="video" preload="auto" muted playsinline disablepictureinpicture hidden></video>
+      <img class="jukebox-backdrop" data-part="backdrop" alt="" hidden />
+      <div class="jukebox-card" data-part="card">
+        <img class="jukebox-card-cover" data-part="card-cover" alt="" />
+        <div class="min-w-0">
+          <div class="jukebox-card-artist" data-part="card-artist"></div>
+          <div class="jukebox-card-title" data-part="card-title"></div>
+          <div class="jukebox-card-meta" data-part="card-meta"></div>
+        </div>
+      </div>
+      <div class="jukebox-recall" data-part="recall">
+        <img class="jukebox-recall-cover" data-part="recall-cover" alt="" />
+        <div class="min-w-0">
+          <div class="jukebox-recall-artist" data-part="recall-artist"></div>
+          <div class="jukebox-recall-title" data-part="recall-title"></div>
+        </div>
+      </div>
+      <div class="jukebox-counter" data-part="counter"></div>
+      <div class="jukebox-controls" data-part="controls">
+        <button
+          type="button"
+          class="play-button"
+          data-action="previous"
+          aria-label="Previous song"
+          data-i18n-aria-label="jukebox.previous"
+          data-i18n-title="jukebox.previous"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1" /><path d="M19 6.1v11.8a1 1 0 0 1-1.53.85L9.2 12.85a1 1 0 0 1 0-1.7l8.27-5.9A1 1 0 0 1 19 6.1z" /></svg>
+        </button>
+        <button type="button" class="play-button" data-action="toggle" data-state="pause" aria-label="Pause" data-i18n-aria-label="player.pause">
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+          <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="play-button"
+          data-action="next"
+          aria-label="Next song"
+          data-i18n-aria-label="jukebox.next"
+          data-i18n-title="jukebox.next"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1" /><path d="M5 6.1v11.8a1 1 0 0 0 1.53.85l8.27-5.9a1 1 0 0 0 0-1.7L6.53 5.25A1 1 0 0 0 5 6.1z" /></svg>
+        </button>
+        <button
+          type="button"
+          class="play-button"
+          data-action="exit"
+          aria-label="Exit full screen"
+          data-i18n-aria-label="jukebox.exit"
+          data-i18n-title="jukebox.exit"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v4a1 1 0 0 1-1 1H4V7h3V4zm6 0h2v3h3v2h-4a1 1 0 0 1-1-1zm5 11v2h-3v3h-2v-4a1 1 0 0 1 1-1zM4 15h4a1 1 0 0 1 1 1v4H7v-3H4z" /></svg>
+        </button>
+      </div>
+      <div class="jukebox-band" data-part="band">
+        <div class="jukebox-band-current" data-part="band-current"></div>
+        <div class="jukebox-band-next" data-part="band-next"></div>
+      </div>
+      <div class="jukebox-progress" data-part="progress"></div>
     </div>
 
     <!-- Lecteur unique partagé pour les previews -->

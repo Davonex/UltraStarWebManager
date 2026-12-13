@@ -1709,3 +1709,209 @@ summary.details-heading {
   /* biome-ignore lint/complexity/noImportantStyles: doit battre les utilitaires !important */
   display: none !important;
 }
+
+/* --- Juke box : écran « Soirée » en plein écran (public/js/jukeboxScreen.js) ------------ */
+
+/* Texte de télé : lisible de loin, blanc sur fond assombri. */
+.jukebox-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* au-dessus des fenêtres et de la barre de lecture */
+  overflow: hidden;
+  color: #fff;
+  background-color: #000;
+}
+
+/* Commandes et curseur masqués après quelques secondes sans bouger la souris. */
+.jukebox-screen.is-idle {
+  cursor: none;
+}
+
+.jukebox-video,
+.jukebox-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fond [BG] assombri ; pochette agrandie floutée en plus (elle n'est pas faite pour ça). */
+.jukebox-backdrop {
+  filter: brightness(0.45);
+}
+
+.jukebox-backdrop.is-cover {
+  filter: blur(1.5rem) brightness(0.4);
+  transform: scale(1.1); /* cache les bords flous */
+}
+
+.jukebox-card,
+.jukebox-recall,
+.jukebox-controls {
+  transition: opacity 0.8s ease-in-out;
+}
+
+.jukebox-card {
+  position: absolute;
+  top: 14vh;
+  left: 6vw;
+  display: flex;
+  gap: 3vw;
+  align-items: center;
+  max-width: 80vw;
+  padding: 2.5vw;
+  background-color: rgb(0 0 0 / 55%);
+  border-radius: 1rem;
+}
+
+.jukebox-card-cover {
+  flex-shrink: 0;
+  width: min(26vw, 42vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 50%);
+}
+
+.jukebox-card-artist {
+  font-size: clamp(1.25rem, 2.2vw, 2.5rem);
+  color: #e2e8f0;
+}
+
+.jukebox-card-title {
+  font-size: clamp(2rem, 4.5vw, 5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.jukebox-card-meta {
+  margin-top: 0.5rem;
+  font-size: clamp(1rem, 1.6vw, 1.8rem);
+  color: #cbd5e1;
+}
+
+/* Rappel discret en haut à gauche, une fois la carte effacée. */
+.jukebox-recall {
+  position: absolute;
+  top: 3vh;
+  left: 3vw;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  max-width: 60vw;
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  background-color: rgb(0 0 0 / 45%);
+  border-radius: 0.5rem;
+  opacity: 0;
+}
+
+.jukebox-recall-cover {
+  width: clamp(2.5rem, 4vw, 4.5rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.jukebox-recall-artist {
+  font-size: clamp(0.9rem, 1.2vw, 1.4rem);
+  color: #e2e8f0;
+}
+
+.jukebox-recall-title {
+  font-size: clamp(1.1rem, 1.6vw, 1.9rem);
+  font-weight: 700;
+}
+
+.jukebox-screen.is-recall .jukebox-card {
+  opacity: 0;
+}
+
+.jukebox-screen.is-recall .jukebox-recall {
+  opacity: 1;
+}
+
+.jukebox-counter {
+  position: absolute;
+  top: 3vh;
+  right: 3vw;
+  padding: 0.25rem 0.75rem;
+  font-size: clamp(0.9rem, 1.2vw, 1.4rem);
+  background-color: rgb(0 0 0 / 50%);
+  border-radius: 0.25rem;
+}
+
+.jukebox-controls {
+  position: absolute;
+  top: 3vh;
+  left: 50%;
+  display: flex;
+  gap: 1rem;
+  transform: translateX(-50%);
+}
+
+.jukebox-screen.is-idle .jukebox-controls {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Bandeau des paroles : phrase en cours (syllabe chantée en couleur) + phrase suivante. */
+.jukebox-band {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 10vh 4vw 5vh;
+  text-align: center;
+  background: linear-gradient(to top, rgb(0 0 0 / 85%), rgb(0 0 0 / 0%));
+}
+
+.jukebox-band-current {
+  min-height: 1.3em;
+  font-size: clamp(1.6rem, 3.4vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.jukebox-band-next {
+  min-height: 1.3em;
+  font-size: clamp(1.1rem, 2.2vw, 2.4rem);
+  line-height: 1.3;
+  color: #cbd5e1;
+}
+
+.jukebox-band .is-sung,
+.jukebox-band .is-active {
+  color: #facc15;
+}
+
+/* Duo : une couleur par chanteur. */
+.jukebox-band .is-p2 .is-sung,
+.jukebox-band .is-p2 .is-active {
+  color: #38bdf8;
+}
+
+.jukebox-band-next.is-p2 {
+  color: #bae6fd;
+}
+
+.jukebox-band-next.is-p1 {
+  color: #fef08a;
+}
+
+.jukebox-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 4px;
+  background-color: #facc15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jukebox-card,
+  .jukebox-recall,
+  .jukebox-controls {
+    transition: none;
+  }
+}
