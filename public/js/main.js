@@ -20,6 +20,7 @@ import { createAuthView } from './authView.js';
 import { createBulkAudioTool } from './bulkAudioTool.js';
 import { createBulkDuplicatesTool } from './bulkDuplicatesTool.js';
 import { createBulkFormatTool } from './bulkFormatTool.js';
+import { createBulkInstrumentalTool } from './bulkInstrumentalTool.js';
 import { createBulkMp3Tool } from './bulkMp3Tool.js';
 import { createBulkPlaylistTool } from './bulkPlaylistTool.js';
 import { createBulkRenameTool } from './bulkRenameTool.js';
@@ -27,6 +28,7 @@ import { createBulkReplayGainTool } from './bulkReplayGainTool.js';
 import { createBulkTools } from './bulkTools.js';
 import { createBulkVideoTool } from './bulkVideoTool.js';
 import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
+import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { initLanguageMenu } from './languageSelector.js';
@@ -345,7 +347,8 @@ async function checkServer() {
 async function loadCatalog() {
   try {
     const { data } = await getSongs();
-    state.songs = data;
+    // Niveau Facile / Moyen / Difficile : par tiers de la bibliothèque (filtre Difficulté).
+    state.songs = withDifficultyLevels(data);
     state.catalogError = null;
   } catch (error) {
     console.error(error);
@@ -544,7 +547,13 @@ const songDetails = createSongDetailsView(
       // La chanson revient du serveur sans ses playlists : on garde celles déjà connues.
       state.songs = state.songs.map((s) =>
         s.id === song.id
-          ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+          ? {
+              ...song,
+              playlists: s.playlists,
+              timesPlayed: s.timesPlayed,
+              bestScore: s.bestScore,
+              difficultyLevel: s.difficultyLevel,
+            }
           : s,
       );
       applyFilters();
@@ -559,6 +568,7 @@ const songDetails = createSongDetailsView(
       return state.songs.find((s) => s.id === songId) ?? null;
     },
     onLyrics: (song) => lyricsView.open(song),
+    getDifficultyRanks: (song) => difficultyRanks(state.songs, song),
   },
 );
 
@@ -584,7 +594,13 @@ const lyricsView = createLyricsView({
   onSongUpdated(song) {
     state.songs = state.songs.map((s) =>
       s.id === song.id
-        ? { ...song, playlists: s.playlists, timesPlayed: s.timesPlayed, bestScore: s.bestScore }
+        ? {
+            ...song,
+            playlists: s.playlists,
+            timesPlayed: s.timesPlayed,
+            bestScore: s.bestScore,
+            difficultyLevel: s.difficultyLevel,
+          }
         : s,
     );
     applyFilters();
@@ -659,6 +675,10 @@ const bulkVideoTool = createBulkVideoTool({ modal: byId('bulk-modal'), onDone: l
 const bulkAudioTool = createBulkAudioTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkMp3Tool = createBulkMp3Tool({ modal: byId('bulk-modal'), onDone: loadCatalog });
 const bulkFormatTool = createBulkFormatTool({ modal: byId('bulk-modal'), onDone: loadCatalog });
+const bulkInstrumentalTool = createBulkInstrumentalTool({
+  modal: byId('bulk-modal'),
+  onDone: loadCatalog,
+});
 /** Réparation des playlists : après écriture, catalogue et playlists rechargés. */
 const bulkPlaylistTool = createBulkPlaylistTool({
   modal: byId('bulk-modal'),
@@ -779,6 +799,7 @@ async function init() {
     bulkMp3Tool.refresh();
     bulkReplayGainTool.refresh();
     bulkFormatTool.refresh();
+    bulkInstrumentalTool.refresh();
     bulkPlaylistTool.refresh();
     playlistEditor.refresh();
     renderPlaylistAlert();
@@ -807,6 +828,8 @@ async function init() {
   const canWrite = ROLE_ORDER.indexOf(me.role ?? '') >= ROLE_ORDER.indexOf('write');
   rescanButton.hidden = !canWrite;
   bulkButton.hidden = !canWrite;
+  // Onglet « Instrumentaux » : un fichier y est effacé, niveau admin.
+  bulkInstrumentalTool.setVisible(me.role === 'admin');
   // Entrées réservées à un niveau d'accès (séparateurs compris).
   for (const item of mainMenu.querySelectorAll('[data-requires]')) {
     const needed = /** @type {HTMLElement} */ (item).dataset.requires ?? 'admin';

@@ -81,7 +81,7 @@ const LEGACY_SINGER_HEADERS = Object.freeze({ P1: 'DUETSINGERP1', P2: 'DUETSINGE
 /** Longueur maximale d'une valeur d'en-tête. */
 export const MAX_VALUE_LENGTH = 500;
 /** Écart toléré sur la date de modification (arrondis du système de fichiers), en ms. */
-const MTIME_TOLERANCE_MS = 1;
+export const MTIME_TOLERANCE_MS = 1;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: on cherche justement les caractères de contrôle
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
@@ -537,6 +537,24 @@ export function createSongEditor({ catalog, backupDir, playlists = null, logger 
         `${headers.join(', ')} → ${audio}`,
       );
       return { ...result, headers };
+    },
+
+    /**
+     * Ajoute (ou remplace) la piste instrumentale #INSTRUMENTAL, lors de la fusion d'un .txt
+     * instru dans la version normale. Seule cette ligne change. Usage interne, comme
+     * setVideoFile : le nom vient d'un fichier du dossier.
+     *
+     * @param {string} id
+     * @param {{ instrumental: string, expectedModifiedAt: number }} request
+     * @returns {Promise<{ song: import('./catalogService.js').Song, backup: string | null }>}
+     * @throws {SongEditError}  SONG_NOT_FOUND, SONG_CHANGED, UNENCODABLE_CHARACTER
+     */
+    async setInstrumentalFile(id, { instrumental, expectedModifiedAt }) {
+      const { song, file, buffer } = await loadForWrite(id, expectedModifiedAt);
+      const { song: updated, backup } = await writeHeaders(song, file, buffer, {
+        INSTRUMENTAL: instrumental,
+      });
+      return { song: updated, backup };
     },
 
     /**

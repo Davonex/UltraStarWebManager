@@ -205,6 +205,12 @@
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#people-fill" /></svg>
               <span data-i18n="filters.duetOnly">Duets</span>
             </button>
+            <!-- Difficulté à chanter : Facile / Moyen / Difficile (tiers de la bibliothèque) -->
+            <button type="button" class="facet-chip" data-facet="difficulty" aria-pressed="false">
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#speedometer2" /></svg>
+              <span data-i18n="filters.difficulty">Difficulty</span>
+              <span class="facet-chip-count badge rounded-pill" hidden></span>
+            </button>
             <!-- Avertissements : fenêtre de choix par type (« Tous » en tête) -->
             <button type="button" class="facet-chip facet-chip-warning" data-facet="warning" aria-pressed="false">
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#tools" /></svg>
@@ -337,6 +343,8 @@
               <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
               <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
               <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+              <!-- En lecture : ondes animées (la pause revient au survol) -->
+              <span class="icon icon-playing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
             </button>
             <button type="button" class="song-info" data-action="info" aria-label="Song details">
               <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#info-lg" /></svg>
@@ -673,14 +681,33 @@
                 <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#file-earmark-arrow-up" /></svg>
                 <span data-i18n="bulk.format.tab">Format 1.1.0</span>
               </button>
+              <!-- Niveau admin : un fichier .txt est effacé (après sauvegarde) -->
+              <button
+                id="bulk-tab-instrumental"
+                class="nav-link"
+                type="button"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#bulk-pane-instrumental"
+                aria-controls="bulk-pane-instrumental"
+                aria-selected="false"
+                hidden
+              >
+                <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#music-note-list" /></svg>
+                <span data-i18n="bulk.instrumental.tab">Instrumentals</span>
+              </button>
             </div>
             <div class="tab-content">
               <div id="bulk-pane-utf8" class="tab-pane fade show active" role="tabpanel" aria-labelledby="bulk-tab-utf8">
               <section class="bulk-tool" data-bulk-tool="utf8" aria-labelledby="bulk-utf8-title">
-                <h3 id="bulk-utf8-title" class="h6" data-i18n="bulk.utf8.title">Convert to UTF-8 (without BOM)</h3>
-                <p class="small text-body-secondary" data-i18n="bulk.utf8.hint">
-                  Rewrites files saved in another encoding (or with a BOM): same text and line endings.
-                </p>
+                <div class="bulk-heading">
+                  <h3 id="bulk-utf8-title" class="h6 mb-0" data-i18n="bulk.utf8.title">Convert to UTF-8 (without BOM)</h3>
+                  <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-utf8">?</button>
+                  <div id="bulk-help-utf8" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.utf8.hint">Rewrites files saved in another encoding (or with a BOM): same text and line endings.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.utf8.details"></p>
+                  </div>
+                </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                     <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -718,10 +745,14 @@
               </div>
               <div id="bulk-pane-playlists" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-playlists">
               <section class="bulk-tool" data-bulk-tool="playlists" aria-labelledby="bulk-playlists-title">
-                <h3 id="bulk-playlists-title" class="h6" data-i18n="bulk.playlists.title">Repair playlists</h3>
-                <p class="small text-body-secondary" data-i18n="bulk.playlists.hint">
-                  Playlist lines that match no song (renamed or removed). For each line, choose the suggested song, another song, removal, or nothing.
-                </p>
+                <div class="bulk-heading">
+                  <h3 id="bulk-playlists-title" class="h6 mb-0" data-i18n="bulk.playlists.title">Repair playlists</h3>
+                  <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-playlists">?</button>
+                  <div id="bulk-help-playlists" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.playlists.hint">Playlist lines that match no song (renamed or removed). For each line, choose the suggested song, another song, removal, or nothing.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.playlists.details"></p>
+                  </div>
+                </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                     <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -740,10 +771,14 @@
               <!-- Renommage selon les normes, en masse (public/js/bulkRenameTool.js) -->
               <div id="bulk-pane-rename" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-rename">
               <section class="bulk-tool" data-bulk-tool="rename" aria-labelledby="bulk-rename-title">
-                <h3 id="bulk-rename-title" class="h6" data-i18n="bulk.rename.title">Rename to the naming rules</h3>
-                <p class="small text-body-secondary" data-i18n="bulk.rename.hint">
-                  Folders and files of the songs flagged “naming” are renamed to the naming rules.
-                </p>
+                <div class="bulk-heading">
+                  <h3 id="bulk-rename-title" class="h6 mb-0" data-i18n="bulk.rename.title">Rename to the naming rules</h3>
+                  <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-rename">?</button>
+                  <div id="bulk-help-rename" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.rename.hint">Folders and files of the songs flagged “naming” are renamed to the naming rules.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.rename.details"></p>
+                  </div>
+                </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                     <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -784,20 +819,28 @@
               <!-- Doublons : rapport seulement (public/js/bulkDuplicatesTool.js) -->
               <div id="bulk-pane-duplicates" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-duplicates">
               <section class="bulk-tool" data-bulk-tool="duplicates" aria-labelledby="bulk-duplicates-title">
-                <h3 id="bulk-duplicates-title" class="h6" data-i18n="bulk.duplicates.title">Duplicate songs</h3>
-                <p class="small text-body-secondary" data-i18n="bulk.duplicates.hint">
-                  Songs found several times in the library (same artist and title). Nothing is changed here.
-                </p>
+                <div class="bulk-heading">
+                  <h3 id="bulk-duplicates-title" class="h6 mb-0" data-i18n="bulk.duplicates.title">Duplicate songs</h3>
+                  <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-duplicates">?</button>
+                  <div id="bulk-help-duplicates" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.duplicates.hint">Songs found several times in the library (same artist and title). Nothing is changed here.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.duplicates.details"></p>
+                  </div>
+                </div>
                 <p class="small mb-2" data-part="status" aria-live="polite"></p>
                 <div data-part="list"></div>
               </section>
               </div>
               <div id="bulk-pane-format" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-format">
               <section class="bulk-tool" data-bulk-tool="format" aria-labelledby="bulk-format-title">
-                <h3 id="bulk-format-title" class="h6" data-i18n="bulk.format.title">Upgrade to format 1.1.0</h3>
-                <p class="small text-body-secondary" data-i18n="bulk.format.hint">
-                  Adds #VERSION:1.1.0 and #AUDIO (#MP3 is kept for older apps), renames deprecated headers, saves in UTF-8 without BOM. Notes are unchanged.
-                </p>
+                <div class="bulk-heading">
+                  <h3 id="bulk-format-title" class="h6 mb-0" data-i18n="bulk.format.title">Upgrade to format 1.1.0</h3>
+                  <button type="button" class="bulk-help-button is-warning" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-format">?</button>
+                  <div id="bulk-help-format" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.format.hint">Adds #VERSION:1.1.0 and #AUDIO (#MP3 is kept for older apps), renames deprecated headers, saves in UTF-8 without BOM. Notes are unchanged.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.format.details"></p>
+                  </div>
+                </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                     <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -833,13 +876,62 @@
                 </div>
               </section>
               </div>
+              <div id="bulk-pane-instrumental" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-instrumental">
+              <section class="bulk-tool" data-bulk-tool="instrumental" aria-labelledby="bulk-instrumental-title">
+                <div class="bulk-heading">
+                  <h3 id="bulk-instrumental-title" class="h6 mb-0" data-i18n="bulk.instrumental.title">Merge instrumental .txt files</h3>
+                  <button type="button" class="bulk-help-button is-warning" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-instrumental">?</button>
+                  <div id="bulk-help-instrumental" class="bulk-help" role="tooltip">
+                    <p class="fw-semibold" data-i18n="bulk.instrumental.hint">When a folder has a normal .txt and an "instru" copy with the same notes, the normal .txt gets #INSTRUMENTAL (the instrumental audio) and the instru .txt is saved to the backups, then deleted. The audio files are not touched.</p>
+                    <p class="bulk-help-details" data-i18n="bulk.instrumental.details"></p>
+                    <p class="text-warning-emphasis" data-i18n="bulk.instrumental.compat">#INSTRUMENTAL is a format 1.1.0 header: UltraStar World Party refuses these files.</p>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
+                    <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
+                    <span data-i18n="bulk.simulate">Simulate</span>
+                  </button>
+                  <p class="small mb-0" data-part="status" aria-live="polite"></p>
+                </div>
+                <progress class="bulk-progress w-100 mb-2" data-part="progress" hidden></progress>
+                <ul class="small text-danger mb-2" data-part="errors" hidden></ul>
+                <button type="button" class="btn btn-sm btn-primary mb-2" data-part="apply" hidden>Merge</button>
+                <div data-part="list" hidden>
+                  <div class="table-responsive bulk-table">
+                    <table class="table table-sm align-middle mb-2">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                            <input
+                              type="checkbox"
+                              class="form-check-input"
+                              data-part="select-all"
+                              aria-label="Select all"
+                              data-i18n-aria-label="bulk.selectAll"
+                            />
+                          </th>
+                          <th scope="col" data-i18n="bulk.instrumental.folder">Folder</th>
+                          <th scope="col" data-i18n="bulk.format.changes">Changes</th>
+                        </tr>
+                      </thead>
+                      <tbody data-part="rows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+              </div>
               <div id="bulk-pane-video" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-video">
                 <section class="bulk-tool" data-bulk-tool="video" aria-labelledby="bulk-video-title">
-                  <h3 id="bulk-video-title" class="h6" data-i18n="bulk.video.title">Convert videos to MP4 H.264</h3>
-                  <p class="small text-body-secondary" data-i18n="bulk.video.hint">
-                    Original resolution kept, reduced to 1080p if larger (never enlarged). Videos are
-                    converted one after the other in the background: you can close this window.
-                  </p>
+                  <div class="bulk-heading">
+                    <h3 id="bulk-video-title" class="h6 mb-0" data-i18n="bulk.video.title">Convert videos to MP4 H.264</h3>
+                    <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-video">?</button>
+                    <div id="bulk-help-video" class="bulk-help" role="tooltip">
+                      <p class="fw-semibold" data-i18n="bulk.video.hint">Original resolution kept, reduced to 1080p if larger (never enlarged). Videos are
+                    converted one after the other in the background: you can close this window.</p>
+                      <p class="bulk-help-details" data-i18n="bulk.video.details"></p>
+                    </div>
+                  </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                       <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -897,10 +989,14 @@
               </div>
               <div id="bulk-pane-replaygain" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-replaygain">
                 <section class="bulk-tool" data-bulk-tool="replaygain" aria-labelledby="bulk-replaygain-title">
-                  <h3 id="bulk-replaygain-title" class="h6" data-i18n="bulk.replayGain.title">Add ReplayGain to MP3 files</h3>
-                  <p class="small text-body-secondary" data-i18n="bulk.replayGain.hint">
-                    Measures the loudness of each MP3 without ReplayGain and writes it to its ID3 tag.
-                  </p>
+                  <div class="bulk-heading">
+                    <h3 id="bulk-replaygain-title" class="h6 mb-0" data-i18n="bulk.replayGain.title">Add ReplayGain to MP3 files</h3>
+                    <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-replayGain">?</button>
+                    <div id="bulk-help-replayGain" class="bulk-help" role="tooltip">
+                      <p class="fw-semibold" data-i18n="bulk.replayGain.hint">Measures the loudness of each MP3 without ReplayGain and writes it to its ID3 tag.</p>
+                      <p class="bulk-help-details" data-i18n="bulk.replayGain.details"></p>
+                    </div>
+                  </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                       <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -957,10 +1053,14 @@
               </div>
               <div id="bulk-pane-mp3" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-mp3">
                 <section class="bulk-tool" data-bulk-tool="mp3" aria-labelledby="bulk-mp3-title">
-                  <h3 id="bulk-mp3-title" class="h6" data-i18n="bulk.mp3.title">Convert the music to MP3</h3>
-                  <p class="small text-body-secondary" data-i18n="bulk.mp3.hint">
-                    Music in M4A, OGG, FLAC, WAV… (or WAV renamed .mp3) is converted to MP3, then #AUDIO / #MP3 of every .txt using it is updated.
-                  </p>
+                  <div class="bulk-heading">
+                    <h3 id="bulk-mp3-title" class="h6 mb-0" data-i18n="bulk.mp3.title">Convert the music to MP3</h3>
+                    <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-mp3">?</button>
+                    <div id="bulk-help-mp3" class="bulk-help" role="tooltip">
+                      <p class="fw-semibold" data-i18n="bulk.mp3.hint">Music in M4A, OGG, FLAC, WAV… (or WAV renamed .mp3) is converted to MP3, then #AUDIO / #MP3 of every .txt using it is updated.</p>
+                      <p class="bulk-help-details" data-i18n="bulk.mp3.details"></p>
+                    </div>
+                  </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                       <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -1010,11 +1110,15 @@
               </div>
               <div id="bulk-pane-audio" class="tab-pane fade" role="tabpanel" aria-labelledby="bulk-tab-audio">
                 <section class="bulk-tool" data-bulk-tool="audio" aria-labelledby="bulk-audio-title">
-                  <h3 id="bulk-audio-title" class="h6" data-i18n="bulk.audio.title">Create the MP3 of videos used as music</h3>
-                  <p class="small text-body-secondary" data-i18n="bulk.audio.hint">
-                    Songs whose #MP3 is the video file. The music is extracted to an MP3 next to the
-                    video, then #MP3 points to it; the video is not changed.
-                  </p>
+                  <div class="bulk-heading">
+                    <h3 id="bulk-audio-title" class="h6 mb-0" data-i18n="bulk.audio.title">Create the MP3 of videos used as music</h3>
+                    <button type="button" class="bulk-help-button" aria-label="Help" data-i18n-aria-label="bulk.help" aria-describedby="bulk-help-audio">?</button>
+                    <div id="bulk-help-audio" class="bulk-help" role="tooltip">
+                      <p class="fw-semibold" data-i18n="bulk.audio.hint">Songs whose #MP3 is the video file. The music is extracted to an MP3 next to the
+                    video, then #MP3 points to it; the video is not changed.</p>
+                      <p class="bulk-help-details" data-i18n="bulk.audio.details"></p>
+                    </div>
+                  </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-part="simulate">
                       <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-repeat" /></svg>
@@ -1112,10 +1216,32 @@
               <button type="button" class="btn btn-sm btn-outline-primary" data-part="offset-apply" data-i18n="lyrics.apply" hidden>
                 Apply to GAP
               </button>
+              <!-- Aide sur la même ligne, poussée à droite -->
+              <span class="lyrics-hint text-body-secondary" data-i18n="lyrics.offsetHint">Highlight ahead of the voice: +; behind the voice: −.</span>
             </fieldset>
-            <p class="small text-body-secondary mb-1" data-i18n="lyrics.offsetHint">
-              Highlight ahead of the voice: +; behind the voice: −.
-            </p>
+            <!-- Vidéo calée sur la musique (#VIDEOGAP), avec son propre décalage testé -->
+            <div class="form-check form-switch mb-1" data-part="video-switch-wrap" hidden>
+              <input id="lyrics-video-switch" class="form-check-input" type="checkbox" data-part="video-switch" />
+              <label class="form-check-label small" for="lyrics-video-switch" data-i18n="lyrics.video">Video</label>
+            </div>
+            <div data-part="video-area" hidden>
+              <div class="lyrics-video-frame" data-part="video-frame"></div>
+              <fieldset class="d-flex flex-wrap align-items-center gap-1 mb-1 small">
+                <legend class="float-none w-auto fs-6 small mb-0 me-1" data-i18n="lyrics.videoOffset">Tested video offset</legend>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="-0.5">−0,5</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="-0.1">−0,1</button>
+                <span class="font-monospace px-1 lyrics-offset" data-part="video-offset-value" aria-live="polite">0 s</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="0.1">+0,1</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-video-offset="0.5">+0,5</button>
+                <button type="button" class="btn btn-sm btn-link" data-video-offset="reset" data-i18n="lyrics.reset">Reset</button>
+                <span class="text-body-secondary" data-part="video-offset-info"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-part="video-offset-apply" data-i18n="lyrics.videoApply" hidden>
+                  Apply to VIDEOGAP
+                </button>
+                <!-- Aide sur la même ligne, poussée à droite -->
+                <span class="lyrics-hint text-body-secondary" data-i18n="lyrics.videoHint">Picture behind the sound: increase (+). Ahead of the sound: decrease (−).</span>
+              </fieldset>
+            </div>
             <p class="small mb-2" data-part="status" aria-live="polite"></p>
             <div class="lyrics-text" data-part="text"></div>
           </div>

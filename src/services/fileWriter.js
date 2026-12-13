@@ -144,3 +144,30 @@ export async function replaceFile(source, target, options = {}) {
     await rm(aside, { force: true }).catch(() => {});
   }
 }
+
+/**
+ * Efface un fichier de la bibliothèque après l'avoir copié dans le dossier de sauvegardes
+ * (même emplacement que `backupFile`). Si le fichier est verrouillé (antivirus,
+ * synchronisation…), l'effacement est retenté quelques fois ; en cas d'échec il reste en place.
+ *
+ * @param {object} options
+ * @param {string} options.file          Fichier à effacer (chemin absolu).
+ * @param {string} options.relativePath  Chemin relatif dans la bibliothèque.
+ * @param {string} options.backupDir
+ * @param {{ attempts?: number, delayMs?: number, rmFn?: (file: string) => Promise<void> }} [options.retry]
+ * @returns {Promise<string>} Chemin de la sauvegarde, relatif au dossier de sauvegardes.
+ */
+export async function deleteFileWithBackup({ file, relativePath, backupDir, retry = {} }) {
+  const { attempts = RENAME_ATTEMPTS, delayMs = RENAME_DELAY_MS, rmFn = rm } = retry;
+  const backup = await backupFile({ file, relativePath, backupDir });
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await rmFn(file);
+      return backup;
+    } catch (error) {
+      const code = /** @type {NodeJS.ErrnoException} */ (error).code ?? '';
+      if (!LOCKED_FILE_CODES.has(code) || attempt >= attempts) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+    }
+  }
+}

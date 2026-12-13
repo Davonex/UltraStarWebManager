@@ -14,6 +14,12 @@
     "unreachable": "Server unreachable"
   },
   "filters": {
+    "difficulty": "Difficulty",
+    "difficultyLevels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
     "allReset": "Reset with all songs",
     "allConfirm": "Confirm: +{added} −{removed}",
     "allUpToDate": "Already up to date",
@@ -142,7 +148,17 @@
     "COVER_DOWNLOAD_FAILED": "The cover could not be downloaded (internet connection?).",
     "COVER_NOT_IMAGE": "The downloaded file is not a JPEG or PNG image.",
     "COVER_TOO_LARGE": "The cover image is too large (15 MB maximum).",
-    "PLAYLIST_NOT_CONFIGURED": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR)."
+    "PLAYLIST_NOT_CONFIGURED": "No playlist folder (PLAYLIST_DIR or ULTRASTAR_DIR).",
+    "NO_TARGET": "No other .txt in the folder to merge this instrumental version into.",
+    "NOTES_DIFFER": "The notes differ from the normal version: not merged.",
+    "TIMING_DIFFER": "BPM or GAP differ from the normal version: not merged.",
+    "RELATIVE_MODE": "Relative timing (#RELATIVE:yes): not merged.",
+    "AMBIGUOUS_TARGET": "Several .txt files have the same notes: merge it by hand.",
+    "AUDIO_MISSING": "The instrumental audio file is missing from the folder.",
+    "INSTRUMENTAL_CONFLICT": "The normal version already has another #INSTRUMENTAL.",
+    "TARGET_MISMATCH": "The files changed since the simulation: simulate again.",
+    "READ_ERROR": "The file cannot be read.",
+    "DELETE_FAILED": "The instrumental .txt could not be deleted (file in use?). #INSTRUMENTAL may already be added: simulate again to finish."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",
@@ -226,6 +242,30 @@
     "creator": "Creator",
     "singers": "Duet singers",
     "timing": "Timing",
+    "duration": "Duration",
+    "singingDifficulty": {
+      "title": "Singing difficulty",
+      "help": "Rank from 0 to 100 compared with your songs: 80 = harder than 80 % of the library. Hover an axis to see what it measures.",
+      "rank": "rank {rank}",
+      "axes": {
+        "speed": "Speed",
+        "holds": "Holds",
+        "jumps": "Leaps",
+        "irregular": "Rhythm",
+        "range": "Range"
+      },
+      "hints": {
+        "speed": "Notes per second of singing: the pace.",
+        "holds": "Share of singing time on notes held for at least one second: breath.",
+        "jumps": "Average pitch step between consecutive notes: intervals that are hard to hit.",
+        "irregular": "Rhythm irregularity (0 = perfectly regular): syncopation, very varied lengths.",
+        "range": "Melody range, from low to high note (isolated notes left out): the vocal range needed."
+      },
+      "values": {
+        "speed": "{value} notes/s",
+        "semitones": "{value} semitones"
+      }
+    },
     "preview": "Preview start",
     "previewAuto": "Automatic (30% of the song)",
     "previewFromTag": "#PREVIEWSTART",
@@ -341,7 +381,8 @@
         "one": "Convert {count} file",
         "other": "Convert {count} files"
       },
-      "tab": "UTF-8 encoding"
+      "tab": "UTF-8 encoding",
+      "details": "• « Simulate » lists every file concerned, with its current encoding (Windows-1252 or UTF-8 with BOM). Nothing is written.\n• Untick the files to leave alone, then « Convert ».\n• Only the encoding changes: same text, same line endings.\n• Each file is backed up first. A file changed since the simulation is skipped."
     },
     "size": "Size",
     "megabytes": "{value} MB",
@@ -368,7 +409,8 @@
       "summary": "Batch finished: {converted} converted, {errors} error(s).",
       "stopped": "Batch stopped: {converted} converted, {errors} error(s), {skipped} not processed.",
       "isAudio": "also the music (#MP3): create the MP3 from the details window first",
-      "noBackup": "Backup of the originals disabled in the preferences: the original videos will be deleted after conversion."
+      "noBackup": "Backup of the originals disabled in the preferences: the original videos will be deleted after conversion.",
+      "details": "• The list shows format, resolution, size and the space needed to back up the originals.\n• Choose the batch size (200 videos at most). ffmpeg is required.\n• Videos run one after the other at low priority, so the PC stays usable: 15 to 30 s for an SD clip, 1 to 2 min in 1080p on a recent PC.\n• Stopping waits for the current video: no half-converted file is left."
     },
     "audio": {
       "tab": "Music in the video",
@@ -389,7 +431,8 @@
       "stop": "Stop after the current song",
       "stopping": "Stopping after the current song…",
       "summary": "Batch done: {created} MP3 created, {errors} error(s).",
-      "stopped": "Batch stopped: {created} MP3 created, {errors} error(s), {skipped} not processed."
+      "stopped": "Batch stopped: {created} MP3 created, {errors} error(s), {skipped} not processed.",
+      "details": "• The MP3 takes the name of the video (ffmpeg, LAME VBR quality 2).\n• #AUDIO and/or #MP3 then point to it, whichever the .txt uses; each changed .txt is backed up first.\n• If another version in the same folder (duet…) already created this MP3, it is reused.\n• Only one ffmpeg batch runs at a time."
     },
     "replayGain": {
       "tab": "ReplayGain",
@@ -415,7 +458,8 @@
       "stopping": "Stopping after the current file…",
       "summary": "Batch done: {written} ReplayGain written, {errors} error(s), {skipped} already done.",
       "stopped": "Batch stopped: {written} ReplayGain written, {errors} error(s), {skipped} not processed or already done.",
-      "noBackup": "Backup of the MP3 files disabled in the preferences: only the ID3 tag is rewritten, no copy."
+      "noBackup": "Backup of the MP3 files disabled in the preferences: only the ID3 tag is rewritten, no copy.",
+      "details": "• ReplayGain lets the player even out the volume between songs.\n• One line per MP3: a solo and a duet sharing it are measured once.\n• The size is shown because each MP3 is copied to the backups before its tag is written (unless disabled in the preferences).\n• Processing runs in batches and can be stopped after the current file."
     },
     "format": {
       "tab": "Format 1.1.0",
@@ -441,7 +485,39 @@
         "one": "{count} change",
         "other": "{count} changes"
       },
-      "encoding": "Encoding {from} → UTF-8 without BOM"
+      "encoding": "Encoding {from} → UTF-8 without BOM",
+      "details": "• The simulation shows the changes planned for each file. Nothing is written.\n• Check which app you play with before applying: older apps may not read 1.1.0 files.\n• Each file is backed up first. A file changed since the simulation is skipped."
+    },
+    "instrumental": {
+      "tab": "Instrumentals",
+      "title": "Merge instrumental .txt files",
+      "hint": "When a folder has a normal .txt and an \"instru\" copy with the same notes, the normal .txt gets #INSTRUMENTAL (the instrumental audio) and the instru .txt is saved to the backups, then deleted. The audio files are not touched.",
+      "compat": "#INSTRUMENTAL is a format 1.1.0 header: UltraStar World Party refuses these files.",
+      "reading": "Comparing song files…",
+      "none": "No instrumental .txt to merge.",
+      "found": {
+        "one": "{count} pair can be merged.",
+        "other": "{count} pairs can be merged."
+      },
+      "blocked": {
+        "one": "{count} pair cannot be merged.",
+        "other": "{count} pairs cannot be merged."
+      },
+      "apply": {
+        "one": "Merge {count} pair",
+        "other": "Merge {count} pairs"
+      },
+      "folder": "Folder",
+      "alreadyThere": "#INSTRUMENTAL already in {file}",
+      "deleted": "(saved, then deleted)",
+      "lyricDiffs": {
+        "one": "{count} syllable differs (the normal version is kept):",
+        "other": "{count} syllables differ (the normal version is kept):"
+      },
+      "lyricDiff": "beat {beat}: “{normal}” / “{instru}”",
+      "headerDiffs": "Other differing headers (normal version kept): {headers}",
+      "summary": "Done: {merged} merged, {errors} error(s).",
+      "details": "• Two .txt are a pair when their notes match (type, beat, length, pitch). Lyrics may differ.\n• The simulation shows the line added, the file deleted, and the lyrics and headers that differ.\n• A pair whose lyrics differ is unticked by default: check it first.\n• A pair cannot be merged when the notes or timing differ, when several targets are possible or when the instrumental audio is missing.\n• The instru .txt is backed up before being deleted."
     },
     "applying": "Applying…",
     "rename": {
@@ -476,7 +552,8 @@
       "fileCount": {
         "one": "{count} file, {headers} header(s)",
         "other": "{count} files, {headers} header(s)"
-      }
+      },
+      "details": "• The simulation shows old → new name for each folder and file.\n• The whole folder is renamed, solo and duet included.\n• « Undo this renaming » is offered right after; it is refused for a song changed since.\n• Blocked songs (invalid name, same target as another song, often a duplicate) are renamed by hand from their info window."
     },
     "duplicates": {
       "tab": "Duplicates",
@@ -549,7 +626,8 @@
         "format": "1.1.0 format / UTF-8",
         "replayGain": "ReplayGain",
         "playlists": "in more playlists"
-      }
+      },
+      "details": "• « Compare » shows the copies side by side: notes, encoding, format version, warnings, audio, video.\n• The best value of each criterion is highlighted and a copy to keep is recommended.\n• « Open » shows the info window of a copy."
     },
     "playlists": {
       "tab": "Playlists",
@@ -625,7 +703,8 @@
       "allUpdate": "all.upl: +{added} −{removed}.",
       "allUpToDate": "all.upl is up to date.",
       "allConfirm": "Confirm",
-      "allDone": "{file} updated."
+      "allDone": "{file} updated.",
+      "details": "• For each line: a suggested song, « Other song… », removal from the playlist, or no change.\n• When the song itself is misspelled, « Fix the song » gives it the playlist spelling.\n• One write per playlist, backed up first and refused if the file changed.\n• With ULTRASTAR_DIR configured, lines rejected by UltraStar Deluxe during its last session are flagged."
     },
     "mp3": {
       "tab": "Not MP3",
@@ -651,8 +730,10 @@
       "stopping": "Stopping after the current song…",
       "summary": "Batch done: {created} converted, {errors} error(s).",
       "stopped": "Batch stopped: {created} converted, {errors} error(s), {skipped} not processed.",
-      "noBackup": "Backup of the originals is turned off in the preferences: the original music files will be deleted after conversion."
-    }
+      "noBackup": "Backup of the originals is turned off in the preferences: the original music files will be deleted after conversion.",
+      "details": "• One line per audio file: music shared by a solo and a duet is converted once.\n• Songs concerned are those flagged « Music is not MP3 » in the preferences.\n• « Stop after the current song » never leaves a half-converted file.\n• Only one ffmpeg batch runs at a time."
+    },
+    "help": "Help"
   },
   "video": {
     "convert": "Convert video to MP4 H.264",
@@ -1019,6 +1100,13 @@
     "choose": "Edit a playlist…"
   },
   "lyrics": {
+    "video": "Video",
+    "videoOffset": "Tested video offset:",
+    "videoApply": "Apply to VIDEOGAP",
+    "videoHint": "Picture after the sound: increase (+). Before the sound: decrease (−). Nothing is written until you apply.",
+    "videoGapNow": "VIDEOGAP {gap} s",
+    "videoGapTest": "VIDEOGAP {gap} → {next} s",
+    "videoGapSaved": "VIDEOGAP saved: {gap} s (backed up first).",
     "open": "Lyrics",
     "title": "Lyrics",
     "play": "Play",

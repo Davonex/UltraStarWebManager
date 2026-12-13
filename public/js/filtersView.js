@@ -32,6 +32,7 @@ const FACET_LABEL_KEYS = Object.freeze({
   edition: 'filters.edition',
   tag: 'filters.tag',
   playlist: 'filters.playlist',
+  difficulty: 'filters.difficulty',
   warning: 'filters.withWarnings',
 });
 
@@ -68,6 +69,7 @@ export function placeholderText(label) {
 function valueLabel(key, value) {
   if (key === 'decade') return t('filters.decadeLabel', { decade: value });
   if (key === 'warning') return warningLabel(value);
+  if (key === 'difficulty') return t(`filters.difficultyLevels.${value}`);
   return value;
 }
 

@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": ["public/index.html"],
+        "createdAt": "2026-12-10T14:23:38.531Z",
+        "reason": "Claude, verified in code: these <img> sit in a <template> or dialogs and get their src from JS (songGrid.js, songDetails.js, playerBar.js)"
+      }
+    ]
+  }
+}

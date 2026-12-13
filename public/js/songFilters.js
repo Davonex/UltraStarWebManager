@@ -14,7 +14,7 @@
 
 /** @typedef {'artist' | 'title' | 'year-desc' | 'year-asc' | 'added' | 'recent' | 'played'} SortKey */
 
-/** @typedef {'language' | 'decade' | 'genre' | 'edition' | 'tag' | 'playlist' | 'warning'} FacetKey */
+/** @typedef {'language' | 'decade' | 'genre' | 'edition' | 'tag' | 'playlist' | 'difficulty' | 'warning'} FacetKey */
 
 /**
  * @typedef {object} FilterCriteria
@@ -25,6 +25,7 @@
  * @property {string[]} edition    #EDITION
  * @property {string[]} tag        #TAGS
  * @property {string[]} playlist   Playlists .upl (noms)
+ * @property {string[]} difficulty Niveaux « easy », « medium », « hard » (tiers de la bibliothèque).
  * @property {boolean} duet        Uniquement les duos.
  * @property {string[]} warning   Types d'avertissement (« * » = au moins un avertissement).
  * @property {SortKey} sort
@@ -46,6 +47,7 @@ export const FACET_KEYS = Object.freeze([
   'edition',
   'tag',
   'playlist',
+  'difficulty',
   'warning',
 ]);
 
@@ -70,6 +72,7 @@ export function defaultCriteria() {
     edition: [],
     tag: [],
     playlist: [],
+    difficulty: [],
     duet: false,
     warning: [],
     sort: 'artist',
@@ -78,6 +81,8 @@ export function defaultCriteria() {
 
 /** Facettes numériques : triées par valeur décroissante plutôt que par nombre de chansons. */
 const NUMERIC_FACETS = new Set(['decade']);
+/** Niveaux de difficulté, dans l'ordre d'affichage (du plus facile au plus difficile). */
+const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
 /** Facettes triées par ordre alphabétique (trop de valeurs pour un tri par popularité). */
 const ALPHABETICAL_FACETS = new Set(['edition', 'playlist']);
 
@@ -162,6 +167,8 @@ export function facetValues(song, key) {
       return song.tags;
     case 'playlist':
       return song.playlists ?? []; // ajouté par main.js à partir de GET /api/playlists
+    case 'difficulty':
+      return song.difficultyLevel ? [song.difficultyLevel] : []; // calculé par main.js
     case 'warning':
       return warningTypes(song);
     case 'decade':
@@ -245,9 +252,11 @@ export function facetOptions(songs, criteria, key, locale, extraValues = []) {
   /** @type {(a: { value: string, count: number }, b: { value: string, count: number }) => number} */
   const compare = NUMERIC_FACETS.has(key)
     ? (a, b) => Number(b.value) - Number(a.value)
-    : ALPHABETICAL_FACETS.has(key)
-      ? (a, b) => collator.compare(a.value, b.value)
-      : (a, b) => b.count - a.count || collator.compare(a.value, b.value);
+    : key === 'difficulty'
+      ? (a, b) => DIFFICULTY_ORDER.indexOf(a.value) - DIFFICULTY_ORDER.indexOf(b.value)
+      : ALPHABETICAL_FACETS.has(key)
+        ? (a, b) => collator.compare(a.value, b.value)
+        : (a, b) => b.count - a.count || collator.compare(a.value, b.value);
 
   return [...byKey.entries()]
     .map(([normalized, entry]) => ({ ...entry, selected: selected.has(normalized) }))
@@ -334,6 +343,7 @@ export function criteriaFromParams(params) {
   criteria.edition = list('edition');
   criteria.tag = list('tag');
   criteria.playlist = list('playlist');
+  criteria.difficulty = list('difficulty').filter((v) => DIFFICULTY_ORDER.includes(v));
   criteria.duet = params.get('duet') === '1';
   // Anciens liens « warning=NAMING_COVER »… : catégorie « NAMING » regroupée.
   criteria.warning = [

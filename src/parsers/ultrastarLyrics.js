@@ -30,6 +30,7 @@ const PLAYER = /^P\s*([123])\s*$/;
  * @property {number} start  Début (s depuis le début de l'audio).
  * @property {number} end    Fin (s).
  * @property {string} text   Texte tel qu'écrit (espaces compris).
+ * @property {number} pitch  Hauteur (demi-tons, 0 = do médian ; sans objet en freestyle / rap).
  * @property {'normal' | 'golden' | 'freestyle' | 'rap' | 'goldenRap'} type
  */
 
@@ -101,6 +102,7 @@ export function parseLyrics(text, headers) {
         end: seconds(beat + length),
         text: note[5] ?? '',
         type: TYPES[note[1]],
+        pitch: Number(note[4]),
       });
       continue;
     }

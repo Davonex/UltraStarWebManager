@@ -635,3 +635,68 @@ describe('songEditService — fichiers (#MP3, #VIDEO, #COVER, #BACKGROUND)', () 
     }
   });
 });
+
+describe('songEditService — #INSTRUMENTAL (fusion des .txt instru)', () => {
+  /** @param {string | Buffer} content */
+  async function setup(content) {
+    const dir = await createSongLibrary({ 'lib/s/a.txt': content, 'lib/s/a (instru).mp3': '' });
+    const catalog = createCatalog({ songDir: path.join(dir.root, 'lib'), logger: silentLogger });
+    await catalog.load();
+    const editor = createSongEditor({
+      catalog,
+      backupDir: path.join(dir.root, 'backups'),
+      logger: silentLogger,
+    });
+    const [song] = catalog.getSongs();
+    return { dir, editor, song, file: path.join(dir.root, 'lib/s/a.txt') };
+  }
+
+  it('ajoute seulement la ligne #INSTRUMENTAL (Windows-1252, CRLF conservés)', async () => {
+    const { dir, editor, song, file } = await setup(CP1252_SONG);
+    try {
+      const result = await editor.setInstrumentalFile(song.id, {
+        instrumental: 'a (instru).mp3',
+        expectedModifiedAt: song.modifiedAt,
+      });
+      const expected = Buffer.from(
+        '#TITLE:Été\r\n#ARTIST:Céline\r\n#MP3:ete.mp3\r\n#BPM:300\r\n#INSTRUMENTAL:a (instru).mp3\r\n: 0 4 0 là\r\nE\r\n',
+        'latin1',
+      );
+      assert.deepEqual(await readFile(file), expected);
+      assert.ok(result.backup);
+    } finally {
+      await dir.cleanup();
+    }
+  });
+
+  it('refuse un fichier modifié depuis son affichage', async () => {
+    const { dir, editor, song } = await setup(UTF8_SONG);
+    try {
+      await assert.rejects(
+        editor.setInstrumentalFile(song.id, {
+          instrumental: 'a (instru).mp3',
+          expectedModifiedAt: song.modifiedAt - 60_000,
+        }),
+        (error) => error instanceof SongEditError && error.code === 'SONG_CHANGED',
+      );
+    } finally {
+      await dir.cleanup();
+    }
+  });
+
+  it('signale un nom de fichier non encodable en Windows-1252, fichier intact', async () => {
+    const { dir, editor, song, file } = await setup(CP1252_SONG);
+    try {
+      await assert.rejects(
+        editor.setInstrumentalFile(song.id, {
+          instrumental: 'a 😀.mp3',
+          expectedModifiedAt: song.modifiedAt,
+        }),
+        (error) => error instanceof SongEditError && error.code === 'UNENCODABLE_CHARACTER',
+      );
+      assert.deepEqual(await readFile(file), CP1252_SONG);
+    } finally {
+      await dir.cleanup();
+    }
+  });
+});

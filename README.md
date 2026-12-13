@@ -16,7 +16,8 @@ no build step).
   videos, warnings (tools icon) and duets, and buttons for the details and the playlists.
 - **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
   multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
-  UltraStar category images, plus **Duets** and **Warnings** (by type) filters. Filters are kept in the URL.
+  UltraStar category images, plus **Duets**, **Difficulty** (Easy / Medium / Hard: thirds of your
+  library by singing difficulty) and **Warnings** (by type) filters. Filters are kept in the URL.
 - **Audio preview**: 30-second excerpt from `#PREVIEWSTART` (or the medley, or 30% of the song),
   with fade-out, seekable progress bar and remembered volume.
 - **Muted video** in sync with the preview, shifted by `#VIDEOGAP` like UltraStar Deluxe.
@@ -210,6 +211,9 @@ with the music is visible at once. The **Tested offset** buttons (−50, −10, 
 highlight without writing anything; **Apply to GAP** (write access) saves the new `#GAP`, backed up
 first. Click a line to listen from just before it. Golden notes are in yellow, freestyle and rap in
 italics; duet lines show P1 or P2.
+The **Video** switch shows the song's video above the lyrics, muted and placed like UltraStar
+Deluxe does (video time = music time + `#VIDEOGAP`): its own **tested offset** (−0.5, −0.1, +0.1,
++0.5 s) shifts it live, and **Apply to VIDEOGAP** (write access) saves the new value, backed up first.
 
 ![Lyrics window: the line being sung in bold, its current syllable highlighted](img/Lyrics.png)
 

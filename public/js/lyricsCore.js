@@ -60,3 +60,24 @@ export function formatOffset(offsetMs) {
   if (offsetMs === 0) return '0 ms';
   return `${offsetMs > 0 ? '+' : '−'}${Math.abs(Math.round(offsetMs))} ms`;
 }
+
+/**
+ * Nouveau #VIDEOGAP (s) après le décalage vidéo testé, arrondi à la milliseconde (peut être
+ * négatif : la vidéo commence alors après la musique).
+ * @param {number} videoGap  s
+ * @param {number} offsetSeconds
+ */
+export function shiftedVideoGap(videoGap, offsetSeconds) {
+  return Math.round((videoGap + offsetSeconds) * 1000) / 1000;
+}
+
+/**
+ * « +0,4 s », « −1,5 s », « 0 s » (séparateur décimal de la langue).
+ * @param {number} seconds
+ * @param {string} locale
+ */
+export function formatSecondsOffset(seconds, locale) {
+  const value = Math.round(Math.abs(seconds) * 1000) / 1000;
+  if (value === 0) return '0 s';
+  return `${seconds > 0 ? '+' : '−'}${value.toLocaleString(locale, { maximumFractionDigits: 3 })} s`;
+}
