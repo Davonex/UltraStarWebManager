@@ -90,6 +90,7 @@ export function createApiRouter({
   router.get('/songs', read, songs.listSongs);
   router.get('/songs/:id', read, songs.getSong);
   router.get('/songs/:id/cover', read, songs.getCover);
+  router.get('/songs/:id/background', read, songs.getBackground);
   router.get('/songs/:id/audio', read, songs.getAudio);
   router.get('/songs/:id/video', read, songs.getVideo);
   router.get('/songs/:id/lyrics', read, songs.getLyrics);

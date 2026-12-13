@@ -946,6 +946,16 @@ export function videoUrl(song) {
 }
 
 /**
+ * URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+ * @param {Song} song
+ * @returns {string | null}
+ */
+export function backgroundUrl(song) {
+  if (!song.files.background) return null;
+  return `/api/songs/${encodeURIComponent(song.id)}/background?v=${Math.trunc(song.modifiedAt)}`;
+}
+
+/**
  * URL du fichier audio d'une chanson.
  * @param {Song} song
  * @returns {string}

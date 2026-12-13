@@ -19,3 +19,6 @@ backups/
 
 # Préférences enregistrées depuis l'interface (normes de nommage…)
 settings.json
+
+# Brouillons de conception et suivi du plan (maquettes, journal)
+.superpowers/
