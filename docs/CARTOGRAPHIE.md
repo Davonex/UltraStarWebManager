@@ -1492,17 +1492,17 @@ Logique pure du Juke box (sans DOM, testée dans test/public/) : file d'attente,
 - **shuffled()** :48 — Copie mélangée d'une liste (Fisher-Yates) ; l'original n'est pas modifié.
 - **createJukeboxQueue()** :63 — Crée la file d'attente : ordre donné ou mélangé, avec ou sans retour au début.
   - arrange() :64
-  - current() :70
-    - advance() :75
-    - back() :87
-    - noteFailure() :92
-    - notePlaying() :95
-- **replayGainFactor()** :108 — Coefficient de volume (0 à 1) d'après le ReplayGain de la piste.
-- **previousAction()** :120 — Effet du bouton « précédent » : revenir au début de la chanson en cours, ou à la précédente.
-- **cardPhase()** :131 — Affichage de la carte : en grand au début d'une chanson avec vidéo, puis rappel discret ; toujours en grand s…
-- **backdropKind()** :141 — Ce qui remplit l'écran : la vidéo si le navigateur sait la lire, sinon l'image de fond, sinon la pochette, si…
-- **metaParts()** :153 — Informations de la carte, telles qu'elles sont dans le fichier : année, genres, langues.
-- **bandLines()** :168 — Lignes du bandeau : la phrase en cours et la suivante.
+  - current() :72
+    - advance() :77
+    - back() :89
+    - noteFailure() :94
+    - notePlaying() :98
+- **replayGainFactor()** :111 — Coefficient de volume (0 à 1) d'après le ReplayGain de la piste.
+- **previousAction()** :124 — Effet du bouton « précédent » : revenir au début de la chanson en cours, ou à la précédente.
+- **cardPhase()** :135 — Affichage de la carte : en grand au début d'une chanson avec vidéo, puis rappel discret ; toujours en grand s…
+- **backdropKind()** :146 — Ce qui remplit l'écran : la vidéo si le navigateur sait la lire, sinon l'image de fond, sinon la pochette, si…
+- **metaParts()** :158 — Informations de la carte, telles qu'elles sont dans le fichier : année, genres, langues.
+- **bandLines()** :173 — Lignes du bandeau : la phrase en cours et la suivante.
 
 ### [public/js/jukeboxDialog.js](../public/js/jukeboxDialog.js)
 
@@ -1532,20 +1532,21 @@ Fenêtre de lancement du Juke box : quoi jouer (liste affichée ou playlist), ap
   - showControls() :78 — Montre les commandes et le curseur, puis les masque après un moment d'inactivité.
   - setImage() :88
   - renderCard() :93 — Carte et rappel : pochette, artiste, titre, informations (telles que dans le fichier).
-  - renderBackdrop() :107 — Fond : vidéo lisible, sinon image [BG], sinon pochette agrandie, sinon noir.
-  - loadLyrics() :128 — Paroles de la chanson ; en cas d'erreur, pas de bandeau.
-  - showSong() :138
-  - renderLine() :154 — Une phrase, une syllabe par <span> (texte tel qu'écrit : espaces compris).
-  - renderBand() :167
-  - syncVideo() :189 — Cale la vidéo sur la musique (#VIDEOGAP), et la met en pause avec elle.
-  - tick() :203 — Suivi image par image : paroles, vidéo, carte, progression.
-  - renderCounter() :216
-  - renderToggle() :225
-  - close() :234
-  - exit() :251 — Quitte l'écran : le Juke box continue dans la barre de lecture.
-    - open() :298 — Passe en plein écran.
-    - render() :317 — Suit le lecteur et le Juke box ; le Juke box arrêté ferme l'écran.
-    - refresh() :331 — Retraduit les textes (changement de langue).
+  - renderBackdrop() :110
+  - unloadVideo() :127 — Libère le fichier vidéo (connexion, verrou du fichier sous Windows).
+  - loadLyrics() :137 — Paroles de la chanson ; en cas d'erreur, pas de bandeau.
+  - showSong() :149
+  - renderLine() :165 — Une phrase, une syllabe par <span> (texte tel qu'écrit : espaces compris).
+  - renderBand() :178
+  - syncVideo() :200 — Cale la vidéo sur la musique (#VIDEOGAP), et la met en pause avec elle.
+  - tick() :214 — Suivi image par image : paroles, vidéo, carte, progression.
+  - renderCounter() :227
+  - renderToggle() :236
+  - close() :245
+  - exit() :262 — Quitte l'écran : le Juke box continue dans la barre de lecture.
+    - open() :314 — Passe en plein écran.
+    - render() :333 — Suit le lecteur et le Juke box ; le Juke box arrêté ferme l'écran.
+    - refresh() :347 — Retraduit les textes (changement de langue).
 
 ### [public/js/languageSelector.js](../public/js/languageSelector.js)
 
