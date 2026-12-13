@@ -18,57 +18,58 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 | GET | `/api/songs` | read | `songs.listSongs` | 90 |
 | GET | `/api/songs/:id` | read | `songs.getSong` | 91 |
 | GET | `/api/songs/:id/cover` | read | `songs.getCover` | 92 |
-| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 93 |
-| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 94 |
-| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 95 |
-| GET | `/api/facet-images` | read | `images.listImages` | 96 |
-| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 97 |
-| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 98 |
-| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 99 |
-| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 100 |
-| GET | `/api/settings` | read | `preferences.get` | 101 |
-| POST | `/api/catalog/rescan` | write | `songs.rescan` | 105 |
-| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 106 |
-| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 107 |
-| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 108 |
-| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 109 |
-| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 110 |
-| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 112 |
-| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 113 |
-| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 116 |
-| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 117 |
-| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 119 |
-| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 120 |
-| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 121 |
-| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 122 |
-| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 123 |
-| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 124 |
-| POST | `/api/songs/:id/rename` | write | `renames.rename` | 125 |
-| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 126 |
-| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 128 |
-| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 130 |
-| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 131 |
-| GET | `/api/songs/:id/discogs` | write | `dg.search` | 132 |
-| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 133 |
-| GET | `/api/cover-preview` | write | `coverCtl.preview` | 135 |
-| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 136 |
-| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 139 |
-| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 140 |
-| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 141 |
-| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 142 |
-| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 143 |
-| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 144 |
-| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 145 |
-| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 146 |
-| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 147 |
-| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 148 |
-| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 149 |
-| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 150 |
-| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 151 |
-| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 152 |
-| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 153 |
-| PUT | `/api/settings` | admin | `preferences.update` | 156 |
-| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 158 |
+| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 93 |
+| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 94 |
+| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 95 |
+| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 96 |
+| GET | `/api/facet-images` | read | `images.listImages` | 97 |
+| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 98 |
+| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 99 |
+| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 100 |
+| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 101 |
+| GET | `/api/settings` | read | `preferences.get` | 102 |
+| POST | `/api/catalog/rescan` | write | `songs.rescan` | 106 |
+| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 107 |
+| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 108 |
+| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 109 |
+| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 110 |
+| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 111 |
+| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 113 |
+| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 114 |
+| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 117 |
+| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 118 |
+| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 120 |
+| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 121 |
+| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 122 |
+| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 123 |
+| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 124 |
+| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 125 |
+| POST | `/api/songs/:id/rename` | write | `renames.rename` | 126 |
+| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 127 |
+| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 129 |
+| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 131 |
+| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 132 |
+| GET | `/api/songs/:id/discogs` | write | `dg.search` | 133 |
+| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 134 |
+| GET | `/api/cover-preview` | write | `coverCtl.preview` | 136 |
+| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 137 |
+| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 140 |
+| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 141 |
+| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 142 |
+| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 143 |
+| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 144 |
+| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 145 |
+| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 146 |
+| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 147 |
+| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 148 |
+| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 149 |
+| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 150 |
+| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 151 |
+| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 152 |
+| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 153 |
+| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 154 |
+| PUT | `/api/settings` | admin | `preferences.update` | 157 |
+| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 159 |
 
 ## src
 
@@ -253,23 +254,25 @@ Contrôleur des chansons.
 - UNAVAILABLE_ERRORS :13 — Codes d'erreur renvoyés selon l'état du catalogue.
 - SONG_NOT_FOUND :20
 - COVER_NOT_FOUND :21
-- AUDIO_NOT_FOUND :22
-- VIDEO_NOT_FOUND :23
-- **SLOW_DETAILS_MS** :28 — Au-delà (ms), l'ouverture d'une fiche est signalée dans le journal avec ses étapes.
-- **createSongsController()** :38
-  - ensureReady() :49 — Répond 503 si le catalogue n'est pas prêt.
-  - sendSongFile() :67 — Envoie un fichier de la chanson (pochette, audio…) depuis son dossier.
-    - listSongs() :103 — GET /api/songs — liste complète des chansons (le filtrage se fait côté navigateur).
-    - getLyrics() :126 — GET /api/songs/:id/lyrics — paroles et moment de chaque syllabe (relit le .txt) : `{ data: { bpm, gap, relati…
-    - getSong() :144 — GET /api/songs/:id — détail complet d'une chanson (relit son .txt).
-    - editHeaders() :193 — PATCH /api/songs/:id/headers — modifie des en-têtes (EDITION, TAGS, CREATOR).
-    - convertToUtf8() :236 — POST /api/songs/:id/convert-utf8 — convertit le fichier en UTF-8 sans BOM.
-    - repairText() :272 — POST /api/songs/:id/repair-text — répare les caractères mal encodés (« Ã© » → « é »).
-    - migrateFormat() :309 — POST /api/songs/:id/migrate-format — passage au format 1.1.0 (UTF-8 sans BOM).
-    - rescan() :338 — POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR.
-    - getCover() :362 — GET /api/songs/:id/cover — image de pochette d'une chanson.
-    - getAudio() :378 — GET /api/songs/:id/audio — fichier audio complet.
-    - getVideo() :394 — GET /api/songs/:id/video — fichier vidéo (lu sans le son par l'interface), requêtes partielles (Range) gérées…
+- BACKGROUND_NOT_FOUND :22
+- AUDIO_NOT_FOUND :26
+- VIDEO_NOT_FOUND :27
+- **SLOW_DETAILS_MS** :32 — Au-delà (ms), l'ouverture d'une fiche est signalée dans le journal avec ses étapes.
+- **createSongsController()** :42
+  - ensureReady() :53 — Répond 503 si le catalogue n'est pas prêt.
+  - sendSongFile() :71 — Envoie un fichier de la chanson (pochette, audio…) depuis son dossier.
+    - listSongs() :107 — GET /api/songs — liste complète des chansons (le filtrage se fait côté navigateur).
+    - getLyrics() :130 — GET /api/songs/:id/lyrics — paroles et moment de chaque syllabe (relit le .txt) : `{ data: { bpm, gap, relati…
+    - getSong() :148 — GET /api/songs/:id — détail complet d'une chanson (relit son .txt).
+    - editHeaders() :197 — PATCH /api/songs/:id/headers — modifie des en-têtes (EDITION, TAGS, CREATOR).
+    - convertToUtf8() :240 — POST /api/songs/:id/convert-utf8 — convertit le fichier en UTF-8 sans BOM.
+    - repairText() :276 — POST /api/songs/:id/repair-text — répare les caractères mal encodés (« Ã© » → « é »).
+    - migrateFormat() :313 — POST /api/songs/:id/migrate-format — passage au format 1.1.0 (UTF-8 sans BOM).
+    - rescan() :342 — POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR.
+    - getCover() :366 — GET /api/songs/:id/cover — image de pochette d'une chanson.
+    - getBackground() :382 — GET /api/songs/:id/background — image de fond (#BACKGROUND), affichée par l'écran « Soirée » du Juke box quan…
+    - getAudio() :398 — GET /api/songs/:id/audio — fichier audio complet.
+    - getVideo() :414 — GET /api/songs/:id/video — fichier vidéo (lu sans le son par l'interface), requêtes partielles (Range) gérées…
 
 ### [src/controllers/usdxController.js](../src/controllers/usdxController.js)
 
@@ -1115,11 +1118,12 @@ Accès à l'API du serveur.
 - **undoRename()** :929 — Annule un renommage.
 - **rescanCatalog()** :935 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
 - **videoUrl()** :942 — URL du fichier vidéo d'une chanson.
-- **audioUrl()** :953 — URL du fichier audio d'une chanson.
-- **coverPreviewUrl()** :962 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :972 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :985 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :993 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **backgroundUrl()** :953 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+- **audioUrl()** :963 — URL du fichier audio d'une chanson.
+- **coverPreviewUrl()** :972 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :982 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :995 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :1003 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1458,6 +1462,91 @@ Cœur de l'internationalisation : fonctions pures, sans DOM ni réseau.
 - **translate()** :99 — Traduit une clé.
 - **flattenKeys()** :120 — Liste toutes les clés finales d'un arbre (« status.ok », « songs.count.one »…).
 
+### [public/js/jukebox.js](../public/js/jukebox.js)
+
+Juke box : enchaîne les chansons d'une liste sur le lecteur unique de la page.
+
+- **PAUSE_BETWEEN_SONGS_MS** :10 — Pause entre deux chansons, après le fondu de fin (ms).
+- **createJukebox()** :46
+  - getState() :57
+  - emit() :62
+  - clearTimer() :64
+  - stop() :69
+  - playCurrent() :77 — Lit la chanson en cours ; une chanson absente du catalogue compte comme un échec.
+  - goNext() :99
+  - isCurrent() :110 — La notification concerne-t-elle la chanson en cours du Juke box ?
+    - start() :117 — Démarre (ou redémarre) le Juke box ; une liste vide ne démarre rien.
+    - previous() :135 — Début de la chanson en cours si elle joue depuis un moment, sinon la précédente.
+    - setMode() :153 — Aperçus ou chansons complètes : appliqué à partir de la chanson suivante.
+    - setPresentation() :159
+    - handleEnded() :168 — Le lecteur a fini la chanson : pause, puis la suivante.
+    - handleFailed() :180 — Le lecteur n'a pas pu lire la chanson : la suivante tout de suite, ou arrêt si plus rien ne se lit.
+
+### [public/js/jukeboxCore.js](../public/js/jukeboxCore.js)
+
+Logique pure du Juke box (sans DOM, testée dans test/public/) : file d'attente, volume ReplayGain, choix du f…
+
+- **REPLAYGAIN_HEADROOM_DB** :11 — Marge de volume (dB) : laisse de la place pour remonter les chansons trop douces.
+- **RESTART_THRESHOLD_S** :13 — Au-delà de ce temps de lecture (s), « précédent » revient au début de la chanson.
+- **CARD_DURATION_S** :15 — Durée d'affichage de la carte (pochette, titre…) au début d'une chanson avec vidéo (s).
+- **shuffled()** :48 — Copie mélangée d'une liste (Fisher-Yates) ; l'original n'est pas modifié.
+- **createJukeboxQueue()** :63 — Crée la file d'attente : ordre donné ou mélangé, avec ou sans retour au début.
+  - arrange() :64
+  - current() :70
+    - advance() :75
+    - back() :87
+    - noteFailure() :92
+    - notePlaying() :95
+- **replayGainFactor()** :108 — Coefficient de volume (0 à 1) d'après le ReplayGain de la piste.
+- **previousAction()** :120 — Effet du bouton « précédent » : revenir au début de la chanson en cours, ou à la précédente.
+- **cardPhase()** :131 — Affichage de la carte : en grand au début d'une chanson avec vidéo, puis rappel discret ; toujours en grand s…
+- **backdropKind()** :141 — Ce qui remplit l'écran : la vidéo si le navigateur sait la lire, sinon l'image de fond, sinon la pochette, si…
+- **metaParts()** :153 — Informations de la carte, telles qu'elles sont dans le fichier : année, genres, langues.
+- **bandLines()** :168 — Lignes du bandeau : la phrase en cours et la suivante.
+
+### [public/js/jukeboxDialog.js](../public/js/jukeboxDialog.js)
+
+Fenêtre de lancement du Juke box : quoi jouer (liste affichée ou playlist), aperçus ou chansons complètes, or…
+
+- **createJukeboxDialog()** :20
+  - part() :23
+  - radioValue() :31
+  - isChecked() :33
+  - selectedIds() :37 — Chansons de la source choisie.
+  - renderPlaylists() :43 — Liste des playlists (le choix en cours est gardé s'il existe encore).
+  - render() :61
+    - open() :90 — Ouvre la fenêtre avec la liste affichée et les playlists à jour.
+    - refresh() :101 — Retraduit la fenêtre (changement de langue).
+
+### [public/js/jukeboxScreen.js](../public/js/jukeboxScreen.js)
+
+Écran « Soirée » du Juke box, en plein écran : vidéo (ou fond [BG], ou pochette), carte de la chanson qui s'e…
+
+- CONTROLS_HIDE_MS :16 — Commandes et curseur masqués après ce délai sans mouvement de souris (ms).
+- PLACEHOLDER_COVER :17
+- META_SEPARATOR :19 — Séparateur des informations de la carte (année · genre · langue).
+- **createJukeboxScreen()** :35
+  - part() :40
+  - keepAwake() :64 — Empêche la mise en veille de l'écran (API absente ou refusée : sans conséquence).
+  - releaseWakeLock() :72
+  - showControls() :78 — Montre les commandes et le curseur, puis les masque après un moment d'inactivité.
+  - setImage() :88
+  - renderCard() :93 — Carte et rappel : pochette, artiste, titre, informations (telles que dans le fichier).
+  - renderBackdrop() :107 — Fond : vidéo lisible, sinon image [BG], sinon pochette agrandie, sinon noir.
+  - loadLyrics() :128 — Paroles de la chanson ; en cas d'erreur, pas de bandeau.
+  - showSong() :138
+  - renderLine() :154 — Une phrase, une syllabe par <span> (texte tel qu'écrit : espaces compris).
+  - renderBand() :167
+  - syncVideo() :189 — Cale la vidéo sur la musique (#VIDEOGAP), et la met en pause avec elle.
+  - tick() :203 — Suivi image par image : paroles, vidéo, carte, progression.
+  - renderCounter() :216
+  - renderToggle() :225
+  - close() :234
+  - exit() :251 — Quitte l'écran : le Juke box continue dans la barre de lecture.
+    - open() :298 — Passe en plein écran.
+    - render() :317 — Suit le lecteur et le Juke box ; le Juke box arrêté ferme l'écran.
+    - refresh() :331 — Retraduit les textes (changement de langue).
+
 ### [public/js/languageSelector.js](../public/js/languageSelector.js)
 
 Choix de la langue dans le menu principal (Paramètres) : une entrée par langue, avec son drapeau, la langue e…
@@ -1510,57 +1599,65 @@ Fenêtre « Paroles » : toutes les phrases de la chanson, et pendant la lecture
 
 Point d'entrée du navigateur : assemble i18n, état du serveur, filtres et grille.
 
-- byId() :62
-- ROLE_ORDER :82 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
-- renderPlayerBar() :88 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
-  - onChange() :96
-  - onToggle() :104
-  - onToggleVideo() :111
-  - onPreview() :122
-  - onInfo() :126
-  - onPlaylists() :130
-  - onChanged() :143
-  - onCreated() :148
-    - onChange() :157
-    - onCreate() :173
-    - getOptionAlert() :184 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
-    - onOptionAlert() :190
-- hasWriteAccess() :202 — Niveau écriture (ou admin) ?
-- allPlaylistAction() :219
-    - run() :242
-- errorCodeOf() :281 — Code d'erreur traduisible d'une exception.
-- renderStatus() :286 — Affiche l'état du serveur dans la langue courante.
-- syncUrl() :303 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
-- applyFilters() :309 — Filtre, trie et affiche les chansons.
-- checkServer() :336
-- loadCatalog() :347
-- loadUltrastar() :373 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
-  - lineKey() :390
-- logAndNull() :414
-- loadPlaylists() :423 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
-- linkSongsToPlaylists() :439 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
-- renderPlaylistAlert() :454 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
-- playlistProblems() :472 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
-- renderMenuAlert() :477 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
-    - onChanged() :489
-    - onCreated() :494
-- playlistCovers() :506 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
-- imageUrlFor() :521 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
-- imageKey() :531 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
-    - onSongUpdated() :546
-    - onRenamed() :566
-  - onCreated() :578
-  - onSongUpdated() :594
-  - onClosed() :608
-- suggestionsFor() :618 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
-    - getSongLabel() :661
-    - onOpenSong() :665
-  - onOpenSong() :687
-  - onEdit() :692
-  - onClosed() :711
-  - onOpenSong() :722
-- loadFacetImages() :771 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
-- init() :782
+- byId() :65
+- ROLE_ORDER :85 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
+- renderPlayerBar() :91 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
+  - onChange() :103
+  - onChange() :119
+  - onToggle() :130
+  - onExit() :134
+- stopPlayback() :143 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
+- previewSong() :152 — Aperçu d'une chanson (vignette, fiche).
+  - onToggle() :158
+  - onModeToggle() :165
+  - onFullscreen() :168
+  - onToggleVideo() :175
+  - onPreview() :186
+  - onInfo() :190
+  - onPlaylists() :194
+  - onChanged() :207
+  - onCreated() :212
+    - onChange() :221
+    - onCreate() :237
+    - getOptionAlert() :248 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    - onOptionAlert() :254
+- hasWriteAccess() :266 — Niveau écriture (ou admin) ?
+- allPlaylistAction() :283
+    - run() :306
+- errorCodeOf() :347 — Code d'erreur traduisible d'une exception.
+- renderStatus() :352 — Affiche l'état du serveur dans la langue courante.
+- syncUrl() :369 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
+- applyFilters() :375 — Filtre, trie et affiche les chansons.
+- checkServer() :403
+- loadCatalog() :414
+- loadUltrastar() :440 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
+  - lineKey() :457
+- logAndNull() :481
+- loadPlaylists() :490 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
+- linkSongsToPlaylists() :506 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
+- renderPlaylistAlert() :521 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
+- playlistProblems() :539 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+- renderMenuAlert() :544 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
+    - onChanged() :556
+    - onCreated() :561
+- playlistCovers() :573 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
+- imageUrlFor() :588 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
+- imageKey() :598 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
+    - onSongUpdated() :613
+    - onRenamed() :633
+  - onCreated() :645
+  - onStart() :660
+  - onSongUpdated() :673
+  - onClosed() :687
+- suggestionsFor() :697 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
+    - getSongLabel() :740
+    - onOpenSong() :744
+  - onOpenSong() :766
+  - onEdit() :771
+  - onClosed() :790
+  - onOpenSong() :801
+- loadFacetImages() :850 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
+- init() :861
 
 ### [public/js/musicBrainzPanel.js](../public/js/musicBrainzPanel.js)
 
@@ -1608,11 +1705,12 @@ Aperçu d'un modèle de nommage dans les préférences (sans DOM, testé dans te
 Barre de lecture en bas de l'écran (affichée seulement pendant une preview).
 
 - PLACEHOLDER_COVER :10
-- **createPlayerBar()** :23
-  - canSeek() :48
-  - pointerPosition() :54
-  - renderPosition() :58 — Affiche la position (réelle, ou celle du glisser en cours).
-    - render() :129
+- **createPlayerBar()** :28
+  - canSeek() :66
+  - pointerPosition() :72
+  - renderPosition() :76 — Affiche la position (réelle, ou celle du glisser en cours).
+  - renderJukebox() :157 — Commandes du Juke box : visibles seulement quand il tourne.
+    - render() :179
 
 ### [public/js/playlistCovers.js](../public/js/playlistCovers.js)
 
@@ -1728,17 +1826,20 @@ Calculs de la preview audio : fonctions pures, testables sans navigateur.
 
 Lecteur de preview : un seul élément <audio> pour toute la page.
 
-- VOLUME_KEY :10
-- DEFAULT_VOLUME :11
-- readVolume() :28
-- **createPreviewPlayer()** :44
-  - update() :60
-  - stop() :65
-  - play() :82
-    - toggle() :140 — Lance la preview, ou met en pause / reprend si c'est déjà cette chanson.
-    - seek() :157 — Se déplace dans la chanson : un nouvel extrait de 30 s démarre à cette position.
-    - setVolume() :170
-    - getState() :182
+- VOLUME_KEY :11
+- DEFAULT_VOLUME :12
+- readVolume() :31
+- **createPreviewPlayer()** :49
+  - update() :68
+  - applyVolume() :74 — Volume réel : réglage de l'utilisateur × ReplayGain × fondu de fin.
+  - stop() :78
+  - finish() :95 — Fin naturelle de l'extrait ou de la chanson : arrêt, puis signalement (une seule fois).
+  - fail() :103 — Échec de lecture : état « erreur », signalé une seule fois par chanson.
+  - play() :114
+    - toggle() :178 — Lance la preview, ou met en pause / reprend si c'est déjà cette chanson.
+    - seek() :203 — Se déplace dans la chanson.
+    - setVolume() :219
+    - getState() :239
 
 ### [public/js/renameDialog.js](../public/js/renameDialog.js)
 
