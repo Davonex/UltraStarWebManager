@@ -303,7 +303,12 @@
                 <span data-i18n="filters.videos">Videos</span>
               </label>
             </div>
-            <p id="results-count" class="small text-body-secondary mb-0 ms-auto" aria-live="polite"></p>
+            <!-- Juke box : enchaîne la liste affichée ou une playlist (public/js/jukeboxDialog.js) -->
+            <button id="jukebox-button" type="button" class="facet-chip ms-auto">
+              <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#vinyl" /></svg>
+              <span data-i18n="jukebox.open">Juke box</span>
+            </button>
+            <p id="results-count" class="small text-body-secondary mb-0" aria-live="polite"></p>
             <button
               id="rescan-button"
               type="button"
@@ -490,6 +495,79 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Cancel</button>
             <button type="submit" class="btn btn-primary" data-part="submit" data-i18n="playlists.create">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lancement du Juke box (public/js/jukeboxDialog.js) -->
+    <div
+      id="jukebox-modal"
+      class="modal fade"
+      role="dialog"
+      tabindex="-1"
+      aria-labelledby="jukebox-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <form class="modal-content" novalidate>
+          <div class="modal-header">
+            <h2 id="jukebox-title" class="modal-title h5" data-i18n="jukebox.title">Juke box</h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="common.close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6" data-i18n="jukebox.source">What to play</legend>
+              <div class="form-check">
+                <input id="jukebox-source-visible" class="form-check-input" type="radio" name="source" value="visible" checked />
+                <label class="form-check-label" for="jukebox-source-visible" data-part="visible-label">Songs shown</label>
+              </div>
+              <div class="form-check" data-part="playlist-choice">
+                <input id="jukebox-source-playlist" class="form-check-input" type="radio" name="source" value="playlist" />
+                <label class="form-check-label" for="jukebox-source-playlist" data-i18n="jukebox.sourcePlaylist">Playlist</label>
+                <select class="form-select form-select-sm mt-1" name="playlist" aria-label="Playlist" data-i18n-aria-label="jukebox.sourcePlaylist"></select>
+              </div>
+            </fieldset>
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6" data-i18n="jukebox.mode">Play</legend>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-mode-preview" class="form-check-input" type="radio" name="mode" value="preview" checked />
+                <label class="form-check-label" for="jukebox-mode-preview" data-i18n="jukebox.modePreview">Previews (30 s)</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-mode-full" class="form-check-input" type="radio" name="mode" value="full" />
+                <label class="form-check-label" for="jukebox-mode-full" data-i18n="jukebox.modeFull">Full songs</label>
+              </div>
+            </fieldset>
+            <div class="form-check form-switch">
+              <input id="jukebox-shuffle" class="form-check-input" type="checkbox" name="shuffle" />
+              <label class="form-check-label" for="jukebox-shuffle" data-i18n="jukebox.shuffle">Shuffle</label>
+            </div>
+            <div class="form-check form-switch mb-3">
+              <input id="jukebox-loop" class="form-check-input" type="checkbox" name="loop" checked />
+              <label class="form-check-label" for="jukebox-loop" data-i18n="jukebox.loop">Start again at the end</label>
+            </div>
+            <fieldset>
+              <legend class="form-label fs-6" data-i18n="jukebox.presentation">Display</legend>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-presentation-screen" class="form-check-input" type="radio" name="presentation" value="screen" checked />
+                <label class="form-check-label" for="jukebox-presentation-screen" data-i18n="jukebox.presentationScreen">Full screen (party)</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input id="jukebox-presentation-bar" class="form-check-input" type="radio" name="presentation" value="bar" />
+                <label class="form-check-label" for="jukebox-presentation-bar" data-i18n="jukebox.presentationBar">Player bar</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" data-part="start" data-i18n="jukebox.start">Start</button>
           </div>
         </form>
       </div>

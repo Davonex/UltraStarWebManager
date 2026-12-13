@@ -213,7 +213,25 @@
     "modePreviewShort": "Preview",
     "modeFullShort": "Song",
     "modeNextPreview": "Next songs: previews",
-    "modeNextFull": "Next songs: full songs"
+    "modeNextFull": "Next songs: full songs",
+    "open": "Juke box",
+    "title": "Juke box",
+    "source": "What to play",
+    "sourceVisible": {
+      "one": "Songs shown ({count} song)",
+      "other": "Songs shown ({count} songs)"
+    },
+    "sourcePlaylist": "Playlist",
+    "playlistOption": "{name} ({total})",
+    "mode": "Play",
+    "modePreview": "Previews (30 s)",
+    "modeFull": "Full songs",
+    "shuffle": "Shuffle",
+    "loop": "Start again at the end",
+    "presentation": "Display",
+    "presentationScreen": "Full screen (party)",
+    "presentationBar": "Player bar",
+    "start": "Start"
   },
   "common": {
     "cancel": "Cancel",

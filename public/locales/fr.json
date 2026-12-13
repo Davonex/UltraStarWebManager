@@ -213,7 +213,25 @@
     "modePreviewShort": "Aperçu",
     "modeFullShort": "Chanson",
     "modeNextPreview": "Chansons suivantes : aperçus",
-    "modeNextFull": "Chansons suivantes : complètes"
+    "modeNextFull": "Chansons suivantes : complètes",
+    "open": "Juke box",
+    "title": "Juke box",
+    "source": "Que jouer ?",
+    "sourceVisible": {
+      "one": "Liste affichée ({count} chanson)",
+      "other": "Liste affichée ({count} chansons)"
+    },
+    "sourcePlaylist": "Playlist",
+    "playlistOption": "{name} ({total})",
+    "mode": "Lecture",
+    "modePreview": "Aperçus (30 s)",
+    "modeFull": "Chansons complètes",
+    "shuffle": "Ordre aléatoire",
+    "loop": "Recommencer à la fin",
+    "presentation": "Affichage",
+    "presentationScreen": "Plein écran (soirée)",
+    "presentationBar": "Barre de lecture",
+    "start": "Démarrer"
   },
   "common": {
     "cancel": "Annuler",

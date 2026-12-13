@@ -32,6 +32,7 @@ import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { createJukebox } from './jukebox.js';
+import { createJukeboxDialog } from './jukeboxDialog.js';
 import { initLanguageMenu } from './languageSelector.js';
 import { createLyricsView } from './lyricsView.js';
 import { createPlayerBar } from './playerBar.js';
@@ -297,6 +298,8 @@ const state = {
   /** @type {'connecting' | 'ok' | 'error'} */ server: 'connecting',
   /** @type {string | null} */ version: null,
   /** @type {Song[]} */ songs: [],
+  /** Chansons de la liste affichée, dans l'ordre (source « liste affichée » du Juke box). */
+  /** @type {string[]} */ visibleIds: [],
   /** @type {string | null} */ catalogError: null,
   criteria: defaultCriteria(),
   /** @type {import('./api.js').Role | null} */ role: null,
@@ -359,6 +362,7 @@ function applyFilters() {
     getLanguage(),
   );
   grid.render(visible);
+  state.visibleIds = visible.map((song) => song.id);
   resultsCount.textContent = t('songs.shown', {
     count: visible.length,
     total: state.songs.length,
@@ -625,6 +629,14 @@ byId('facet-modal').addEventListener('hidden.bs.modal', () => {
   allPlaylist.plan = null;
 });
 
+/** Fenêtre de lancement du Juke box (bouton à côté du nombre de chansons). */
+const jukeboxDialog = createJukeboxDialog(byId('jukebox-modal'), {
+  getPlaylists: () => state.playlists,
+  getVisibleIds: () => state.visibleIds,
+  onStart: (options) => jukebox.start(options),
+});
+byId('jukebox-button').addEventListener('click', () => jukeboxDialog.open());
+
 /** Paroles synchronisées : à la fermeture, retour à la fiche de la chanson. */
 const lyricsView = createLyricsView({
   modal: byId('lyrics-modal'),
@@ -833,6 +845,7 @@ async function init() {
     bulkDuplicatesTool.refresh();
     bulkRenameTool.refresh();
     lyricsView.refresh();
+    jukeboxDialog.refresh();
     bulkVideoTool.refresh();
     bulkAudioTool.refresh();
     bulkMp3Tool.refresh();
