@@ -231,7 +231,9 @@
     "presentation": "Affichage",
     "presentationScreen": "Plein écran (soirée)",
     "presentationBar": "Barre de lecture",
-    "start": "Démarrer"
+    "start": "Démarrer",
+    "exit": "Quitter le plein écran",
+    "screenCounter": "{mode} · {index} / {total}"
   },
   "common": {
     "cancel": "Annuler",

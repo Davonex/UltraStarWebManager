@@ -33,6 +33,7 @@ import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
 import { createJukebox } from './jukebox.js';
 import { createJukeboxDialog } from './jukeboxDialog.js';
+import { createJukeboxScreen } from './jukeboxScreen.js';
 import { initLanguageMenu } from './languageSelector.js';
 import { createLyricsView } from './lyricsView.js';
 import { createPlayerBar } from './playerBar.js';
@@ -101,7 +102,9 @@ function renderPlayerBar(playerState) {
 const player = createPreviewPlayer(/** @type {HTMLAudioElement} */ (byId('preview-player')), {
   onChange(playerState) {
     grid.setPlayback(playerState.song?.id ?? null, playerState.status);
-    videoPanel.sync(playerState);
+    // Écran « Soirée » ouvert : la vidéo de la barre est déchargée (pas de double lecture).
+    videoPanel.sync(jukeboxScreen.isOpen() ? { ...playerState, song: null } : playerState);
+    jukeboxScreen.render(playerState, jukebox.getState());
     renderPlayerBar(playerState);
   },
   // Le Juke box enchaîne : fin d'une chanson → pause puis suivante ; échec → suivante.
@@ -113,7 +116,27 @@ const player = createPreviewPlayer(/** @type {HTMLAudioElement} */ (byId('previe
 const jukebox = createJukebox({
   player,
   getSong: (id) => state.songs.find((s) => s.id === id),
-  onChange: () => renderPlayerBar(player.getState()),
+  onChange(jukeboxState) {
+    renderPlayerBar(player.getState());
+    jukeboxScreen.render(player.getState(), jukeboxState);
+  },
+});
+
+/** Écran « Soirée » du Juke box (plein écran). */
+const jukeboxScreen = createJukeboxScreen(byId('jukebox-screen'), {
+  getCurrentTime: () => player.currentTime(),
+  onPrevious: () => jukebox.previous(),
+  onNext: () => jukebox.next(),
+  onToggle() {
+    const { song } = player.getState();
+    if (song) player.toggle(song);
+  },
+  onExit() {
+    // Sortie du plein écran : le Juke box continue dans la barre de lecture.
+    if (jukebox.isActive()) jukebox.setPresentation('bar');
+    renderPlayerBar(player.getState());
+    videoPanel.sync(player.getState());
+  },
 });
 
 /** Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours. */
@@ -143,8 +166,9 @@ const playerBar = createPlayerBar(byId('player-bar'), {
     jukebox.setMode(jukebox.getState().mode === 'full' ? 'preview' : 'full');
   },
   onFullscreen() {
-    // Branché sur l'écran « Soirée » à la tâche suivante.
+    jukeboxScreen.open();
     jukebox.setPresentation('screen');
+    videoPanel.sync({ ...player.getState(), song: null });
   },
   onVolume: (volume) => player.setVolume(volume),
   onSeek: (seconds) => player.seek(seconds),
@@ -633,7 +657,11 @@ byId('facet-modal').addEventListener('hidden.bs.modal', () => {
 const jukeboxDialog = createJukeboxDialog(byId('jukebox-modal'), {
   getPlaylists: () => state.playlists,
   getVisibleIds: () => state.visibleIds,
-  onStart: (options) => jukebox.start(options),
+  onStart(options) {
+    // Plein écran demandé tout de suite : le navigateur l'exige pendant le clic.
+    if (options.presentation === 'screen') jukeboxScreen.open();
+    jukebox.start(options);
+  },
 });
 byId('jukebox-button').addEventListener('click', () => jukeboxDialog.open());
 
@@ -846,6 +874,7 @@ async function init() {
     bulkRenameTool.refresh();
     lyricsView.refresh();
     jukeboxDialog.refresh();
+    jukeboxScreen.refresh();
     bulkVideoTool.refresh();
     bulkAudioTool.refresh();
     bulkMp3Tool.refresh();
@@ -867,6 +896,7 @@ async function init() {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.target instanceof HTMLInputElement) return;
     if (document.body.classList.contains('modal-open')) return; // Échap ferme d'abord la fenêtre ouverte
+    if (jukeboxScreen.isOpen()) return; // Échap quitte le plein écran, le Juke box continue
     stopPlayback();
   });
   renderPlayerBar(player.getState());

@@ -231,7 +231,9 @@
     "presentation": "Display",
     "presentationScreen": "Full screen (party)",
     "presentationBar": "Player bar",
-    "start": "Start"
+    "start": "Start",
+    "exit": "Exit full screen",
+    "screenCounter": "{mode} · {index} / {total}"
   },
   "common": {
     "cancel": "Cancel",
