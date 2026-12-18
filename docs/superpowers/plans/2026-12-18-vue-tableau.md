@@ -49,7 +49,7 @@ en-têtes sur le critère `sort` existant.
 
 ---
 
-### Tâche 1 : logique pure `songViewCore.js`
+### Task 1: logique pure `songViewCore.js`
 
 **Files :**
 - Create : `public/js/songViewCore.js`
@@ -128,7 +128,7 @@ git add -- public/js/songViewCore.js test/public/songViewCore.test.js
 git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têtes)" -- public/js/songViewCore.js test/public/songViewCore.test.js
 ```
 
-### Tâche 2 : mode tableau dans `songGrid.js` (HTML, CSS, traductions)
+### Task 2: mode tableau dans `songGrid.js` (HTML, CSS, traductions)
 
 **Files :**
 - Modify : `public/index.html` (tableau sous `#song-grid`, modèle de ligne)
@@ -216,7 +216,7 @@ Expected : tout passe, y compris `locales.test.js`.
 git commit -m "feat: vue tableau des chansons (lignes alternées, mêmes infos que les vignettes)" -- public/index.html public/js/songGrid.js public/js/main.js public/css/app.css public/locales/en.json public/locales/fr.json
 ```
 
-### Tâche 3 : bouton de bascule et tri par en-têtes
+### Task 3: bouton de bascule et tri par en-têtes
 
 **Files :**
 - Modify : `public/index.html` (bascule dans `.results-toolbar`, juste après le menu Tri)
