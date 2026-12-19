@@ -16,6 +16,8 @@ framework, aucune étape de build).
 - **Grille des chansons** avec pochettes : artiste, titre et année en haut de chaque pochette,
   icônes rondes pour les vidéos, les avertissements (icône outils) et les duos, et boutons pour la
   fenêtre Info et les playlists.
+- **Vue tableau** : les mêmes chansons en liste à lignes alternées (mini-pochette, artiste, titre,
+  année, icônes, actions), triées d'un clic sur les en-têtes de colonnes ; le choix est mémorisé.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
   accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
@@ -24,12 +26,15 @@ framework, aucune étape de build).
 - **Extrait audio** : 30 secondes à partir de `#PREVIEWSTART` (ou du medley, ou de 30 % de la
   chanson), avec fondu, barre de progression cliquable et volume mémorisé.
 - **Vidéo muette** synchronisée avec l'extrait, décalée de `#VIDEOGAP` comme UltraStar Deluxe.
+- **Juke box** : enchaîne une playlist ou les chansons affichées, en extraits ou en chansons
+  complètes, à volume homogène (ReplayGain) ; affichage **Soirée** en plein écran (vidéo, carte de
+  la chanson, paroles) ou barre de lecture pour vérifier une playlist à l'oreille.
 - **Vérification et conversion vidéo** : format, codec et résolution dans la fenêtre Info ; un
   avertissement pour toute vidéo qui n'est pas en MP4 H.264 ou dépasse 1080p, avec conversion en
   un clic (niveau écriture, ffmpeg nécessaire).
 - **Fenêtre Info** d'une chanson (niveau écriture : un bouton à côté du dossier copie son chemin
   complet dans le presse-papiers) : informations, synchronisation, version du format, fichiers
-  présents ou absents, **ReplayGain** du fichier audio, statistiques, avertissements et tous les
+  présents ou absents (dont les pistes `#VOCALS` et `#INSTRUMENTAL`), **ReplayGain** du fichier audio, statistiques, avertissements et tous les
   autres en-têtes du `.txt`.
 - **Contrôle des fichiers** : chaque chanson liste ses problèmes (en-têtes ou fichiers manquants,
   année, langue ou édition absente — `#EDITION` sert au tri dans UltraStar Deluxe —, ligne de fin
@@ -63,6 +68,8 @@ framework, aucune étape de build).
   mode relatif laissés de côté), avec la liste des changements de chaque fichier. Cet onglet
   n'apparaît que si l'avertissement **Format antérieur à 1.1** est activé dans Préférences ›
   Avertissements (désactivé par défaut). UltraStar World Party refuse les fichiers 1.1.0.
+  **Fusion des `.txt` instrumentaux** : une copie « instru » aux mêmes notes que le `.txt` normal
+  devient son en-tête `#INSTRUMENTAL`. Chaque outil a son aide dans une bulle **?**.
 - **Réparation des playlists** (niveau écriture, Corrections en masse › _Playlists_, ou le petit bouton
   rond outils sur la vignette d'une playlist dans le filtre Playlists, quand elle a des lignes sans chanson) : pour chaque ligne cassée,
   les chansons les plus proches sont proposées avec un score de ressemblance (accents,
@@ -172,8 +179,9 @@ connexion / déconnexion. Un point rouge sur le menu signale un serveur injoigna
 **Filtres** — Les puces ouvrent une fenêtre de tuiles (toucher pour choisir plusieurs valeurs).
 Plusieurs valeurs d'une même puce se combinent avec OU, des puces différentes avec ET : _French OU
 English, ET années 1990_. **Duos** et **Avertissements** s'activent ou se désactivent ;
-**Réinitialiser** efface tout sauf le tri. À côté du menu de tri : l'interrupteur **Vidéos** et le
-bouton **Actualiser** (niveau écriture).
+**Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule **Vignettes |
+Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton **Actualiser** (niveau
+écriture).
 **Tri** : artiste, titre, année, **Ajoutées récemment** (date de création du dossier : un dossier
 copié prend la date de la copie, même si ses fichiers gardent leurs anciennes dates), **Modifiées
 récemment** (dernière modification du `.txt`, y compris par cet outil) ou **Les plus chantées**
@@ -209,10 +217,38 @@ pas `.avi`, `.mkv`, `.mpg` ni l'ancien MPEG-4 Part 2 : pas de vidéo pour ces ch
 
 ![Une chanson en lecture : vidéo sans le son au-dessus de la barre de lecture, pochette jouée encadrée](img/Video.png)
 
+**Vue tableau** — La bascule **Vignettes | Tableau** à côté du menu de tri affiche les mêmes
+chansons dans un tableau à lignes alternées : bouton de lecture, mini-pochette, artiste, titre,
+année, icônes vidéo / avertissements / duo et boutons Info et playlists. Cliquer sur l'en-tête
+**Artiste**, **Titre** ou **Année** trie la liste (le menu de tri et l'adresse suivent) ; les autres
+tris restent dans le menu. Les filtres, le chargement par pages et la chanson en lecture sont
+conservés au changement de vue. Le choix est retenu par le navigateur. Sur téléphone, la colonne
+Année est masquée.
+
+**Juke box** (niveau lecture) — Le bouton **Juke box** enchaîne les chansons sans que personne ne
+touche à rien. Choisir quoi jouer (les **chansons affichées**, après filtres et dans l'ordre du tri,
+ou une **playlist** dans son ordre), **extraits** (30 s) ou **chansons complètes**, **aléatoire**,
+**recommencer à la fin**, et l'affichage :
+
+- **Plein écran (soirée)**, pour une télé branchée sur le PC : la vidéo en plein écran, sans le son
+  et calée sur la musique (`#VIDEOGAP`), avec une carte (pochette, artiste, titre, année, genre,
+  langue) les premières secondes, puis un petit rappel ; sans vidéo lisible, le fond `[BG]` ou la
+  pochette, avec la carte affichée tout du long. Les paroles défilent en bas (phrase en cours,
+  syllabe chantée en couleur, phrase suivante ; une couleur par chanteur dans un duo). Les commandes
+  et le curseur se masquent après quelques secondes ; l'écran reste allumé.
+- **Barre de lecture**, pour vérifier une playlist à l'oreille en travaillant dans une autre
+  fenêtre : boutons précédent / suivant et position (`7 / 42`) ajoutés à la barre habituelle.
+
+Le volume est homogénéisé avec le ReplayGain des chansons (une chanson sans tag est lue comme à
+0 dB). Une chanson illisible est sautée sans message. Touches : `Espace` lecture / pause, `←` / `→`
+précédente / suivante, `Échap` quitte le plein écran (le Juke box continue dans la barre). Lancer
+l'extrait d'une pochette ou ouvrir la fenêtre Paroles arrête le Juke box. Rien n'est jamais écrit.
+
 **Fenêtre Info** — Le bouton **(i)** en bas à gauche d'une pochette ouvre une fenêtre, relue dans
 le `.txt` à chaque ouverture : informations (langues, éditions, tags avec leurs images, année,
 créateur, chanteurs d'un duo), synchronisation (BPM, GAP, VIDEOGAP, début de l'extrait, medley,
-START/END), fichiers (✔ présent, ✘ absent) et version du format, statistiques (notes, phrases),
+START/END), fichiers (✔ présent, ✘ absent ; aussi les pistes `#VOCALS` et `#INSTRUMENTAL` quand le
+`.txt` les déclare) et version du format, statistiques (notes, phrases),
 avertissements et tous les autres en-têtes.
 
 ![Fenêtre Info : pochette, badges année, duo, vidéo et avertissements, puis les informations modifiables](img/Infos.png)
@@ -264,7 +300,11 @@ une requête par seconde au plus, réponses en cache).
 choix **MusicBrainz | Discogs** (le dernier choix est retenu par le navigateur). Discogs décrit des
 disques : la chanson est cherchée dans les listes de titres des **masters** (un master regroupe
 toutes les éditions d'un disque et porte l'année de **première sortie**, la bonne pour `#YEAR`),
-puis des éditions. Valeurs proposées : l'artiste tel qu'il est crédité (sans les numéros
+puis des éditions. Discogs enregistre les titres de pistes sans apostrophe : elles sont donc retirées
+de la recherche (`I'm Looking Through You` est cherché comme `Im Looking Through You`). Les disques
+pirates (« Unofficial Release ») passent en dernier, et une recherche qui ne trouve que des pirates
+continue avec les recherches plus larges. Les disques qui portent le nom de la chanson (singles)
+passent en tête. Valeurs proposées : l'artiste tel qu'il est crédité (sans les numéros
 d'homonymes comme `Sloane (2)`), le titre exact de la piste, l'année, et les **styles puis
 genres** du disque pour `#GENRE`. Discogs ne donne pas la langue : utiliser MusicBrainz pour
 `#LANGUAGE`. Créer un jeton personnel sur discogs.com › Settings › Developers › _Generate new
@@ -445,6 +485,10 @@ Outils (un onglet chacun) :
   exemplaires côte à côte et recommande celui à garder (audio présent, dossier normal, moins
   d'avertissements, partition plus complète…).
 - **Format 1.1.0** — visible quand l'avertissement correspondant est activé (voir plus haut).
+- **Instrumentaux** (admin) — quand un dossier contient un `.txt` normal et une copie « instru » aux
+  mêmes notes, le `.txt` normal reçoit `#INSTRUMENTAL` (l'audio instrumental) et le `.txt` instru
+  est copié dans les sauvegardes, puis supprimé ; les fichiers audio ne sont pas touchés.
+  `#INSTRUMENTAL` est une balise du format 1.1.0 : UltraStar World Party refuse ces fichiers.
 
 Un seul lot ffmpeg tourne à la fois.
 
