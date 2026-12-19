@@ -7,6 +7,7 @@ import {
   buildDiscogsSuggestion,
   cleanArtistName,
   DISCOGS_ID_PATTERN,
+  hasOfficialDisc,
   parseDiscogsSearch,
 } from '../../src/parsers/discogs.js';
 
@@ -20,6 +21,29 @@ describe('buildDiscogsSearches', () => {
     ]);
     // Artiste sans mot de liaison : pas de doublon.
     assert.equal(buildDiscogsSearches('Renaud', 'Mistral Gagnant').length, 3);
+  });
+
+  it('piste sans apostrophe : Discogs indexe « L’aventurier » comme « Laventurier »', () => {
+    const searches = buildDiscogsSearches('The Beatles', "I'm Looking Through You");
+    assert.deepEqual(searches[0], {
+      type: 'master',
+      artist: 'The Beatles',
+      track: 'Im Looking Through You',
+    });
+    assert.equal(buildDiscogsSearches('Indochine', 'L’aventurier')[0].track, 'Laventurier');
+    // Le texte libre garde le titre d'origine (Discogs y gère l'apostrophe).
+    assert.equal(searches.at(-1)?.q, "The Beatles I'm Looking Through You");
+  });
+});
+
+describe('hasOfficialDisc', () => {
+  it('faux si la réponse ne contient que des pirates (« Unofficial Release ») ou rien', () => {
+    const pirate = { type: 'master', id: 1, format: ['Vinyl', 'Unofficial Release'] };
+    assert.equal(hasOfficialDisc({ results: [pirate] }), false);
+    assert.equal(hasOfficialDisc({ results: [] }), false);
+    assert.equal(hasOfficialDisc(null), false);
+    assert.equal(hasOfficialDisc({ results: [pirate, { type: 'master', id: 2 }] }), true);
+    assert.equal(hasOfficialDisc({ results: [{ type: 'artist', id: 3 }] }), false);
   });
 });
 

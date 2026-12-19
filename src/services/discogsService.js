@@ -16,6 +16,7 @@ import {
   buildDiscogsSearches,
   buildDiscogsSuggestion,
   DISCOGS_ID_PATTERN,
+  hasOfficialDisc,
   parseDiscogsSearch,
 } from '../parsers/discogs.js';
 
@@ -130,20 +131,23 @@ export function createDiscogs({
 
     /**
      * Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson
-     * d'abord, pirates en dernier.
+     * d'abord, pirates en dernier. Les recherches s'enchaînent tant qu'aucun disque officiel
+     * n'est trouvé (une réponse de pirates seuls ne suffit pas) ; leurs résultats sont fusionnés.
      * @param {string} artist
      * @param {string} title
      * @returns {Promise<import('../parsers/discogs.js').DiscogsCandidate[]>}
      */
     async search(artist, title) {
-      /** @type {import('../parsers/discogs.js').DiscogsCandidate[]} */
-      let candidates = [];
+      /** @type {unknown[]} */
+      const results = [];
       for (const params of buildDiscogsSearches(artist, title)) {
         const query = new URLSearchParams({ ...params, per_page: String(SEARCH_PAGE_SIZE) });
-        candidates = parseDiscogsSearch(await get(`database/search?${query}`), title);
-        if (candidates.length > 0) break;
+        const json = await get(`database/search?${query}`);
+        if (Array.isArray(json?.results)) results.push(...json.results);
+        if (hasOfficialDisc(json)) break;
       }
-      return candidates.slice(0, MAX_CANDIDATES);
+      // Les doublons entre recherches sont retirés par parseDiscogsSearch.
+      return parseDiscogsSearch({ results }, title).slice(0, MAX_CANDIDATES);
     },
 
     /**

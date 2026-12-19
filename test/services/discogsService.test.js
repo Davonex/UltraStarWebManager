@@ -72,6 +72,43 @@ describe('createDiscogs', () => {
     assert.equal(calls.length, 2, 'seconde recherche : tout vient du cache');
   });
 
+  it('que des pirates : recherche suivante, résultats fusionnés et triés', async () => {
+    const pirate = {
+      type: 'master',
+      id: 1,
+      title: 'The Beatles - Sessions',
+      year: '1985',
+      format: ['Vinyl', 'Unofficial Release'],
+    };
+    const single = {
+      type: 'master',
+      id: 2,
+      title: "The Beatles - I'm Looking Through You",
+      year: '1966',
+      format: ['Vinyl', '7"', 'Single'],
+    };
+    /** @type {string[]} */
+    const urls = [];
+    /** @type {typeof fetch} */
+    const fetchImpl = async (input) => {
+      urls.push(String(input));
+      const results = urls.length === 1 ? [pirate] : [pirate, single];
+      return new Response(JSON.stringify({ results }));
+    };
+    const discogs = createDiscogs({
+      token: 'j',
+      fetch: fetchImpl,
+      minIntervalMs: 0,
+      logger: silent,
+    });
+    const candidates = await discogs.search('Beatles', "I'm Looking Through You");
+    assert.deepEqual(
+      candidates.map((c) => c.id),
+      ['master:2', 'master:1'],
+    );
+    assert.equal(urls.length, 2, 'arrêt dès qu’un disque officiel est trouvé');
+  });
+
   it('édition : année de son master ; identifiant invalide refusé', async () => {
     const fake = fakeFetch({
       'releases/5': {

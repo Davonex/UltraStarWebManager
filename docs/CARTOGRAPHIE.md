@@ -340,15 +340,18 @@ Réponses de l'API Discogs (https://www.discogs.com/developers), format JSON.
 
 - **DISCOGS_ID_PATTERN** :23 — Identifiant d'un résultat : « master:123 » ou « release:456 ».
 - MAX_GENRES :25 — Nombre maximal de genres + styles proposés.
-- **buildDiscogsSearches()** :43 — Recherches à essayer, de la plus précise à la plus large (paramètres de /database/search).
-- **cleanArtistName()** :68 — Nom d'artiste sans le numéro d'homonyme de Discogs : « Sloane (2) » → « Sloane ».
-- **artistCredit()** :78 — Artistes crédités d'un disque, avec leurs liaisons : « Peter & Sloane ».
-- yearOf() :93
-- readSearchResult() :102 — Disque d'un résultat de recherche, avant tri : « Artiste - Disque » coupé au premier « - ».
-- discIsTheSong() :124 — La chanson est-elle LE titre du disque (single « Cocaine », face A / face B « Wonderful Tonight / Cocaine ») …
-- **parseDiscogsSearch()** :143 — Résultats de /database/search, triés du plus utile au moins utile.
-  - rank() :151 — Clé de tri : plus petit = mieux classé.
-- **buildDiscogsSuggestion()** :193 — Valeurs proposées à partir d'un master ou d'une édition (/masters/:id, /releases/:id).
+- APOSTROPHES :27 — Apostrophes droites, typographiques, accents graves ou aigus utilisés comme apostrophe.
+- UNOFFICIAL_FORMAT :29 — Format Discogs d'un disque pirate.
+- **buildDiscogsSearches()** :52 — Recherches à essayer, de la plus précise à la plus large (paramètres de /database/search).
+- **hasOfficialDisc()** :79 — La réponse de /database/search contient-elle au moins un disque officiel (master ou édition qui n'est pas un …
+- **cleanArtistName()** :93 — Nom d'artiste sans le numéro d'homonyme de Discogs : « Sloane (2) » → « Sloane ».
+- **artistCredit()** :103 — Artistes crédités d'un disque, avec leurs liaisons : « Peter & Sloane ».
+- yearOf() :118
+- readSearchResult() :127 — Disque d'un résultat de recherche, avant tri : « Artiste - Disque » coupé au premier « - ».
+- discIsTheSong() :149 — La chanson est-elle LE titre du disque (single « Cocaine », face A / face B « Wonderful Tonight / Cocaine ») …
+- **parseDiscogsSearch()** :168 — Résultats de /database/search, triés du plus utile au moins utile.
+  - rank() :176 — Clé de tri : plus petit = mieux classé.
+- **buildDiscogsSuggestion()** :218 — Valeurs proposées à partir d'un master ou d'une édition (/masters/:id, /releases/:id).
 
 ### [src/parsers/formatMigration.js](../src/parsers/formatMigration.js)
 
@@ -744,18 +747,18 @@ Pochettes trouvées sur Discogs ou le Cover Art Archive (MusicBrainz) : - `previ
 
 Client de l'API Discogs (https://api.discogs.com), avec `fetch` intégré à Node (aucune dépendance).
 
-- API_ROOT :22
-- **MIN_INTERVAL_MS** :24 — Intervalle minimal entre deux requêtes (ms) : 60 par minute au plus.
-- TIMEOUT_MS :25
-- CACHE_SIZE :26
-- SEARCH_PAGE_SIZE :28 — Résultats demandés à Discogs (une seule requête), triés ici puis réduits à MAX_CANDIDATES.
-- MAX_CANDIDATES :30 — Propositions affichées.
-- **class DiscogsError** :33 — Erreur d'accès à Discogs (jeton absent ou refusé, réseau, limite de débit…).
-  - constructor() :40
-- **createDiscogs()** :56
-  - get() :74 — GET JSON sur l'API (file d'attente, cache).
-    - search() :138 — Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson d'abord, pirates en der…
-    - suggest() :155 — Valeurs proposées (artiste, titre, année, genres) pour un disque choisi.
+- API_ROOT :23
+- **MIN_INTERVAL_MS** :25 — Intervalle minimal entre deux requêtes (ms) : 60 par minute au plus.
+- TIMEOUT_MS :26
+- CACHE_SIZE :27
+- SEARCH_PAGE_SIZE :29 — Résultats demandés à Discogs (une seule requête), triés ici puis réduits à MAX_CANDIDATES.
+- MAX_CANDIDATES :31 — Propositions affichées.
+- **class DiscogsError** :34 — Erreur d'accès à Discogs (jeton absent ou refusé, réseau, limite de débit…).
+  - constructor() :41
+- **createDiscogs()** :57
+  - get() :75 — GET JSON sur l'API (file d'attente, cache).
+    - search() :140 — Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson d'abord, pirates en der…
+    - suggest() :159 — Valeurs proposées (artiste, titre, année, genres) pour un disque choisi.
 
 ### [src/services/facetImageService.js](../src/services/facetImageService.js)
 
@@ -2029,11 +2032,11 @@ Liste des chansons, en vignettes (cartes avec pochette) ou en tableau, affichée
   - showContainer() :273 — Montre la grille ou le tableau.
   - showMessage() :283
   - render() :296 — Affiche une nouvelle liste (repart du haut).
-    - setPlaylistButtons() :316 — Montre ou cache le bouton playlist des chansons (niveau écriture, playlists configurées).
-    - setView() :325 — Passe en vignettes ou en tableau et redessine la liste courante depuis le haut.
-    - setSort() :337 — Marque l'en-tête du tableau qui correspond au tri (flèche et aria-sort).
-    - setPlayback() :354 — Reflète l'état du lecteur sur les chansons affichées.
-    - showError() :365
+    - setPlaylistButtons() :320 — Montre ou cache le bouton playlist des chansons (niveau écriture, playlists configurées).
+    - setView() :329 — Passe en vignettes ou en tableau et redessine la liste courante depuis le haut.
+    - setSort() :341 — Marque l'en-tête du tableau qui correspond au tri (flèche et aria-sort).
+    - setPlayback() :358 — Reflète l'état du lecteur sur les chansons affichées.
+    - showError() :369
 
 ### [public/js/songViewCore.js](../public/js/songViewCore.js)
 
