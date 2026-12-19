@@ -52,10 +52,12 @@ en-têtes sur le critère `sort` existant.
 ### Task 1: logique pure `songViewCore.js`
 
 **Files :**
+
 - Create : `public/js/songViewCore.js`
 - Test : `test/public/songViewCore.test.js`
 
 **Interfaces :**
+
 - Produces :
   - `VIEW_MODES: readonly ('grid' | 'table')[]` (gelé) et `@typedef {'grid' | 'table'} ViewMode`
   - `VIEW_STORAGE_KEY = 'usm.view'`
@@ -114,7 +116,7 @@ Run : `node --test test/public/songViewCore.test.js`
 Expected : FAIL (module introuvable).
 
 - [ ] **Étape 3 : écrire `public/js/songViewCore.js`** avec les exports ci-dessus. Les tables de
-  correspondance sont des constantes en tête de module.
+      correspondance sont des constantes en tête de module.
 
 - [ ] **Étape 4 : lancer les tests, vérifier le succès**
 
@@ -131,6 +133,7 @@ git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têt
 ### Task 2: mode tableau dans `songGrid.js` (HTML, CSS, traductions)
 
 **Files :**
+
 - Modify : `public/index.html` (tableau sous `#song-grid`, modèle de ligne)
 - Modify : `public/js/songGrid.js`
 - Modify : `public/css/app.css`
@@ -138,6 +141,7 @@ git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têt
 - Modify : `public/js/main.js` (nouveaux paramètres de `createSongGrid`, sans bouton de bascule)
 
 **Interfaces :**
+
 - Consumes : `columnSortState(sort)`, `ViewMode`, `SortColumn` (tâche 1).
 - Produces (ajouts à l'objet renvoyé par `createSongGrid`) :
   - `setView(mode: ViewMode): void` — affiche la grille ou le tableau, puis redessine la liste
@@ -150,6 +154,7 @@ git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têt
   - `template` est renommé `cardTemplate`.
 
 **HTML (décisions) :**
+
 - Sous `#song-grid` : `<div id="song-table" class="table-responsive" hidden>` contenant
   `<table class="table table-striped table-hover align-middle song-table">`, un `<thead>` et un
   `<tbody>` (qui reçoit les lignes).
@@ -167,6 +172,7 @@ git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têt
 - La carte reçoit aussi la classe `song-item` (sur l'`<article>`).
 
 **JS (décisions) :**
+
 - Partout où le code cherche `.song-card` (clics, `applyPlayback`, `setPlayback`), utiliser
   `.song-item`.
 - Extraire de `createCard` une fonction `fillSongItem(fragment, song)` qui remplit les parties
@@ -182,6 +188,7 @@ git commit -m "feat: logique de la vue tableau (mode mémorisé, tri par en-têt
   `grid.render(visible)`.
 
 **CSS (décisions)** — dans `app.css`, sous un commentaire « Vue tableau » :
+
 - `.song-table .song-play` : `position: static`, `transform: none`, `opacity: 1`,
   `--play-size: 2rem`, `border-width: 2px`, `box-shadow: none` ; désactivé :
   `visibility: hidden` (garde la colonne).
@@ -205,10 +212,10 @@ Run : `npm run lint` puis `npm test`
 Expected : tout passe, y compris `locales.test.js`.
 
 - [ ] **Étape 4 : vérification manuelle dans le navigateur** (`npm run dev` ; la bascule
-  n'existe pas encore : ajouter temporairement `grid.setView('table')` après la création de la
-  grille dans `main.js`, **à retirer avant le commit**). Contrôler : lignes alternées, mini-pochettes, lecture /
-  pause / ondes sur la ligne, fiche et playlists, chargement au défilement, filtre sans résultat
-  (Review Focus 5), chanson sans année (Review Focus 1), vue vignettes inchangée.
+      n'existe pas encore : ajouter temporairement `grid.setView('table')` après la création de la
+      grille dans `main.js`, **à retirer avant le commit**). Contrôler : lignes alternées, mini-pochettes, lecture /
+      pause / ondes sur la ligne, fiche et playlists, chargement au défilement, filtre sans résultat
+      (Review Focus 5), chanson sans année (Review Focus 1), vue vignettes inchangée.
 
 - [ ] **Étape 5 : commit**
 
@@ -219,15 +226,18 @@ git commit -m "feat: vue tableau des chansons (lignes alternées, mêmes infos q
 ### Task 3: bouton de bascule et tri par en-têtes
 
 **Files :**
+
 - Modify : `public/index.html` (bascule dans `.results-toolbar`, juste après le menu Tri)
 - Modify : `public/js/main.js`
 - Modify : `public/locales/en.json`, `public/locales/fr.json`
 
 **Interfaces :**
+
 - Consumes : `parseViewMode`, `VIEW_STORAGE_KEY`, `sortForColumn` (tâche 1) ;
   `grid.setView`, paramètre `onSort` (tâche 2).
 
 **Décisions :**
+
 - HTML : `<div class="btn-group view-toggle" role="group" aria-label="Display"
   data-i18n-aria-label="songs.view.label">` avec deux `<button type="button" class="facet-chip"
   data-view="grid|table" aria-pressed="false">` contenant seulement une icône
@@ -256,10 +266,10 @@ Run : `npm run lint` puis `npm test`
 Expected : tout passe.
 
 - [ ] **Étape 3 : vérification manuelle** : bascule dans les deux sens ; choix retenu après
-  rechargement ; en-têtes Artiste / Titre / Année triant et marqués, Année qui alterne, menu Tri et
-  URL synchronisés ; tri « Most played » choisi dans le menu → aucun en-tête marqué (Review Focus 3) ;
-  changement de vue pendant une lecture (Review Focus 4) ; changement de langue (en-têtes et
-  infobulles traduits) ; affichage téléphone (colonne Année masquée).
+      rechargement ; en-têtes Artiste / Titre / Année triant et marqués, Année qui alterne, menu Tri et
+      URL synchronisés ; tri « Most played » choisi dans le menu → aucun en-tête marqué (Review Focus 3) ;
+      changement de vue pendant une lecture (Review Focus 4) ; changement de langue (en-têtes et
+      infobulles traduits) ; affichage téléphone (colonne Année masquée).
 
 - [ ] **Étape 4 : cartographie et commit**
 
