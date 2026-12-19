@@ -1600,65 +1600,68 @@ Fenêtre « Paroles » : toutes les phrases de la chanson, et pendant la lecture
 
 Point d'entrée du navigateur : assemble i18n, état du serveur, filtres et grille.
 
-- byId() :65
-- ROLE_ORDER :85 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
-- renderPlayerBar() :91 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
-  - onChange() :103
-  - onChange() :119
-  - onToggle() :130
-  - onExit() :134
-- stopPlayback() :143 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
-- previewSong() :152 — Aperçu d'une chanson (vignette, fiche).
-  - onToggle() :158
-  - onModeToggle() :165
-  - onFullscreen() :168
-  - onToggleVideo() :175
-  - onPreview() :186
-  - onInfo() :190
-  - onPlaylists() :194
-  - onChanged() :207
-  - onCreated() :212
-    - onChange() :221
-    - onCreate() :237
-    - getOptionAlert() :248 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
-    - onOptionAlert() :254
-- hasWriteAccess() :266 — Niveau écriture (ou admin) ?
-- allPlaylistAction() :283
-    - run() :306
-- errorCodeOf() :347 — Code d'erreur traduisible d'une exception.
-- renderStatus() :352 — Affiche l'état du serveur dans la langue courante.
-- syncUrl() :369 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
-- applyFilters() :375 — Filtre, trie et affiche les chansons.
-- checkServer() :403
-- loadCatalog() :414
-- loadUltrastar() :440 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
-  - lineKey() :457
-- logAndNull() :481
-- loadPlaylists() :490 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
-- linkSongsToPlaylists() :506 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
-- renderPlaylistAlert() :521 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
-- playlistProblems() :539 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
-- renderMenuAlert() :544 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
-    - onChanged() :556
-    - onCreated() :561
-- playlistCovers() :573 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
-- imageUrlFor() :588 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
-- imageKey() :598 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
-    - onSongUpdated() :613
-    - onRenamed() :633
-  - onCreated() :645
-  - onStart() :660
-  - onSongUpdated() :673
-  - onClosed() :687
-- suggestionsFor() :697 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
-    - getSongLabel() :740
-    - onOpenSong() :744
-  - onOpenSong() :766
-  - onEdit() :771
-  - onClosed() :790
-  - onOpenSong() :801
-- loadFacetImages() :850 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
-- init() :861
+- byId() :66
+- ROLE_ORDER :86 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
+- renderPlayerBar() :92 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
+  - onChange() :104
+  - onChange() :120
+  - onToggle() :131
+  - onExit() :135
+- stopPlayback() :144 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
+- previewSong() :153 — Aperçu d'une chanson (vignette, fiche).
+  - onToggle() :159
+  - onModeToggle() :166
+  - onFullscreen() :169
+  - onToggleVideo() :176
+  - onPreview() :189
+  - onInfo() :193
+  - onPlaylists() :197
+  - onSort() :202 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
+- setupViewToggle() :212 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
+  - show() :215
+  - onChanged() :250
+  - onCreated() :255
+    - onChange() :264
+    - onCreate() :280
+    - getOptionAlert() :291 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    - onOptionAlert() :297
+- hasWriteAccess() :309 — Niveau écriture (ou admin) ?
+- allPlaylistAction() :326
+    - run() :349
+- errorCodeOf() :390 — Code d'erreur traduisible d'une exception.
+- renderStatus() :395 — Affiche l'état du serveur dans la langue courante.
+- syncUrl() :412 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
+- applyFilters() :418 — Filtre, trie et affiche les chansons.
+- checkServer() :447
+- loadCatalog() :458
+- loadUltrastar() :484 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
+  - lineKey() :501
+- logAndNull() :525
+- loadPlaylists() :534 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
+- linkSongsToPlaylists() :550 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
+- renderPlaylistAlert() :565 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
+- playlistProblems() :583 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+- renderMenuAlert() :588 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
+    - onChanged() :600
+    - onCreated() :605
+- playlistCovers() :617 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
+- imageUrlFor() :632 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
+- imageKey() :642 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
+    - onSongUpdated() :657
+    - onRenamed() :677
+  - onCreated() :689
+  - onStart() :704
+  - onSongUpdated() :717
+  - onClosed() :731
+- suggestionsFor() :741 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
+    - getSongLabel() :784
+    - onOpenSong() :788
+  - onOpenSong() :810
+  - onEdit() :815
+  - onClosed() :834
+  - onOpenSong() :845
+- loadFacetImages() :894 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
+- init() :905
 
 ### [public/js/musicBrainzPanel.js](../public/js/musicBrainzPanel.js)
 
@@ -2005,24 +2008,44 @@ Filtrage, facettes et tri des chansons côté navigateur : fonctions pures, sans
 
 ### [public/js/songGrid.js](../public/js/songGrid.js)
 
-Grille des chansons (cartes avec pochette), affichée par pages au fil du défilement pour rester fluide avec d…
+Liste des chansons, en vignettes (cartes avec pochette) ou en tableau, affichée par pages au fil du défilemen…
 
-- PAGE_SIZE :12 — Nombre de cartes ajoutées à chaque page.
-- PRELOAD_MARGIN :14 — Distance avant le bas de page à partir de laquelle on charge la suite.
-- PLACEHOLDER_COVER :15
-- VIDEO_ICON :17 — Icône « vidéo » d'UltraStar-Manager (voir public/img/vendor/ultrastar-manager/README.md).
-- warningText() :27 — Texte traduit d'un avertissement, avec repli sur le message anglais du serveur.
-- ICONS :34 — Sprite des icônes Bootstrap (sous-ensemble local).
-- roundFlag() :43 — Indicateur rond de la colonne de droite (avertissements, duo) : une icône, sans chiffre ; le détail est dans …
-- **createSongGrid()** :71
-  - applyPlayback() :90 — Met à jour le bouton et le style d'une carte selon l'état de lecture.
-  - createCard() :121
-  - renderNextPage() :192
-  - showMessage() :213
-    - setPlaylistButtons() :225 — Montre ou cache le bouton playlist des vignettes (niveau écriture, playlists configurées).
-    - render() :233 — Affiche une nouvelle liste (repart du haut).
-    - setPlayback() :249 — Reflète l'état du lecteur sur les cartes affichées.
-    - showError() :260
+- PAGE_SIZE :13 — Nombre de cartes ajoutées à chaque page.
+- PRELOAD_MARGIN :15 — Distance avant le bas de page à partir de laquelle on charge la suite.
+- PLACEHOLDER_COVER :16
+- VIDEO_ICON :18 — Icône « vidéo » d'UltraStar-Manager (voir public/img/vendor/ultrastar-manager/README.md).
+- warningText() :28 — Texte traduit d'un avertissement, avec repli sur le message anglais du serveur.
+- ICONS :35 — Sprite des icônes Bootstrap (sous-ensemble local).
+- roundFlag() :44 — Indicateur rond de la colonne de droite (avertissements, duo) : une icône, sans chiffre ; le détail est dans …
+- fillFlags() :70 — Indicateurs d'une chanson : vidéo, puis avertissements (outils), puis duo.
+- fillCover() :102 — Pochette d'une chanson, avec image de remplacement si absente ou illisible.
+- **createSongGrid()** :128 — Liste des chansons en vignettes (grille) ou en tableau, rendue par pages au défilement.
+  - itemsContainer() :152 — Conteneur des éléments de la vue affichée.
+  - applyPlayback() :159 — Met à jour le bouton et le style d'une carte ou d'une ligne selon l'état de lecture.
+  - handleClick() :172
+  - fillSongItem() :200 — Remplit les parties communes à la carte et à la ligne (mêmes classes dans les modèles).
+  - createItem() :242 — Carte (vue vignettes) ou ligne (vue tableau) d'une chanson.
+  - renderNextPage() :251
+  - showContainer() :273 — Montre la grille ou le tableau.
+  - showMessage() :283
+  - render() :296 — Affiche une nouvelle liste (repart du haut).
+    - setPlaylistButtons() :316 — Montre ou cache le bouton playlist des chansons (niveau écriture, playlists configurées).
+    - setView() :325 — Passe en vignettes ou en tableau et redessine la liste courante depuis le haut.
+    - setSort() :337 — Marque l'en-tête du tableau qui correspond au tri (flèche et aria-sort).
+    - setPlayback() :354 — Reflète l'état du lecteur sur les chansons affichées.
+    - showError() :365
+
+### [public/js/songViewCore.js](../public/js/songViewCore.js)
+
+Logique pure des vues du catalogue (vignettes ou tableau) : mode mémorisé et tri par en-têtes de colonnes.
+
+- **VIEW_MODES** :14
+- **VIEW_STORAGE_KEY** :17 — Clé du mode d'affichage dans localStorage.
+- COLUMN_SORTS :20 — Tri obtenu par un clic sur Artiste ou Titre (toujours de A à Z).
+- SORT_STATES :26 — Colonne et sens marqués pour chaque tri lié à une colonne.
+- **parseViewMode()** :38 — Mode d'affichage à partir de la valeur mémorisée ; vignettes par défaut.
+- **sortForColumn()** :49 — Tri à appliquer après un clic sur l'en-tête d'une colonne.
+- **columnSortState()** :59 — En-tête à marquer comme trié pour un tri donné (null si le tri ne correspond à aucune colonne).
 
 ### [public/js/sourceLogos.js](../public/js/sourceLogos.js)
 

@@ -54,6 +54,7 @@ import {
   sortSongs,
 } from './songFilters.js';
 import { createSongGrid } from './songGrid.js';
+import { parseViewMode, sortForColumn, VIEW_STORAGE_KEY } from './songViewCore.js';
 import { createUsdxLogView } from './usdxLogView.js';
 import { createVideoPanel } from './videoPanel.js';
 
@@ -197,7 +198,47 @@ const grid = createSongGrid({
     const song = state.songs.find((s) => s.id === songId);
     if (song) cardPlaylistPopup.toggle(button, song);
   },
+  // En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
+  onSort(column) {
+    state.criteria = { ...state.criteria, sort: sortForColumn(column, state.criteria.sort) };
+    applyFilters();
+  },
 });
+
+/**
+ * Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
+ * localStorage peut être bloqué par le navigateur : on garde alors les vignettes.
+ */
+function setupViewToggle() {
+  const buttons = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-view]')]);
+  /** @param {import('./songViewCore.js').ViewMode} mode */
+  const show = (mode) => {
+    grid.setView(mode);
+    for (const button of buttons) {
+      const isCurrent = button.dataset.view === mode;
+      button.classList.toggle('active', isCurrent);
+      button.setAttribute('aria-pressed', String(isCurrent));
+    }
+  };
+  let saved = null;
+  try {
+    saved = localStorage.getItem(VIEW_STORAGE_KEY);
+  } catch {
+    // stockage indisponible : mode par défaut
+  }
+  show(parseViewMode(saved));
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const mode = parseViewMode(button.dataset.view);
+      show(mode);
+      try {
+        localStorage.setItem(VIEW_STORAGE_KEY, mode);
+      } catch {
+        // stockage indisponible : le choix vaut jusqu'au rechargement
+      }
+    });
+  }
+}
 
 /**
  * Playlists d'une vignette. La grille n'est redessinée que si le filtre Playlists est actif :
@@ -866,6 +907,7 @@ async function init() {
   initLanguageMenu(byId('language-menu'));
   state.criteria = criteriaFromParams(new URLSearchParams(location.search));
   filters.update(state.criteria, 0);
+  setupViewToggle();
   renderStatus();
 
   onLanguageChange(() => {

@@ -78,6 +78,11 @@
       "year": "Year",
       "flags": "Indicators",
       "actions": "Actions"
+    },
+    "view": {
+      "label": "Display",
+      "grid": "Thumbnails",
+      "table": "Table"
     }
   },
   "errors": {

@@ -296,6 +296,33 @@
                 </li>
               </ul>
             </div>
+            <!-- Affichage : vignettes ou tableau (choix mémorisé, public/js/main.js) -->
+            <fieldset class="btn-group view-toggle" aria-label="Display" data-i18n-aria-label="songs.view.label">
+              <button
+                type="button"
+                class="facet-chip"
+                data-view="grid"
+                aria-pressed="false"
+                title="Thumbnails"
+                aria-label="Thumbnails"
+                data-i18n-title="songs.view.grid"
+                data-i18n-aria-label="songs.view.grid"
+              >
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#card-image" /></svg>
+              </button>
+              <button
+                type="button"
+                class="facet-chip"
+                data-view="table"
+                aria-pressed="false"
+                title="Table"
+                aria-label="Table"
+                data-i18n-title="songs.view.table"
+                data-i18n-aria-label="songs.view.table"
+              >
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#list-ul" /></svg>
+              </button>
+            </fieldset>
             <div class="form-check form-switch mb-0 ms-1" title="Play videos" data-i18n-title="filters.videosHint">
               <input id="video-switch" type="checkbox" class="form-check-input" />
               <label for="video-switch" class="form-check-label small">
