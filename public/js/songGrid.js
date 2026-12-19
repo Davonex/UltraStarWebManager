@@ -304,6 +304,10 @@ export function createSongGrid({
     tableBody.replaceChildren();
     showContainer(false);
     renderNextPage();
+    // Si le repère de bas de liste était déjà visible (page raccourcie, défilement calé en bas),
+    // l'observateur ne signalerait aucun changement : on le relance pour charger la suite.
+    observer.unobserve(sentinel);
+    observer.observe(sentinel);
   }
 
   return {

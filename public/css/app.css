@@ -1306,6 +1306,7 @@ summary.details-heading {
   }
 
   .results-toolbar .sort-label,
+  .results-toolbar .jukebox-label,
   .results-toolbar .form-check-label > span[data-i18n] {
     position: absolute;
     width: 1px;
@@ -1319,6 +1320,12 @@ summary.details-heading {
   }
 
   .results-toolbar .facet-chip.dropdown-toggle::after {
+    display: none;
+  }
+
+  /* Bascule vignettes / tableau : seul le bouton de l'autre vue reste visible (la barre
+     d'outils ne passe pas à la ligne et chaque pixel compte). */
+  .results-toolbar .view-toggle [aria-pressed="true"] {
     display: none;
   }
 
@@ -1612,6 +1619,13 @@ summary.details-heading {
 /* Chanson en lecture : fond bleu pâle (état de ligne de Bootstrap). */
 .song-table tr.is-playing {
   --bs-table-bg-state: rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Bascule vignettes / tableau : un <fieldset> a min-width: 0 (Bootstrap) ; sans ceci, il
+   rétrécit dans la barre d'outils du téléphone et ses boutons débordent sur l'interrupteur
+   Vidéos. */
+.view-toggle {
+  flex-shrink: 0;
 }
 
 /* En-têtes triables : bouton sans habillage, flèche visible sur la colonne triée. */
