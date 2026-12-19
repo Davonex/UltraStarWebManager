@@ -1542,6 +1542,104 @@ summary.details-heading {
   display: inline-flex;
 }
 
+/* --- Vue tableau (songGrid.js, mode « table ») : mêmes éléments que la carte, remis dans le
+   flux des cellules. Fond alterné et survol : table-striped / table-hover de Bootstrap. ---- */
+
+.song-col-play,
+.song-col-cover {
+  width: 1%; /* colonnes ajustées à leur contenu */
+}
+
+.song-table td.song-artist,
+.song-table td.song-title {
+  width: 40%;
+  max-width: 0; /* permet la troncature « … » dans une cellule de tableau */
+  font-size: inherit;
+  line-height: inherit;
+  opacity: 1;
+}
+
+.song-table td.song-artist {
+  font-weight: 600;
+}
+
+.song-table td.song-year {
+  font-size: inherit;
+  opacity: 1;
+}
+
+.song-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.25rem;
+}
+
+.song-table .song-row .song-play {
+  --play-size: 2rem;
+  position: static;
+  border-width: 2px;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+}
+
+.song-table .song-play:hover,
+.song-table .song-play:focus-visible {
+  transform: scale(1.08);
+}
+
+/* Sans audio : bouton invisible mais la colonne garde sa largeur. */
+.song-table .song-play:disabled {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.song-table .song-flags {
+  position: static;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.song-table .song-info {
+  position: static;
+  vertical-align: middle;
+}
+
+.song-table .song-playlists {
+  margin-left: 0.35rem;
+}
+
+/* Chanson en lecture : fond bleu pâle (état de ligne de Bootstrap). */
+.song-table tr.is-playing {
+  --bs-table-bg-state: rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* En-têtes triables : bouton sans habillage, flèche visible sur la colonne triée. */
+.song-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.song-sort:hover,
+.song-sort:focus-visible {
+  color: var(--bs-primary);
+}
+
+.song-sort-arrow {
+  visibility: hidden;
+}
+
+.is-sorted .song-sort-arrow {
+  visibility: visible;
+}
+
 /* Fenêtre des playlists d'une vignette : placée par cardPlaylistPopup.js (position fixe). */
 .playlist-popup {
   position: fixed;

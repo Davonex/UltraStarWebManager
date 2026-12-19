@@ -327,13 +327,45 @@
       </div>
 
       <div id="song-grid" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 row-cols-xxl-8 g-3"></div>
+      <!-- Vue tableau (public/js/songGrid.js, mode « table ») : mêmes infos que les vignettes -->
+      <div id="song-table" class="table-responsive" hidden>
+        <table class="table table-striped table-hover align-middle song-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col" class="song-col-play"><span class="visually-hidden" data-i18n="songs.table.play">Play</span></th>
+              <th scope="col" class="song-col-cover"><span class="visually-hidden" data-i18n="songs.table.cover">Cover</span></th>
+              <th scope="col" class="song-col-text" data-sort-column="artist">
+                <button type="button" class="song-sort">
+                  <span data-i18n="songs.table.artist">Artist</span>
+                  <svg class="bi song-sort-arrow" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-up" /></svg>
+                </button>
+              </th>
+              <th scope="col" class="song-col-text" data-sort-column="title">
+                <button type="button" class="song-sort">
+                  <span data-i18n="songs.table.title">Title</span>
+                  <svg class="bi song-sort-arrow" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-up" /></svg>
+                </button>
+              </th>
+              <th scope="col" class="d-none d-sm-table-cell" data-sort-column="year">
+                <button type="button" class="song-sort">
+                  <span data-i18n="songs.table.year">Year</span>
+                  <svg class="bi song-sort-arrow" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#arrow-up" /></svg>
+                </button>
+              </th>
+              <th scope="col"><span class="visually-hidden" data-i18n="songs.table.flags">Indicators</span></th>
+              <th scope="col"><span class="visually-hidden" data-i18n="songs.table.actions">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <div id="song-grid-sentinel" aria-hidden="true"></div>
     </main>
 
     <!-- Modèle d'une carte chanson (cloné par public/js/songGrid.js) -->
     <template id="song-card-template">
       <div class="col">
-        <article class="card song-card overflow-hidden">
+        <article class="card song-card song-item overflow-hidden">
           <div class="position-relative">
             <img class="song-cover d-block w-100" loading="lazy" decoding="async" alt="" />
             <!-- Indicateurs en colonne, en haut à droite : vidéo, avertissements, duo -->
@@ -374,6 +406,47 @@
           </div>
         </article>
       </div>
+    </template>
+
+    <!-- Modèle d'une ligne de la vue tableau (cloné par public/js/songGrid.js) : mêmes classes
+         que la carte pour les parties communes -->
+    <template id="song-row-template">
+      <tr class="song-item song-row">
+        <td>
+          <button
+            type="button"
+            class="play-button song-play"
+            data-action="preview"
+            data-state="play"
+            aria-label="Play preview"
+          >
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            <span class="icon icon-loading spinner-border" aria-hidden="true"></span>
+            <span class="icon icon-playing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+          </button>
+        </td>
+        <td><img class="song-cover song-thumb d-block" loading="lazy" decoding="async" width="40" height="40" alt="" /></td>
+        <td class="song-artist text-truncate"></td>
+        <td class="song-title text-truncate"></td>
+        <td class="song-year d-none d-sm-table-cell"></td>
+        <td><div class="song-flags"></div></td>
+        <td class="song-actions text-end text-nowrap">
+          <button type="button" class="song-info" data-action="info" aria-label="Song details">
+            <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#info-lg" /></svg>
+          </button>
+          <button
+            type="button"
+            class="song-info song-playlists"
+            data-action="playlists"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-label="Playlists"
+          >
+            <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#music-note-list" /></svg>
+          </button>
+        </td>
+      </tr>
     </template>
 
     <!-- À propos : présentation, état du serveur, accès, version -->

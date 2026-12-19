@@ -181,8 +181,10 @@ const playerBar = createPlayerBar(byId('player-bar'), {
 
 const grid = createSongGrid({
   container: byId('song-grid'),
+  table: byId('song-table'),
   sentinel: byId('song-grid-sentinel'),
-  template: /** @type {HTMLTemplateElement} */ (byId('song-card-template')),
+  cardTemplate: /** @type {HTMLTemplateElement} */ (byId('song-card-template')),
+  rowTemplate: /** @type {HTMLTemplateElement} */ (byId('song-row-template')),
   onPreview(songId) {
     const song = state.songs.find((s) => s.id === songId);
     if (song) previewSong(song);
@@ -385,6 +387,7 @@ function applyFilters() {
     state.criteria.sort,
     getLanguage(),
   );
+  grid.setSort(state.criteria.sort);
   grid.render(visible);
   state.visibleIds = visible.map((song) => song.id);
   resultsCount.textContent = t('songs.shown', {

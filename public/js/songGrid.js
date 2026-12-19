@@ -1,12 +1,13 @@
 // @ts-check
 /**
- * Grille des chansons (cartes avec pochette), affichée par pages au fil du défilement
- * pour rester fluide avec des milliers de chansons.
+ * Liste des chansons, en vignettes (cartes avec pochette) ou en tableau, affichée par pages
+ * au fil du défilement pour rester fluide avec des milliers de chansons.
  * @module songGrid
  */
 import { coverUrl } from './api.js';
 import { t } from './i18n.js';
 import { warningMessageKey } from './songFilters.js';
+import { columnSortState } from './songViewCore.js';
 
 /** Nombre de cartes ajoutées à chaque page. */
 const PAGE_SIZE = 96;
@@ -57,93 +58,162 @@ function roundFlag(icon, className, label) {
 }
 
 /** @typedef {import('./previewPlayer.js').PlayerStatus} PlayerStatus */
+/** @typedef {import('./songViewCore.js').ViewMode} ViewMode */
+/** @typedef {import('./songViewCore.js').SortColumn} SortColumn */
+/** @typedef {import('./songFilters.js').SortKey} SortKey */
 
 /**
+ * Indicateurs d'une chanson : vidéo, puis avertissements (outils), puis duo.
+ * @param {HTMLElement} flags
+ * @param {Song} song
+ */
+function fillFlags(flags, song) {
+  if (song.files.video) {
+    const icon = document.createElement('img');
+    icon.className = 'song-video-icon';
+    icon.src = VIDEO_ICON;
+    icon.alt = t('songs.hasVideo');
+    icon.title = icon.alt;
+    icon.width = 16;
+    icon.height = 16;
+    flags.append(icon);
+  }
+  if (song.warnings.length > 0) {
+    flags.append(
+      roundFlag(
+        'tools',
+        'is-warning',
+        [
+          t('songs.warningsFlag', { count: song.warnings.length }),
+          ...song.warnings.map(warningText),
+        ].join('\n'),
+      ),
+    );
+  }
+  if (song.isDuet) flags.append(roundFlag('people-fill', 'is-duet', t('songs.duet')));
+}
+
+/**
+ * Pochette d'une chanson, avec image de remplacement si absente ou illisible.
+ * @param {HTMLImageElement} img
+ * @param {Song} song
+ * @param {string} alt
+ */
+function fillCover(img, song, alt) {
+  img.alt = alt;
+  img.addEventListener(
+    'error',
+    () => {
+      img.src = PLACEHOLDER_COVER;
+    },
+    { once: true },
+  );
+  img.src = coverUrl(song) ?? PLACEHOLDER_COVER;
+}
+
+/**
+ * Liste des chansons en vignettes (grille) ou en tableau, rendue par pages au défilement.
  * @param {object} elements
  * @param {HTMLElement} elements.container  Rangée Bootstrap qui reçoit les cartes.
- * @param {HTMLElement} elements.sentinel   Élément observé en bas de grille.
- * @param {HTMLTemplateElement} elements.template  Modèle d'une carte.
+ * @param {HTMLElement} elements.table      Bloc du tableau (contient <thead> et <tbody>).
+ * @param {HTMLElement} elements.sentinel   Élément observé en bas de liste.
+ * @param {HTMLTemplateElement} elements.cardTemplate  Modèle d'une carte.
+ * @param {HTMLTemplateElement} elements.rowTemplate   Modèle d'une ligne du tableau.
  * @param {(songId: string) => void} elements.onPreview  Clic sur le bouton de lecture.
  * @param {(songId: string) => void} elements.onInfo     Clic sur le bouton « i ».
  * @param {(songId: string, button: HTMLElement) => void} [elements.onPlaylists]  Clic sur le
  *   bouton playlist (visible seulement après setPlaylistButtons(true)).
+ * @param {(column: SortColumn) => void} [elements.onSort]  Clic sur un en-tête du tableau.
  */
 export function createSongGrid({
   container,
+  table,
   sentinel,
-  template,
+  cardTemplate,
+  rowTemplate,
   onPreview,
   onInfo,
   onPlaylists = () => {},
+  onSort = () => {},
 }) {
+  const tableBody = /** @type {HTMLElement} */ (table.querySelector('tbody'));
+  const sortHeaders = /** @type {HTMLElement[]} */ ([
+    ...table.querySelectorAll('[data-sort-column]'),
+  ]);
   /** @type {readonly Song[]} */
   let songs = [];
   let rendered = 0;
+  /** @type {ViewMode} */
+  let view = 'grid';
   /** @type {{ songId: string | null, status: PlayerStatus }} */
   let playback = { songId: null, status: 'idle' };
 
+  /** Conteneur des éléments de la vue affichée. */
+  const itemsContainer = () => (view === 'table' ? tableBody : container);
+
   /**
-   * Met à jour le bouton et le style d'une carte selon l'état de lecture.
-   * @param {HTMLElement} card
+   * Met à jour le bouton et le style d'une carte ou d'une ligne selon l'état de lecture.
+   * @param {HTMLElement} item
    * @param {PlayerStatus} status
    */
-  function applyPlayback(card, status) {
-    const button = /** @type {HTMLButtonElement | null} */ (card.querySelector('.song-play'));
+  function applyPlayback(item, status) {
+    const button = /** @type {HTMLButtonElement | null} */ (item.querySelector('.song-play'));
     if (!button || button.disabled) return;
     const isPlaying = status === 'playing';
-    card.classList.toggle('is-playing', status !== 'idle');
+    item.classList.toggle('is-playing', status !== 'idle');
     button.dataset.state = status === 'loading' ? 'loading' : isPlaying ? 'pause' : 'play';
-    const title = card.querySelector('.song-title')?.textContent ?? '';
+    const title = item.querySelector('.song-title')?.textContent ?? '';
     const label = t(isPlaying ? 'player.pauseSong' : 'player.playSong', { title });
     button.setAttribute('aria-label', label);
     button.title = label;
   }
 
-  container.addEventListener('click', (event) => {
-    const button = /** @type {HTMLElement} */ (event.target).closest('[data-action]');
-    const card = button?.closest('.song-card');
+  /** @param {MouseEvent} event */
+  function handleClick(event) {
+    const target = /** @type {HTMLElement} */ (event.target);
+    const header = target.closest('.song-sort')?.closest('[data-sort-column]');
+    if (header instanceof HTMLElement) {
+      onSort(/** @type {SortColumn} */ (header.dataset.sortColumn));
+      return;
+    }
+    const button = target.closest('[data-action]');
+    const item = button?.closest('.song-item');
     if (
       !(button instanceof HTMLElement) ||
-      !(card instanceof HTMLElement) ||
-      !card.dataset.songId
+      !(item instanceof HTMLElement) ||
+      !item.dataset.songId
     ) {
       return;
     }
-    if (button.dataset.action === 'preview') onPreview(card.dataset.songId);
-    if (button.dataset.action === 'info') onInfo(card.dataset.songId);
-    if (button.dataset.action === 'playlists') onPlaylists(card.dataset.songId, button);
-  });
+    if (button.dataset.action === 'preview') onPreview(item.dataset.songId);
+    if (button.dataset.action === 'info') onInfo(item.dataset.songId);
+    if (button.dataset.action === 'playlists') onPlaylists(item.dataset.songId, button);
+  }
+  container.addEventListener('click', handleClick);
+  table.addEventListener('click', handleClick);
 
   /**
+   * Remplit les parties communes à la carte et à la ligne (mêmes classes dans les modèles).
+   * @param {DocumentFragment} fragment
    * @param {Song} song
-   * @returns {DocumentFragment}
    */
-  function createCard(song) {
-    const fragment = /** @type {DocumentFragment} */ (template.content.cloneNode(true));
-    const card = /** @type {HTMLElement} */ (fragment.querySelector('.song-card'));
-    const img = /** @type {HTMLImageElement} */ (fragment.querySelector('.song-cover'));
+  function fillSongItem(fragment, song) {
+    const item = /** @type {HTMLElement} */ (fragment.querySelector('.song-item'));
     const title = /** @type {HTMLElement} */ (fragment.querySelector('.song-title'));
     const artist = /** @type {HTMLElement} */ (fragment.querySelector('.song-artist'));
-    const flags = /** @type {HTMLElement} */ (fragment.querySelector('.song-flags'));
+    const year = /** @type {HTMLElement} */ (fragment.querySelector('.song-year'));
 
-    card.dataset.songId = song.id;
+    item.dataset.songId = song.id;
     title.textContent = song.title ?? t('songs.unknownTitle');
     title.title = title.textContent;
     artist.textContent = song.artist ?? t('songs.unknownArtist');
     artist.title = artist.textContent;
-    const year = /** @type {HTMLElement} */ (fragment.querySelector('.song-year'));
-    if (song.year) year.textContent = String(song.year);
-    else year.remove();
-
-    img.alt = t('songs.coverAlt', { title: title.textContent, artist: artist.textContent });
-    img.addEventListener(
-      'error',
-      () => {
-        img.src = PLACEHOLDER_COVER;
-      },
-      { once: true },
+    year.textContent = song.year ? String(song.year) : '';
+    fillCover(
+      /** @type {HTMLImageElement} */ (fragment.querySelector('.song-cover')),
+      song,
+      t('songs.coverAlt', { title: title.textContent, artist: artist.textContent }),
     );
-    img.src = coverUrl(song) ?? PLACEHOLDER_COVER;
 
     const infoButton = /** @type {HTMLElement} */ (fragment.querySelector('.song-info'));
     infoButton.setAttribute('aria-label', t('details.open', { title: title.textContent }));
@@ -152,40 +222,29 @@ export function createSongGrid({
     playlistsButton.setAttribute('aria-label', t('playlists.forSong', { song: title.textContent }));
     playlistsButton.title = t('playlists.cardButton');
 
-    if (song.files.video) {
-      const icon = document.createElement('img');
-      icon.className = 'song-video-icon';
-      icon.src = VIDEO_ICON;
-      icon.alt = t('songs.hasVideo');
-      icon.title = icon.alt;
-      icon.width = 16;
-      icon.height = 16;
-      flags.append(icon);
-    }
+    fillFlags(/** @type {HTMLElement} */ (fragment.querySelector('.song-flags')), song);
 
     const playButton = /** @type {HTMLButtonElement} */ (fragment.querySelector('.song-play'));
     if (song.files.audio) {
-      applyPlayback(card, playback.songId === song.id ? playback.status : 'idle');
+      applyPlayback(item, playback.songId === song.id ? playback.status : 'idle');
     } else {
       playButton.disabled = true;
       playButton.title = t('player.noAudio');
       playButton.setAttribute('aria-label', playButton.title);
     }
+  }
 
-    // Sous l'icône vidéo : avertissements (outils), puis duo.
-    if (song.warnings.length > 0) {
-      flags.append(
-        roundFlag(
-          'tools',
-          'is-warning',
-          [
-            t('songs.warningsFlag', { count: song.warnings.length }),
-            ...song.warnings.map(warningText),
-          ].join('\n'),
-        ),
-      );
-    }
-    if (song.isDuet) flags.append(roundFlag('people-fill', 'is-duet', t('songs.duet')));
+  /**
+   * Carte (vue vignettes) ou ligne (vue tableau) d'une chanson.
+   * @param {Song} song
+   * @returns {DocumentFragment}
+   */
+  function createItem(song) {
+    const template = view === 'table' ? rowTemplate : cardTemplate;
+    const fragment = /** @type {DocumentFragment} */ (template.content.cloneNode(true));
+    fillSongItem(fragment, song);
+    // Sans année : la carte retire la ligne, le tableau garde sa cellule (colonnes alignées).
+    if (view === 'grid' && !song.year) fragment.querySelector('.song-year')?.remove();
     return fragment;
   }
 
@@ -193,8 +252,8 @@ export function createSongGrid({
     if (rendered >= songs.length) return;
     const page = songs.slice(rendered, rendered + PAGE_SIZE);
     const fragment = document.createDocumentFragment();
-    for (const song of page) fragment.append(createCard(song));
-    container.append(fragment);
+    for (const song of page) fragment.append(createItem(song));
+    itemsContainer().append(fragment);
     rendered += page.length;
   }
 
@@ -207,6 +266,17 @@ export function createSongGrid({
   observer.observe(sentinel);
 
   /**
+   * Montre la grille ou le tableau. Les messages (aucun résultat, erreur) sont toujours dans la
+   * grille : le tableau vide, avec ses seuls en-têtes, reste caché.
+   * @param {boolean} isMessage
+   */
+  function showContainer(isMessage) {
+    const isTable = view === 'table' && !isMessage;
+    table.hidden = !isTable;
+    container.hidden = isTable;
+  }
+
+  /**
    * @param {string} text
    * @param {string} className
    */
@@ -214,35 +284,70 @@ export function createSongGrid({
     const message = document.createElement('p');
     message.className = `col-12 ${className}`;
     message.textContent = text;
+    tableBody.replaceChildren();
     container.replaceChildren(message);
+    showContainer(true);
+  }
+
+  /**
+   * Affiche une nouvelle liste (repart du haut).
+   * @param {readonly Song[]} list
+   */
+  function render(list) {
+    songs = list;
+    rendered = 0;
+    if (list.length === 0) {
+      showMessage(t('songs.noResults'), 'text-body-secondary');
+      return;
+    }
+    container.replaceChildren();
+    tableBody.replaceChildren();
+    showContainer(false);
+    renderNextPage();
   }
 
   return {
+    render,
+
     /**
-     * Montre ou cache le bouton playlist des vignettes (niveau écriture, playlists configurées).
+     * Montre ou cache le bouton playlist des chansons (niveau écriture, playlists configurées).
      * @param {boolean} visible
      */
     setPlaylistButtons(visible) {
       container.classList.toggle('can-edit-playlists', visible);
+      table.classList.toggle('can-edit-playlists', visible);
     },
 
     /**
-     * Affiche une nouvelle liste (repart du haut).
-     * @param {readonly Song[]} list
+     * Passe en vignettes ou en tableau et redessine la liste courante depuis le haut.
+     * @param {ViewMode} mode
      */
-    render(list) {
-      songs = list;
-      rendered = 0;
-      container.replaceChildren();
-      if (list.length === 0) {
-        showMessage(t('songs.noResults'), 'text-body-secondary');
-        return;
-      }
-      renderNextPage();
+    setView(mode) {
+      if (mode === view) return;
+      view = mode;
+      // Liste vide : un message (aucun résultat, erreur) est affiché, on le garde.
+      if (songs.length === 0) showContainer(true);
+      else render(songs);
     },
 
     /**
-     * Reflète l'état du lecteur sur les cartes affichées.
+     * Marque l'en-tête du tableau qui correspond au tri (flèche et aria-sort).
+     * @param {SortKey} sort
+     */
+    setSort(sort) {
+      const sortState = columnSortState(sort);
+      for (const header of sortHeaders) {
+        const isSorted = sortState?.column === header.dataset.sortColumn;
+        header.classList.toggle('is-sorted', isSorted);
+        if (isSorted && sortState) header.setAttribute('aria-sort', sortState.direction);
+        else header.removeAttribute('aria-sort');
+        const arrow = sortState?.direction === 'descending' ? 'arrow-down' : 'arrow-up';
+        header.querySelector('.song-sort-arrow use')?.setAttribute('href', `${ICONS}#${arrow}`);
+      }
+    },
+
+    /**
+     * Reflète l'état du lecteur sur les chansons affichées.
      * @param {string | null} songId
      * @param {PlayerStatus} status
      */
@@ -251,8 +356,8 @@ export function createSongGrid({
       playback = { songId, status };
       for (const id of new Set([previous, songId])) {
         if (!id) continue;
-        const card = container.querySelector(`.song-card[data-song-id="${CSS.escape(id)}"]`);
-        if (card instanceof HTMLElement) applyPlayback(card, id === songId ? status : 'idle');
+        const item = itemsContainer().querySelector(`.song-item[data-song-id="${CSS.escape(id)}"]`);
+        if (item instanceof HTMLElement) applyPlayback(item, id === songId ? status : 'idle');
       }
     },
 

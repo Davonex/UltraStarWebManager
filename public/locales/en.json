@@ -69,6 +69,15 @@
     "warningsFlag": {
       "one": "{count} warning:",
       "other": "{count} warnings:"
+    },
+    "table": {
+      "play": "Play",
+      "cover": "Cover",
+      "artist": "Artist",
+      "title": "Title",
+      "year": "Year",
+      "flags": "Indicators",
+      "actions": "Actions"
     }
   },
   "errors": {
