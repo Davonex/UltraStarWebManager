@@ -23,6 +23,10 @@ import { titleWithoutDuetMark } from './naming.js';
 export const DISCOGS_ID_PATTERN = /^(master|release):\d{1,12}$/;
 /** Nombre maximal de genres + styles proposés. */
 const MAX_GENRES = 8;
+/** Apostrophes droites, typographiques, accents graves ou aigus utilisés comme apostrophe. */
+const APOSTROPHES = /['’‘`´ʼ]/g;
+/** Format Discogs d'un disque pirate. */
+const UNOFFICIAL_FORMAT = 'Unofficial Release';
 
 /**
  * @typedef {object} DiscogsCandidate  Disque trouvé par la recherche (même forme que MbCandidate).
@@ -35,20 +39,26 @@ const MAX_GENRES = 8;
 
 /**
  * Recherches à essayer, de la plus précise à la plus large (paramètres de
- * /database/search). Le service passe à la suivante tant qu'il n'a rien trouvé.
+ * /database/search). Le service passe à la suivante tant qu'il n'a trouvé aucun disque
+ * officiel.
+ *
+ * Le paramètre `track` est comparé à des titres indexés SANS apostrophe : « L'aventurier »
+ * ne trouve que des pirates, « Laventurier » trouve le single. On retire donc les
+ * apostrophes de la piste ; le texte libre (`q`) garde le titre d'origine.
  * @param {string} artist
  * @param {string} title
  * @returns {Record<string, string>[]}
  */
 export function buildDiscogsSearches(artist, title) {
-  const track = titleWithoutDuetMark(title).trim();
+  const cleanTitle = titleWithoutDuetMark(title).trim();
+  const track = cleanTitle.replace(APOSTROPHES, '');
   const words = artistWords(artist).join(' ');
   /** @type {Record<string, string>[]} */
   const searches = [
     { type: 'master', artist, track },
     { type: 'master', artist: words, track },
     { type: 'release', artist: words, track },
-    { type: 'master', q: `${words} ${track}` },
+    { type: 'master', q: `${words} ${cleanTitle}` },
   ];
   // Sans doublon (artiste sans mot de liaison identique à l'original…).
   const seen = new Set();
@@ -58,6 +68,21 @@ export function buildDiscogsSearches(artist, title) {
     seen.add(key);
     return true;
   });
+}
+
+/**
+ * La réponse de /database/search contient-elle au moins un disque officiel (master ou
+ * édition qui n'est pas un pirate) ? Sinon, le service essaie la recherche suivante.
+ * @param {any} json
+ * @returns {boolean}
+ */
+export function hasOfficialDisc(json) {
+  const results = Array.isArray(json?.results) ? json.results : [];
+  return results.some(
+    (/** @type {any} */ r) =>
+      (r?.type === 'master' || r?.type === 'release') &&
+      !(Array.isArray(r.format) && r.format.includes(UNOFFICIAL_FORMAT)),
+  );
 }
 
 /**
@@ -150,7 +175,7 @@ export function parseDiscogsSearch(json, songTitle = '') {
   /** Clé de tri : plus petit = mieux classé. */
   const rank = (/** @type {ReturnType<typeof readSearchResult>} */ disc) => [
     discIsTheSong(disc.title, wanted) ? 0 : 1,
-    disc.formats.includes('Unofficial Release') ? 1 : 0,
+    disc.formats.includes(UNOFFICIAL_FORMAT) ? 1 : 0,
     disc.type === 'master' ? 0 : 1,
     disc.year ?? 9999,
   ];

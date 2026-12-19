@@ -14,6 +14,8 @@ no build step).
 
 - **Song grid** with covers: artist, title and year at the top of each cover, round icons for
   videos, warnings (tools icon) and duets, and buttons for the details and the playlists.
+- **Table view**: the same songs as a list with alternating rows (small cover, artist, title,
+  year, icons, actions), sorted by clicking the column headers; the choice is remembered.
 - **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
   multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
   UltraStar category images, plus **Duets**, **Difficulty** (Easy / Medium / Hard: thirds of your
@@ -21,11 +23,15 @@ no build step).
 - **Audio preview**: 30-second excerpt from `#PREVIEWSTART` (or the medley, or 30% of the song),
   with fade-out, seekable progress bar and remembered volume.
 - **Muted video** in sync with the preview, shifted by `#VIDEOGAP` like UltraStar Deluxe.
+- **Juke box**: plays a playlist or the songs shown one after the other, as previews or full
+  songs, with even volume (ReplayGain); full-screen **party** display (video, song card, lyrics)
+  or the player bar to check a playlist by ear.
 - **Video check and conversion**: format, codec and resolution in the details window; a warning
   for every video that is not MP4 H.264 or is larger than 1080p, with a one-click conversion
   (write access, needs ffmpeg).
 - **Song details** window (write access: a button next to the folder copies its full path to the
-  clipboard): information, timing, files present or missing, **ReplayGain** of the
+  clipboard): information, timing, files present or missing (including the `#VOCALS` and
+  `#INSTRUMENTAL` tracks), **ReplayGain** of the
   audio file, statistics, warnings and every other header of the `.txt`.
 - **File checks**: each song lists its problems (missing headers or files, missing year,
   language or edition (`#EDITION`, used to sort songs in UltraStar Deluxe), missing end line, encoding other than UTF-8 without BOM as required by format 1.1.0,
@@ -52,7 +58,8 @@ no build step).
   `#DUETSINGERP1/2`, `#PREVIEW`; removes `#ENCODING`; UTF-8 without BOM; files in relative mode
   are skipped), with the header diff of each file. This tab appears only when the **Format older
   than 1.1** warning is enabled in Preferences › Warnings (off by default). UltraStar World Party
-  refuses 1.1.0 files.
+  refuses 1.1.0 files. **Merge instrumental `.txt` files**: an “instru” copy with the same notes
+  as the normal `.txt` becomes its `#INSTRUMENTAL` header. Each tool has its help in a **?** bubble.
 - **Repair playlists** (write access, bulk corrections › _Playlists_, or the round tools button on
   a playlist tile in the Playlists filter, shown when it has lines matching no song): for each broken line,
   the closest songs are suggested with a similarity score (accents, punctuation, brackets, duet
@@ -159,7 +166,8 @@ means the server is unreachable or playlists need repairing. The search field si
 **Filters** — The chips open a window of tiles (tap to select several values). Several values of
 the same chip are combined with OR, different chips with AND: _French OR English, AND 1990s_.
 **Duets** and **Warnings** are on/off toggles; **Reset** clears everything but the sort.
-Next to the sort menu: the **Videos** switch and the **Refresh** button (write access).
+Next to the sort menu: the **Thumbnails | Table** switch, the **Videos** switch, the **Juke box**
+button and the **Refresh** button (write access).
 **Sort**: artist, title, year, **Recently added** (creation date of the song folder: a copied
 folder is dated from the copy, even if its files keep their old dates) or **Recently modified**
 (last change of the `.txt`, including changes made by this tool), or **Most sung** (times sung in
@@ -193,10 +201,37 @@ or old MPEG-4 Part 2 videos: no video window for those songs.
 
 ![A song playing: muted video above the player bar, the played cover outlined](img/Video.png)
 
+**Table view** — The **Thumbnails | Table** switch next to the sort menu shows the same songs as a
+table with alternating rows: play button, small cover, artist, title, year, the video / warning /
+duet icons and the details and playlist buttons. Click the **Artist**, **Title** or **Year**
+header to sort (the sort menu and the address follow); the other sorts stay in the menu. Filters,
+page-by-page loading and the song being played are kept when switching. The choice is remembered
+in the browser. On a phone, the Year column is hidden.
+
+**Juke box** (read access) — The **Juke box** button plays songs one after the other without
+anyone touching anything. Choose what to play (the **songs shown**, after filters and in the
+current sort order, or a **playlist** in its own order), **previews** (30 s) or **full songs**,
+**shuffle**, **start again at the end**, and the display:
+
+- **Full screen (party)**, for a TV plugged into the PC: the video in full screen, muted and in
+  sync with the music (`#VIDEOGAP`), with a card (cover, artist, title, year, genre, language)
+  for the first seconds, then a small reminder; without a playable video, the `[BG]` background or
+  the cover with the card shown all along. The lyrics run at the bottom (current line, sung
+  syllable highlighted, next line; one colour per singer in a duet). The controls and the cursor
+  hide after a few seconds; the screen is kept awake.
+- **Player bar**, to check a playlist by ear while working in another window: previous / next
+  buttons and the position (`7 / 42`) are added to the usual bar.
+
+Volume is evened out with the songs' ReplayGain (a song without tags is played as if at 0 dB). An
+unplayable song is skipped without a message. Keys: `Space` play / pause, `←` / `→` previous /
+next, `Esc` leaves full screen (the juke box goes on in the player bar). Playing a cover's preview
+or opening the Lyrics window stops the juke box. Nothing is ever written.
+
 **Song details** — The **(i)** button at the bottom left of a cover opens a window, re-read from
 the `.txt` each time: information (languages, editions, tags with their images, year, creator,
 duet singers), timing (BPM, GAP, VIDEOGAP, preview start, medley, START/END), files (✔ present,
-✘ missing), statistics (notes, phrases), warnings and all other headers.
+✘ missing; the `#VOCALS` and `#INSTRUMENTAL` tracks too when the `.txt` declares them),
+statistics (notes, phrases), warnings and all other headers.
 
 ![Details window: cover, year, duet, video and warning badges, then the editable information](img/Infos.png)
 
@@ -242,7 +277,10 @@ cached), so the browser page stays under the strict CSP.
 **MusicBrainz | Discogs** switch (the last choice is remembered in the browser). Discogs describes
 records: the song is looked up in the track lists of **masters** (a master groups every edition
 of a record and carries the year of the **first release**, the right one for `#YEAR`), then of
-editions. Proposed values: artist as credited (homonym numbers such as `Sloane (2)` removed),
+editions. Discogs stores track titles without apostrophes, so they are removed from the search
+(`I'm Looking Through You` is looked up as `Im Looking Through You`). Bootlegs (“Unofficial
+Release”) come last, and a search that finds only bootlegs goes on with the broader searches.
+Records named after the song (singles) come first. Proposed values: artist as credited (homonym numbers such as `Sloane (2)` removed),
 the exact track title, the year, and the record's **styles then genres** for `#GENRE`. Discogs has
 no lyrics language: use MusicBrainz for `#LANGUAGE`. The buttons show each site's logo when
 `public/img/sources/musicbrainz.png` and `discogs.png` exist (official logos are not shipped:
@@ -402,6 +440,10 @@ Tools (one tab each):
 - **Duplicates** — report only: songs found several times (same artist and title, accents and
   case ignored; a duet and its solo version do not count). **Compare** shows the copies side by
   side and recommends the one to keep (audio present, normal folder, fewer warnings, fuller chart…).
+- **Instrumentals** (admin) — when a folder has a normal `.txt` and an “instru” copy with the same
+  notes, the normal `.txt` gets `#INSTRUMENTAL` (the instrumental audio) and the instru `.txt` is
+  saved to the backups, then deleted; the audio files are not touched. `#INSTRUMENTAL` is a format
+  1.1.0 header: UltraStar World Party refuses these files.
 
 ## Sharing on the local network
 
@@ -491,7 +533,9 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | GET    | `/api/songs`                              | read   | `{ data: Song[], meta: { count, scannedAt, durationMs, … } }`                                                                                                                       |
 | GET    | `/api/songs/:id`                          | read   | Details re-read from the `.txt`: `{ data: { song, details } }`                                                                                                                      |
 | GET    | `/api/songs/:id/cover`                    | read   | Cover image (browser cache 7 days)                                                                                                                                                  |
+| GET    | `/api/songs/:id/background`               | read   | Background image `#BACKGROUND` (party screen of the juke box), browser cache 7 days                                                                                                 |
 | GET    | `/api/songs/:id/audio`                    | read   | Audio file, `Range` supported                                                                                                                                                       |
+| GET    | `/api/songs/:id/lyrics`                   | read   | Timed lyrics: `{ data: { bpm, gap, relative, tempoChanges, lines: [{ player, start, end, syllables }] } }` (seconds)                                                                |
 | GET    | `/api/songs/:id/video`                    | read   | Video file, `Range` supported                                                                                                                                                       |
 | GET    | `/api/playlists`                          | read   | `{ data: [{ name, file, modifiedAt, songIds, missing }], meta: { configured } }`                                                                                                    |
 | POST   | `/api/playlists/:file/songs`              | write  | Add a song: `{ songId, expectedModifiedAt }` → `{ data: { playlist, changed, backup } }`                                                                                            |
@@ -535,6 +579,7 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | GET    | `/api/playlists/:file/entries`            | write  | Editor: every line with its state (`ok`, `spelling`, `missing`)                                                                                                                     |
 | PUT    | `/api/playlists/:file/entries`            | write  | `{ expectedModifiedAt, name, entries, dryRun? }` → `{ data: { added, removed, moved, renamed, backup } }`                                                                           |
 | POST   | `/api/bulk/playlists`                     | write  | `{ dryRun: true }` → broken lines and suggestions per playlist; `{ items: [{ file, expectedModifiedAt, changes: [{ artist, title, songId \| null }] }] }` → `{ data: { results } }` |
+| POST   | `/api/bulk/merge-instrumental`            | admin  | `{ dryRun: true }` → `{ data: { items } }`; `{ items: [{ id, expectedModifiedAt, targetId, targetExpectedModifiedAt }] }` → `{ data: { results } }`                                 |
 
 The `Song` and `SongDetails` formats are described by their `@typedef` in
 `src/services/catalogService.js`. Each song has a `warnings` list of

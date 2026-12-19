@@ -340,15 +340,18 @@ Réponses de l'API Discogs (https://www.discogs.com/developers), format JSON.
 
 - **DISCOGS_ID_PATTERN** :23 — Identifiant d'un résultat : « master:123 » ou « release:456 ».
 - MAX_GENRES :25 — Nombre maximal de genres + styles proposés.
-- **buildDiscogsSearches()** :43 — Recherches à essayer, de la plus précise à la plus large (paramètres de /database/search).
-- **cleanArtistName()** :68 — Nom d'artiste sans le numéro d'homonyme de Discogs : « Sloane (2) » → « Sloane ».
-- **artistCredit()** :78 — Artistes crédités d'un disque, avec leurs liaisons : « Peter & Sloane ».
-- yearOf() :93
-- readSearchResult() :102 — Disque d'un résultat de recherche, avant tri : « Artiste - Disque » coupé au premier « - ».
-- discIsTheSong() :124 — La chanson est-elle LE titre du disque (single « Cocaine », face A / face B « Wonderful Tonight / Cocaine ») …
-- **parseDiscogsSearch()** :143 — Résultats de /database/search, triés du plus utile au moins utile.
-  - rank() :151 — Clé de tri : plus petit = mieux classé.
-- **buildDiscogsSuggestion()** :193 — Valeurs proposées à partir d'un master ou d'une édition (/masters/:id, /releases/:id).
+- APOSTROPHES :27 — Apostrophes droites, typographiques, accents graves ou aigus utilisés comme apostrophe.
+- UNOFFICIAL_FORMAT :29 — Format Discogs d'un disque pirate.
+- **buildDiscogsSearches()** :52 — Recherches à essayer, de la plus précise à la plus large (paramètres de /database/search).
+- **hasOfficialDisc()** :79 — La réponse de /database/search contient-elle au moins un disque officiel (master ou édition qui n'est pas un …
+- **cleanArtistName()** :93 — Nom d'artiste sans le numéro d'homonyme de Discogs : « Sloane (2) » → « Sloane ».
+- **artistCredit()** :103 — Artistes crédités d'un disque, avec leurs liaisons : « Peter & Sloane ».
+- yearOf() :118
+- readSearchResult() :127 — Disque d'un résultat de recherche, avant tri : « Artiste - Disque » coupé au premier « - ».
+- discIsTheSong() :149 — La chanson est-elle LE titre du disque (single « Cocaine », face A / face B « Wonderful Tonight / Cocaine ») …
+- **parseDiscogsSearch()** :168 — Résultats de /database/search, triés du plus utile au moins utile.
+  - rank() :176 — Clé de tri : plus petit = mieux classé.
+- **buildDiscogsSuggestion()** :218 — Valeurs proposées à partir d'un master ou d'une édition (/masters/:id, /releases/:id).
 
 ### [src/parsers/formatMigration.js](../src/parsers/formatMigration.js)
 
@@ -744,18 +747,18 @@ Pochettes trouvées sur Discogs ou le Cover Art Archive (MusicBrainz) : - `previ
 
 Client de l'API Discogs (https://api.discogs.com), avec `fetch` intégré à Node (aucune dépendance).
 
-- API_ROOT :22
-- **MIN_INTERVAL_MS** :24 — Intervalle minimal entre deux requêtes (ms) : 60 par minute au plus.
-- TIMEOUT_MS :25
-- CACHE_SIZE :26
-- SEARCH_PAGE_SIZE :28 — Résultats demandés à Discogs (une seule requête), triés ici puis réduits à MAX_CANDIDATES.
-- MAX_CANDIDATES :30 — Propositions affichées.
-- **class DiscogsError** :33 — Erreur d'accès à Discogs (jeton absent ou refusé, réseau, limite de débit…).
-  - constructor() :40
-- **createDiscogs()** :56
-  - get() :74 — GET JSON sur l'API (file d'attente, cache).
-    - search() :138 — Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson d'abord, pirates en der…
-    - suggest() :155 — Valeurs proposées (artiste, titre, année, genres) pour un disque choisi.
+- API_ROOT :23
+- **MIN_INTERVAL_MS** :25 — Intervalle minimal entre deux requêtes (ms) : 60 par minute au plus.
+- TIMEOUT_MS :26
+- CACHE_SIZE :27
+- SEARCH_PAGE_SIZE :29 — Résultats demandés à Discogs (une seule requête), triés ici puis réduits à MAX_CANDIDATES.
+- MAX_CANDIDATES :31 — Propositions affichées.
+- **class DiscogsError** :34 — Erreur d'accès à Discogs (jeton absent ou refusé, réseau, limite de débit…).
+  - constructor() :41
+- **createDiscogs()** :57
+  - get() :75 — GET JSON sur l'API (file d'attente, cache).
+    - search() :140 — Disques contenant la chanson, triés (voir parseDiscogsSearch) : singles de la chanson d'abord, pirates en der…
+    - suggest() :159 — Valeurs proposées (artiste, titre, année, genres) pour un disque choisi.
 
 ### [src/services/facetImageService.js](../src/services/facetImageService.js)
 
@@ -1600,65 +1603,68 @@ Fenêtre « Paroles » : toutes les phrases de la chanson, et pendant la lecture
 
 Point d'entrée du navigateur : assemble i18n, état du serveur, filtres et grille.
 
-- byId() :65
-- ROLE_ORDER :85 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
-- renderPlayerBar() :91 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
-  - onChange() :103
-  - onChange() :119
-  - onToggle() :130
-  - onExit() :134
-- stopPlayback() :143 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
-- previewSong() :152 — Aperçu d'une chanson (vignette, fiche).
-  - onToggle() :158
-  - onModeToggle() :165
-  - onFullscreen() :168
-  - onToggleVideo() :175
-  - onPreview() :186
-  - onInfo() :190
-  - onPlaylists() :194
-  - onChanged() :207
-  - onCreated() :212
-    - onChange() :221
-    - onCreate() :237
-    - getOptionAlert() :248 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
-    - onOptionAlert() :254
-- hasWriteAccess() :266 — Niveau écriture (ou admin) ?
-- allPlaylistAction() :283
-    - run() :306
-- errorCodeOf() :347 — Code d'erreur traduisible d'une exception.
-- renderStatus() :352 — Affiche l'état du serveur dans la langue courante.
-- syncUrl() :369 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
-- applyFilters() :375 — Filtre, trie et affiche les chansons.
-- checkServer() :403
-- loadCatalog() :414
-- loadUltrastar() :440 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
-  - lineKey() :457
-- logAndNull() :481
-- loadPlaylists() :490 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
-- linkSongsToPlaylists() :506 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
-- renderPlaylistAlert() :521 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
-- playlistProblems() :539 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
-- renderMenuAlert() :544 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
-    - onChanged() :556
-    - onCreated() :561
-- playlistCovers() :573 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
-- imageUrlFor() :588 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
-- imageKey() :598 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
-    - onSongUpdated() :613
-    - onRenamed() :633
-  - onCreated() :645
-  - onStart() :660
-  - onSongUpdated() :673
-  - onClosed() :687
-- suggestionsFor() :697 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
-    - getSongLabel() :740
-    - onOpenSong() :744
-  - onOpenSong() :766
-  - onEdit() :771
-  - onClosed() :790
-  - onOpenSong() :801
-- loadFacetImages() :850 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
-- init() :861
+- byId() :66
+- ROLE_ORDER :86 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
+- renderPlayerBar() :92 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
+  - onChange() :104
+  - onChange() :120
+  - onToggle() :131
+  - onExit() :135
+- stopPlayback() :144 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
+- previewSong() :153 — Aperçu d'une chanson (vignette, fiche).
+  - onToggle() :159
+  - onModeToggle() :166
+  - onFullscreen() :169
+  - onToggleVideo() :176
+  - onPreview() :189
+  - onInfo() :193
+  - onPlaylists() :197
+  - onSort() :202 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
+- setupViewToggle() :212 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
+  - show() :215
+  - onChanged() :250
+  - onCreated() :255
+    - onChange() :264
+    - onCreate() :280
+    - getOptionAlert() :291 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    - onOptionAlert() :297
+- hasWriteAccess() :309 — Niveau écriture (ou admin) ?
+- allPlaylistAction() :326
+    - run() :349
+- errorCodeOf() :390 — Code d'erreur traduisible d'une exception.
+- renderStatus() :395 — Affiche l'état du serveur dans la langue courante.
+- syncUrl() :412 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
+- applyFilters() :418 — Filtre, trie et affiche les chansons.
+- checkServer() :447
+- loadCatalog() :458
+- loadUltrastar() :484 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
+  - lineKey() :501
+- logAndNull() :525
+- loadPlaylists() :534 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
+- linkSongsToPlaylists() :550 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
+- renderPlaylistAlert() :565 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
+- playlistProblems() :583 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+- renderMenuAlert() :588 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
+    - onChanged() :600
+    - onCreated() :605
+- playlistCovers() :617 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
+- imageUrlFor() :632 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
+- imageKey() :642 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
+    - onSongUpdated() :657
+    - onRenamed() :677
+  - onCreated() :689
+  - onStart() :704
+  - onSongUpdated() :717
+  - onClosed() :731
+- suggestionsFor() :741 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
+    - getSongLabel() :784
+    - onOpenSong() :788
+  - onOpenSong() :810
+  - onEdit() :815
+  - onClosed() :834
+  - onOpenSong() :845
+- loadFacetImages() :894 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
+- init() :905
 
 ### [public/js/musicBrainzPanel.js](../public/js/musicBrainzPanel.js)
 
@@ -1882,85 +1888,87 @@ Fenêtre « info » d'une chanson : pochette, informations, synchronisation, fic
 - CODEC_LABELS :83 — Noms lisibles des codecs vidéo.
 - videoFormat() :95 — « MP4 · H.264 », « AVI · MPEG-4 Part 2 »…
 - EDIT_LABELS :102
-- FILE_FIELDS :127 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
-- TIMING_FIELDS :129 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
-- SINGLE_VALUE_FIELDS :140 — Champs à une seule valeur : saisie simple au lieu des pastilles.
-- IDENTITY_FIELDS :142 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
-- **propagationText()** :149 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
-- el() :171
-- icon() :184 — Icône du sprite Bootstrap Icons.
-- copyText() :201 — Copie un texte dans le presse-papiers.
-- number() :232
-- time() :241
-- audioDuration() :259
-      - done() :266
-- **createSongDetailsView()** :305
-  - openRename() :420 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
-  - openMusicBrainz() :428 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
-  - section() :463 — Section avec titre et liste de lignes « libellé : valeur ».
-  - chips() :490 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
-  - fileState() :517 — État d'un fichier référencé : présent, manquant, ou non renseigné.
-  - renderHeader() :536
-  - messageBlock() :563 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
-  - headerLabel() :574 — Libellé d'un en-tête modifiable.
-  - namingItem() :581 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
-  - convertButton() :607
-  - convertEncoding() :621 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
-  - repairBlock() :649 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
-    - action() :652
-  - previewTextRepair() :691 — 1.
-  - applyTextRepair() :711 — 2.
-  - formatBlock() :741 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
-    - action() :744
-  - previewFormatMigration() :789 — 1.
-  - applyFormatMigration() :809 — 2.
-  - renameButton() :838 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
-  - musicBrainzButton() :852 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
-  - replayGainBlock() :871 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
-    - action() :878
-  - measureReplayGain() :919 — 1.
-  - writeReplayGain() :935 — 2.
-  - audioBlock() :967 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
-  - audioConversionBlock() :1019 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
-  - proposeAudioConversion() :1074 — 1.
-  - convertAudio() :1094 — 2.
-  - proposeAudioExtraction() :1122 — 1.
-  - extractAudio() :1142 — 2.
-  - videoRunning() :1174 — Conversion de la chanson affichée, en cours ?
-  - videoProgressText() :1177 — Texte de progression (« Conversion… 42 % »).
-  - videoBlock() :1185 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
-  - proposeVideoConversion() :1252 — 1.
-  - startVideoConversion() :1272 — 2.
-  - pollVideoJob() :1293 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
-  - updateVideoProgress() :1314 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
-  - videoJobFinished() :1325
-  - errorText() :1364 — Traduit une erreur d'API en message.
-  - valuesOf() :1377 — Valeurs actuelles d'un en-tête modifiable.
-    - one() :1379
-  - startEdit() :1414 — Passe un champ en modification (double-clic ou crayon).
-  - cancelEdit() :1422
-  - editableValue() :1434 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
-  - renderInlineEditor() :1464 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
-  - createFileSelect() :1516 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
-    - option() :1525
-    - getValues() :1544
-  - createSingleInput() :1568 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
-    - getValues() :1584
-  - saveEdit() :1610 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
-  - replayGainText() :1663 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
-    - db() :1666
-    - part() :1668
-  - videoRows() :1695 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
-  - difficultyBlock() :1727 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
-    - svgEl() :1733
-    - ring() :1741
-    - label() :1742
-  - renderBody() :1816
-    - medleyBeat() :1862 — Beat du medley : « 0:42 (beat 395) ».
-  - folderValue() :2058 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
-  - ultrastarSection() :2089 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
-  - openDetails() :2113 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
-    - refresh() :2165 — Retraduit la fenêtre ouverte après un changement de langue.
+- SEPARATE_TRACKS :127 — Pistes séparées (en-tête, icône, libellé), affichées en lecture seule si déclarées.
+- FILE_FIELDS :132 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
+- TIMING_FIELDS :134 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
+- SINGLE_VALUE_FIELDS :145 — Champs à une seule valeur : saisie simple au lieu des pastilles.
+- IDENTITY_FIELDS :147 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
+- **propagationText()** :154 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
+- el() :176
+- icon() :189 — Icône du sprite Bootstrap Icons.
+- copyText() :206 — Copie un texte dans le presse-papiers.
+- number() :237
+- time() :246
+- audioDuration() :264
+      - done() :271
+- **createSongDetailsView()** :310
+  - openRename() :425 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
+  - openMusicBrainz() :433 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
+  - section() :468 — Section avec titre et liste de lignes « libellé : valeur ».
+  - chips() :495 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
+  - fileState() :522 — État d'un fichier référencé : présent, manquant, ou non renseigné.
+  - separateTrackRows() :546 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
+  - renderHeader() :561
+  - messageBlock() :588 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
+  - headerLabel() :599 — Libellé d'un en-tête modifiable.
+  - namingItem() :606 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
+  - convertButton() :632
+  - convertEncoding() :646 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
+  - repairBlock() :674 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
+    - action() :677
+  - previewTextRepair() :716 — 1.
+  - applyTextRepair() :736 — 2.
+  - formatBlock() :766 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
+    - action() :769
+  - previewFormatMigration() :814 — 1.
+  - applyFormatMigration() :834 — 2.
+  - renameButton() :863 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
+  - musicBrainzButton() :877 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
+  - replayGainBlock() :896 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
+    - action() :903
+  - measureReplayGain() :944 — 1.
+  - writeReplayGain() :960 — 2.
+  - audioBlock() :992 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
+  - audioConversionBlock() :1044 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
+  - proposeAudioConversion() :1099 — 1.
+  - convertAudio() :1119 — 2.
+  - proposeAudioExtraction() :1147 — 1.
+  - extractAudio() :1167 — 2.
+  - videoRunning() :1199 — Conversion de la chanson affichée, en cours ?
+  - videoProgressText() :1202 — Texte de progression (« Conversion… 42 % »).
+  - videoBlock() :1210 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
+  - proposeVideoConversion() :1277 — 1.
+  - startVideoConversion() :1297 — 2.
+  - pollVideoJob() :1318 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
+  - updateVideoProgress() :1339 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
+  - videoJobFinished() :1350
+  - errorText() :1389 — Traduit une erreur d'API en message.
+  - valuesOf() :1402 — Valeurs actuelles d'un en-tête modifiable.
+    - one() :1404
+  - startEdit() :1439 — Passe un champ en modification (double-clic ou crayon).
+  - cancelEdit() :1447
+  - editableValue() :1459 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
+  - renderInlineEditor() :1489 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
+  - createFileSelect() :1541 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
+    - option() :1550
+    - getValues() :1569
+  - createSingleInput() :1593 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
+    - getValues() :1609
+  - saveEdit() :1635 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
+  - replayGainText() :1688 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
+    - db() :1691
+    - part() :1693
+  - videoRows() :1720 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
+  - difficultyBlock() :1752 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
+    - svgEl() :1758
+    - ring() :1766
+    - label() :1767
+  - renderBody() :1841
+    - medleyBeat() :1887 — Beat du medley : « 0:42 (beat 395) ».
+  - folderValue() :2084 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
+  - ultrastarSection() :2115 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
+  - openDetails() :2139 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
+    - refresh() :2191 — Retraduit la fenêtre ouverte après un changement de langue.
 
 ### [public/js/songDuplicates.js](../public/js/songDuplicates.js)
 
@@ -2003,24 +2011,44 @@ Filtrage, facettes et tri des chansons côté navigateur : fonctions pures, sans
 
 ### [public/js/songGrid.js](../public/js/songGrid.js)
 
-Grille des chansons (cartes avec pochette), affichée par pages au fil du défilement pour rester fluide avec d…
+Liste des chansons, en vignettes (cartes avec pochette) ou en tableau, affichée par pages au fil du défilemen…
 
-- PAGE_SIZE :12 — Nombre de cartes ajoutées à chaque page.
-- PRELOAD_MARGIN :14 — Distance avant le bas de page à partir de laquelle on charge la suite.
-- PLACEHOLDER_COVER :15
-- VIDEO_ICON :17 — Icône « vidéo » d'UltraStar-Manager (voir public/img/vendor/ultrastar-manager/README.md).
-- warningText() :27 — Texte traduit d'un avertissement, avec repli sur le message anglais du serveur.
-- ICONS :34 — Sprite des icônes Bootstrap (sous-ensemble local).
-- roundFlag() :43 — Indicateur rond de la colonne de droite (avertissements, duo) : une icône, sans chiffre ; le détail est dans …
-- **createSongGrid()** :71
-  - applyPlayback() :90 — Met à jour le bouton et le style d'une carte selon l'état de lecture.
-  - createCard() :121
-  - renderNextPage() :192
-  - showMessage() :213
-    - setPlaylistButtons() :225 — Montre ou cache le bouton playlist des vignettes (niveau écriture, playlists configurées).
-    - render() :233 — Affiche une nouvelle liste (repart du haut).
-    - setPlayback() :249 — Reflète l'état du lecteur sur les cartes affichées.
-    - showError() :260
+- PAGE_SIZE :13 — Nombre de cartes ajoutées à chaque page.
+- PRELOAD_MARGIN :15 — Distance avant le bas de page à partir de laquelle on charge la suite.
+- PLACEHOLDER_COVER :16
+- VIDEO_ICON :18 — Icône « vidéo » d'UltraStar-Manager (voir public/img/vendor/ultrastar-manager/README.md).
+- warningText() :28 — Texte traduit d'un avertissement, avec repli sur le message anglais du serveur.
+- ICONS :35 — Sprite des icônes Bootstrap (sous-ensemble local).
+- roundFlag() :44 — Indicateur rond de la colonne de droite (avertissements, duo) : une icône, sans chiffre ; le détail est dans …
+- fillFlags() :70 — Indicateurs d'une chanson : vidéo, puis avertissements (outils), puis duo.
+- fillCover() :102 — Pochette d'une chanson, avec image de remplacement si absente ou illisible.
+- **createSongGrid()** :128 — Liste des chansons en vignettes (grille) ou en tableau, rendue par pages au défilement.
+  - itemsContainer() :152 — Conteneur des éléments de la vue affichée.
+  - applyPlayback() :159 — Met à jour le bouton et le style d'une carte ou d'une ligne selon l'état de lecture.
+  - handleClick() :172
+  - fillSongItem() :200 — Remplit les parties communes à la carte et à la ligne (mêmes classes dans les modèles).
+  - createItem() :242 — Carte (vue vignettes) ou ligne (vue tableau) d'une chanson.
+  - renderNextPage() :251
+  - showContainer() :273 — Montre la grille ou le tableau.
+  - showMessage() :283
+  - render() :296 — Affiche une nouvelle liste (repart du haut).
+    - setPlaylistButtons() :320 — Montre ou cache le bouton playlist des chansons (niveau écriture, playlists configurées).
+    - setView() :329 — Passe en vignettes ou en tableau et redessine la liste courante depuis le haut.
+    - setSort() :341 — Marque l'en-tête du tableau qui correspond au tri (flèche et aria-sort).
+    - setPlayback() :358 — Reflète l'état du lecteur sur les chansons affichées.
+    - showError() :369
+
+### [public/js/songViewCore.js](../public/js/songViewCore.js)
+
+Logique pure des vues du catalogue (vignettes ou tableau) : mode mémorisé et tri par en-têtes de colonnes.
+
+- **VIEW_MODES** :14
+- **VIEW_STORAGE_KEY** :17 — Clé du mode d'affichage dans localStorage.
+- COLUMN_SORTS :20 — Tri obtenu par un clic sur Artiste ou Titre (toujours de A à Z).
+- SORT_STATES :26 — Colonne et sens marqués pour chaque tri lié à une colonne.
+- **parseViewMode()** :38 — Mode d'affichage à partir de la valeur mémorisée ; vignettes par défaut.
+- **sortForColumn()** :49 — Tri à appliquer après un clic sur l'en-tête d'une colonne.
+- **columnSortState()** :59 — En-tête à marquer comme trié pour un tri donné (null si le tri ne correspond à aucune colonne).
 
 ### [public/js/sourceLogos.js](../public/js/sourceLogos.js)
 

@@ -69,6 +69,20 @@
     "warningsFlag": {
       "one": "{count} avertissement :",
       "other": "{count} avertissements :"
+    },
+    "table": {
+      "play": "Lecture",
+      "cover": "Pochette",
+      "artist": "Artiste",
+      "title": "Titre",
+      "year": "Année",
+      "flags": "Indicateurs",
+      "actions": "Actions"
+    },
+    "view": {
+      "label": "Affichage",
+      "grid": "Vignettes",
+      "table": "Tableau"
     }
   },
   "errors": {
@@ -309,6 +323,8 @@
     "video": "Vidéo",
     "cover": "Pochette",
     "background": "Fond",
+    "vocals": "Voix seule",
+    "instrumental": "Instrumental",
     "missing": "introuvable",
     "none": "aucun",
     "coverGuessed": "trouvée par le marqueur [CO]",
