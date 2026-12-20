@@ -9,6 +9,8 @@ import { isLoopbackHost } from '../config/index.js';
 
 /** Valeurs de HOST qui écoutent sur toutes les cartes réseau. */
 const ANY_HOSTS = new Set(['0.0.0.0', '::']);
+/** Adresses auto-attribuées par Windows à une carte sans réseau : injoignables. */
+const LINK_LOCAL_PREFIX = '169.254.';
 
 /**
  * @typedef {object} NetworkAddresses
@@ -23,7 +25,7 @@ const ANY_HOSTS = new Set(['0.0.0.0', '::']);
  */
 
 /**
- * IPv4 externes de la machine (ni boucle locale, ni IPv6).
+ * IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées).
  * @param {typeof os.networkInterfaces} networkInterfaces
  * @returns {string[]}
  */
@@ -31,7 +33,8 @@ function externalIpv4(networkInterfaces) {
   return Object.values(networkInterfaces())
     .flatMap((addresses) => addresses ?? [])
     .filter(({ family, internal }) => family === 'IPv4' && !internal)
-    .map(({ address }) => address);
+    .map(({ address }) => address)
+    .filter((address) => !address.startsWith(LINK_LOCAL_PREFIX));
 }
 
 /**

@@ -30,6 +30,20 @@ describe('createNetwork().getAddresses', () => {
     });
   });
 
+  it('écarte les adresses auto-attribuées 169.254.x.x (carte sans réseau)', () => {
+    const withLinkLocal = () => ({
+      ...fakeInterfaces(),
+      Ethernet: [{ address: '169.254.123.55', family: 'IPv4', internal: false }],
+    });
+    const urls = createNetwork({
+      host: '0.0.0.0',
+      port: 3000,
+      publicRead: true,
+      networkInterfaces: /** @type {any} */ (withLinkLocal),
+    }).getAddresses('127.0.0.1').urls;
+    assert.deepEqual(urls, ['http://192.168.1.10:3000/', 'http://172.20.0.1:3000/']);
+  });
+
   it('met en tête l’adresse par laquelle le navigateur est arrivé', () => {
     assert.deepEqual(network('0.0.0.0').getAddresses('172.20.0.1').urls, [
       'http://172.20.0.1:3000/',
