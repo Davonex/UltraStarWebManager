@@ -20,6 +20,7 @@ import { createDiscogs } from './services/discogsService.js';
 import { createFfmpeg } from './services/ffmpegService.js';
 import { createInstrumentalMerger } from './services/instrumentalMergeService.js';
 import { createMusicBrainz } from './services/musicBrainzService.js';
+import { createNetwork } from './services/networkService.js';
 import { createPlaylists } from './services/playlistService.js';
 import { createRenamer } from './services/renameService.js';
 import { createReplayGainTool } from './services/replayGainService.js';
@@ -44,6 +45,7 @@ const bootstrapDir = path.join(
  * @property {import('./services/musicBrainzService.js').MusicBrainz} [musicBrainz]  Par défaut : API publique.
  * @property {import('./services/discogsService.js').Discogs} [discogs]  Par défaut : DISCOGS_TOKEN.
  * @property {typeof fetch} [coverFetch]  Téléchargement des pochettes (remplaçable en test).
+ * @property {import('./services/networkService.js').Network} [network]  Par défaut : HOST et PORT.
  * @property {import('./services/usdxService.js').Usdx} [usdx]  Par défaut : fichiers de ULTRASTAR_DIR.
  * @property {import('./services/settingsService.js').SettingsStore} [settings]  Par défaut : SETTINGS_FILE
  *   (non relu ici : server.js le charge avant le catalogue).
@@ -150,6 +152,9 @@ export function createApp(config, deps) {
       audio,
       usdx,
       covers,
+      network:
+        deps.network ??
+        createNetwork({ host: config.host, port: config.port, publicRead: config.publicRead }),
     }),
   );
   app.use('/api', (_req, res) => {

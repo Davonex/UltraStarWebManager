@@ -1,0 +1,57 @@
+// @ts-check
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createNetwork } from '../../src/services/networkService.js';
+
+/** Cartes réseau factices : Wi-Fi, carte virtuelle, boucle locale, IPv6. */
+const fakeInterfaces = () =>
+  /** @type {ReturnType<typeof import('node:os').networkInterfaces>} */ ({
+    'Wi-Fi': [
+      { address: '192.168.1.10', family: 'IPv4', internal: false },
+      { address: 'fe80::1', family: 'IPv6', internal: false },
+    ],
+    'vEthernet (WSL)': [{ address: '172.20.0.1', family: 'IPv4', internal: false }],
+    'Loopback Pseudo-Interface 1': [{ address: '127.0.0.1', family: 'IPv4', internal: true }],
+  });
+
+/**
+ * @param {string} host
+ * @param {boolean} [publicRead]
+ */
+const network = (host, publicRead = true) =>
+  createNetwork({ host, port: 3000, publicRead, networkInterfaces: fakeInterfaces });
+
+describe('createNetwork().getAddresses', () => {
+  it('liste les IPv4 réseau quand le serveur écoute sur toutes les adresses', () => {
+    assert.deepEqual(network('0.0.0.0').getAddresses('127.0.0.1'), {
+      isOpen: true,
+      urls: ['http://192.168.1.10:3000/', 'http://172.20.0.1:3000/'],
+      publicRead: true,
+    });
+  });
+
+  it('met en tête l’adresse par laquelle le navigateur est arrivé', () => {
+    assert.deepEqual(network('0.0.0.0').getAddresses('172.20.0.1').urls, [
+      'http://172.20.0.1:3000/',
+      'http://192.168.1.10:3000/',
+    ]);
+  });
+
+  it('ne propose que l’adresse précise choisie dans HOST', () => {
+    assert.deepEqual(network('192.168.1.10').getAddresses('192.168.1.10').urls, [
+      'http://192.168.1.10:3000/',
+    ]);
+  });
+
+  it('signale un serveur réservé à ce PC', () => {
+    assert.deepEqual(network('127.0.0.1').getAddresses('127.0.0.1'), {
+      isOpen: false,
+      urls: [],
+      publicRead: true,
+    });
+  });
+
+  it('indique si la consultation demande une clé', () => {
+    assert.equal(network('0.0.0.0', false).getAddresses('127.0.0.1').publicRead, false);
+  });
+});
