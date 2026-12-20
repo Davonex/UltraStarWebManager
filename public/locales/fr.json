@@ -1177,5 +1177,17 @@
     "server": "Serveur",
     "tagline": "Un gestionnaire web pour votre bibliothèque de karaoké UltraStar : parcourir, écouter et corriger vos chansons depuis n’importe quel navigateur du PC ou du réseau local.",
     "menu": "À propos"
+  },
+  "invite": {
+    "title": "Inviter des amis",
+    "hint": "Scannez ce code avec l’appareil photo du téléphone. Le téléphone doit être sur le même réseau Wi-Fi que ce PC.",
+    "addressLabel": "Adresse réseau",
+    "qrLabel": "QR code de {url}",
+    "closed": "Le serveur n’accepte que ce PC : les téléphones ne peuvent pas se connecter. Pour l’ouvrir au réseau local, mettez HOST=0.0.0.0 dans .env, puis redémarrez le serveur.",
+    "noAddress": "Aucune adresse réseau trouvée sur ce PC : est-il connecté au Wi-Fi ou par câble ?",
+    "keyNeeded": "La consultation demande la clé de lecture : donnez-la à vos invités.",
+    "tooLong": "Cette adresse est trop longue pour un QR code.",
+    "loadError": "Impossible d’obtenir les adresses réseau du serveur.",
+    "firewall": "Rien ne s’ouvre ? Autorisez Node.js dans le pare-feu Windows pour les réseaux privés."
   }
 }

@@ -31,6 +31,7 @@ import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
 import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
+import { createInviteView } from './inviteView.js';
 import { createJukebox } from './jukebox.js';
 import { createJukeboxDialog } from './jukeboxDialog.js';
 import { createJukeboxScreen } from './jukeboxScreen.js';
@@ -774,6 +775,9 @@ videoSwitch.addEventListener('change', () => {
   renderPlayerBar(player.getState());
 });
 
+/** Inviter des amis : QR code de l'adresse réseau. */
+const inviteView = createInviteView({ modal: byId('invite-modal') });
+
 /** Journal d'UltraStar Deluxe : « Ouvrir la chanson » affiche sa fiche. */
 const usdxLogView = createUsdxLogView(
   {
@@ -932,6 +936,7 @@ async function init() {
     playlistMenu.refresh();
     preferencesView.refresh();
     usdxLogView.refresh();
+    inviteView.refresh();
     renderStatus();
     applyFilters();
     renderPlayerBar(player.getState());

@@ -46,6 +46,13 @@
                 <span data-i18n="about.menu">About</span>
               </button>
             </li>
+            <li>
+              <!-- QR code de l'adresse réseau pour les invités (public/js/inviteView.js) -->
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#invite-modal">
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#people-fill" /></svg>
+                <span data-i18n="invite.title">Invite friends</span>
+              </button>
+            </li>
             <li data-requires="write"><hr class="dropdown-divider" /></li>
             <li>
               <button
@@ -503,10 +510,58 @@
               <dt class="col-5" data-i18n="about.access">Access</dt>
               <dd class="col-7"><span id="role-badge" class="badge text-bg-secondary" hidden></span></dd>
             </dl>
+            <button type="button" class="btn btn-outline-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#invite-modal">
+              <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#people-fill" /></svg>
+              <span data-i18n="invite.title">Invite friends</span>
+            </button>
             <p class="small text-body-secondary mb-0">
               <span data-i18n="about.license">MIT licence · Didier MATHIEU</span> ·
               <a href="https://github.com/Davonex/UltraStarWebManager" target="_blank" rel="noopener noreferrer">GitHub</a>
             </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inviter des amis : QR code de l'adresse réseau (public/js/inviteView.js) -->
+    <div id="invite-modal" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="invite-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="invite-modal-title" class="modal-title h5">
+              <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#people-fill" /></svg>
+              <span data-i18n="invite.title">Invite friends</span>
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="common.close"
+            ></button>
+          </div>
+          <div class="modal-body text-center">
+            <div data-part="invite" hidden>
+              <p class="text-body-secondary" data-i18n="invite.hint">
+                Scan this code with your phone's camera. The phone must be on the same Wi-Fi network as this PC.
+              </p>
+              <div data-part="qr" class="invite-qr mx-auto mb-3"></div>
+              <select
+                data-part="address-select"
+                class="form-select form-select-sm mb-2"
+                aria-label="Network address"
+                data-i18n-aria-label="invite.addressLabel"
+                hidden
+              ></select>
+              <p data-part="address" class="invite-address fs-5 mb-2 user-select-all"></p>
+              <p data-part="key-needed" class="small text-body-secondary" data-i18n="invite.keyNeeded" hidden>
+                Browsing requires the read key: give it to your guests.
+              </p>
+              <p class="small text-body-secondary mb-0" data-i18n="invite.firewall">
+                Nothing opens? Allow Node.js through the Windows firewall for private networks.
+              </p>
+            </div>
+            <p data-part="message" class="alert alert-warning small text-start mb-0" role="status" hidden></p>
           </div>
         </div>
       </div>

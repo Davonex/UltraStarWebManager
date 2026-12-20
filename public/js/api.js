@@ -134,6 +134,16 @@ export const logout = () => postJson('/auth/logout', {});
 export const getHealth = () => getJson('/health');
 
 /**
+ * @typedef {object} NetworkAddresses
+ * @property {boolean} isOpen      false : serveur réservé à ce PC.
+ * @property {string[]} urls       Adresses à donner aux invités, la plus probable en tête.
+ * @property {boolean} publicRead  false : les invités devront saisir la clé de lecture.
+ */
+
+/** @returns {Promise<{ data: NetworkAddresses }>} */
+export const getNetworkAddresses = () => getJson('/network/addresses');
+
+/**
  * @returns {Promise<{ data: Song[], meta: { count: number, scannedAt: string } }>}
  */
 export const getSongs = () => getJson('/songs');

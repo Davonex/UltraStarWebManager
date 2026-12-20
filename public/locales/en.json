@@ -1177,5 +1177,17 @@
     "server": "Server",
     "tagline": "A web manager for your UltraStar karaoke library: browse, listen to and fix your songs from any browser on your PC or local network.",
     "menu": "About"
+  },
+  "invite": {
+    "title": "Invite friends",
+    "hint": "Scan this code with your phone's camera. The phone must be on the same Wi-Fi network as this PC.",
+    "addressLabel": "Network address",
+    "qrLabel": "QR code for {url}",
+    "closed": "The server only accepts this PC: phones cannot connect. To open it to the local network, set HOST=0.0.0.0 in .env, then restart the server.",
+    "noAddress": "No network address found on this PC: is it connected to Wi-Fi or a network cable?",
+    "keyNeeded": "Browsing requires the read key: give it to your guests.",
+    "tooLong": "This address is too long for a QR code.",
+    "loadError": "Could not get the server's network addresses.",
+    "firewall": "Nothing opens? Allow Node.js through the Windows firewall for private networks."
   }
 }
