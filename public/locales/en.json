@@ -65,6 +65,7 @@
     "unknownArtist": "Unknown artist",
     "coverAlt": "Cover of {title} by {artist}",
     "duet": "Duet",
+    "hasInstrumental": "Instrumental track available",
     "hasVideo": "Video available",
     "warningsFlag": {
       "one": "{count} warning:",

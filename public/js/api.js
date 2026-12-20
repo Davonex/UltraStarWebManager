@@ -29,6 +29,7 @@
  * @property {string[]} creators
  * @property {string[]} tags
  * @property {boolean} isDuet
+ * @property {boolean} hasInstrumental  Piste instrumentale (#INSTRUMENTAL) présente.
  * @property {number | null} previewStart  Début de preview (s), null = automatique.
  * @property {'tag' | 'medley' | null} previewSource
  * @property {{ audio: string | null, cover: string | null, background: string | null, video: string | null }} files

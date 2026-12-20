@@ -63,7 +63,8 @@ function roundFlag(icon, className, label) {
 /** @typedef {import('./songFilters.js').SortKey} SortKey */
 
 /**
- * Indicateurs d'une chanson : vidéo, puis avertissements (outils), puis duo.
+ * Indicateurs d'une chanson : vidéo, puis avertissements (outils), puis duo, puis piste
+ * instrumentale (#INSTRUMENTAL).
  * @param {HTMLElement} flags
  * @param {Song} song
  */
@@ -91,6 +92,9 @@ function fillFlags(flags, song) {
     );
   }
   if (song.isDuet) flags.append(roundFlag('people-fill', 'is-duet', t('songs.duet')));
+  if (song.hasInstrumental) {
+    flags.append(roundFlag('music-note', 'is-instrumental', t('songs.hasInstrumental')));
+  }
 }
 
 /**

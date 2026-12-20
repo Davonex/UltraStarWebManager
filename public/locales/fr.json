@@ -65,6 +65,7 @@
     "unknownArtist": "Artiste inconnu",
     "coverAlt": "Pochette de {title} par {artist}",
     "duet": "Duo",
+    "hasInstrumental": "Piste instrumentale disponible",
     "hasVideo": "Vidéo disponible",
     "warningsFlag": {
       "one": "{count} avertissement :",

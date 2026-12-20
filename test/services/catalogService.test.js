@@ -376,3 +376,40 @@ describe('catalogService : nommage d’un duo', () => {
     assert.deepEqual(naming, []);
   });
 });
+
+describe('catalogService — piste instrumentale', () => {
+  it('indique hasInstrumental quand le fichier #INSTRUMENTAL existe', async () => {
+    const library = await createSongLibrary({
+      'A - Avec/A - Avec.txt': songTxt({
+        TITLE: 'Avec',
+        ARTIST: 'A',
+        MP3: 'A - Avec.mp3',
+        INSTRUMENTAL: 'A - Avec [INSTR].mp3',
+        BPM: '300',
+      }),
+      'A - Avec/A - Avec.mp3': '',
+      'A - Avec/a - avec [instr].MP3': '',
+      'B - Absent/B - Absent.txt': songTxt({
+        TITLE: 'Absent',
+        ARTIST: 'B',
+        MP3: 'B - Absent.mp3',
+        INSTRUMENTAL: 'B - Absent [INSTR].mp3',
+        BPM: '300',
+      }),
+      'B - Absent/B - Absent.mp3': '',
+      'C - Sans/C - Sans.txt': songTxt({ TITLE: 'Sans', ARTIST: 'C', MP3: 'C.mp3', BPM: '300' }),
+      'C - Sans/C.mp3': '',
+    });
+    try {
+      const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+      await catalog.load();
+      const flag = (/** @type {string} */ title) =>
+        catalog.getSongs().find((song) => song.title === title)?.hasInstrumental;
+      assert.equal(flag('Avec'), true, 'fichier présent (casse différente)');
+      assert.equal(flag('Absent'), false, 'fichier référencé mais absent');
+      assert.equal(flag('Sans'), false, 'pas de #INSTRUMENTAL');
+    } finally {
+      await library.cleanup();
+    }
+  });
+});
