@@ -113,7 +113,10 @@ framework, aucune étape de build).
 - **Paroles synchronisées** : toutes les phrases de la chanson, la syllabe chantée en surbrillance
   au rythme de la musique, pour repérer un décalage ; tester un décalage de ± 10 / 50 ms, puis
   l'appliquer à `#GAP` (niveau écriture).
-- Bouton **Actualiser** pour relire la bibliothèque sans redémarrer le serveur.
+- Bouton **Actualiser** pour relire la bibliothèque et les images des catégories (décennies,
+  éditions, langues, tags) sans redémarrer le serveur.
+- **Inviter des amis** : un QR code de l'adresse réseau du serveur, à scanner avec l'appareil photo
+  d'un téléphone pendant une soirée karaoké.
 - **Niveaux d'accès** pour le partage sur le réseau local : lecture (peut être publique) <
   écriture < admin.
 - Interface **anglaise et française**, adaptée au téléphone : barre du haut compacte (logo et menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres avec la langue, connexion / déconnexion), bouton « Filtres » qui déplie les
@@ -169,10 +172,10 @@ Si `SONG_DIR` est vide, l'outil prend `SongDir1` du `config.ini` d'UltraStar Del
 ## Utilisation de l'interface
 
 **Barre du haut** — Le menu ☰ à gauche regroupe **À propos** (état du serveur, niveau d'accès et
-version, aussi ouvert par le logo à droite), **Corrections en masse**, le **journal d'UltraStar
-Deluxe** et les **Paramètres** (normes de nommage, sauvegardes, avertissements, langue), plus la
-connexion / déconnexion. Un point rouge sur le menu signale un serveur injoignable ou des playlists
-à réparer. Le champ de recherche est au milieu.
+version, aussi ouvert par le logo à droite), **Inviter des amis** (QR code), **Corrections en
+masse**, le **journal d'UltraStar Deluxe** et les **Paramètres** (normes de nommage, sauvegardes,
+avertissements, langue), plus la connexion / déconnexion. Un point rouge sur le menu signale un
+serveur injoignable ou des playlists à réparer. Le champ de recherche est au milieu.
 
 ![Le menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres et langue](img/menu.png)
 
@@ -506,6 +509,15 @@ L'outil est fait pour **ce PC ou un réseau local (intranet)**, jamais pour Inte
    connexion et saisissent une clé. Un lien de connexion `http://<adresse>:3000/login?key=…` peut
    aussi être ouvert une fois sur un téléphone : la clé est échangée contre un cookie de session
    et retirée de la barre d'adresse.
+4. **Inviter des amis** (menu ☰, ou le bouton de **À propos**) : un grand QR code de l'adresse
+   réseau, à scanner avec l'appareil photo du téléphone (même Wi-Fi). Les invités arrivent en
+   lecture ; le QR code ne contient jamais de clé. Avec plusieurs cartes réseau, une liste permet
+   de choisir ; les cartes virtuelles (WSL, Hyper-V, VirtualBox…) passent en dernier et les
+   adresses auto-attribuées `169.254.x.x` sont écartées. Si le serveur n'accepte que ce PC
+   (`HOST=127.0.0.1`), la fenêtre explique comment l'ouvrir.
+
+Sur le PC du serveur lui-même, ouvrir `http://127.0.0.1:3000` plutôt que l'adresse réseau : c'est
+seulement ainsi qu'il est reconnu comme **ce PC** (admin sans clé).
 
 | Niveau       | Permet                                                                             |
 | ------------ | ---------------------------------------------------------------------------------- |
@@ -521,7 +533,9 @@ L'outil est fait pour **ce PC ou un réseau local (intranet)**, jamais pour Inte
 - L'API ne répond qu'à l'application elle-même : les requêtes envoyées par d'autres sites sont
   refusées (contrôles `Sec-Fetch-Site` / `Origin` ; les écritures exigent du JSON et l'en-tête
   `X-USM-Request`).
-- Les en-têtes `Host` inconnus sont refusés (protection contre le DNS rebinding).
+- Les en-têtes `Host` inconnus sont refusés (protection contre le DNS rebinding). Les adresses du
+  PC sont relues quand une adresse inconnue arrive : une nouvelle IP (autre Wi-Fi) marche sans
+  redémarrer.
 - Politique de sécurité du contenu (CSP) stricte, sans script en ligne ni ressource externe :
   Bootstrap est servi localement, l'outil fonctionne aussi hors ligne.
 - Tout chemin venant du navigateur est vérifié pour rester dans les dossiers configurés.

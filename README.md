@@ -96,7 +96,10 @@ no build step).
   `Ultrastar.db` in the details window and a **Most sung** sort; a **log** button (journal icon)
   lists the warnings and errors of the last UltraStar Deluxe session (`Error.log`), with a link to
   each song concerned, and the scores whose song is no longer found (renamed or removed).
-- **Refresh** button to re-read the library without restarting the server.
+- **Refresh** button to re-read the library and the category images (decades, editions, languages,
+  tags) without restarting the server.
+- **Invite friends**: a QR code of the server's network address, to scan with a phone camera at a
+  karaoke party.
 - **Access levels** for sharing on a local network: read (can be public) < write < admin.
 - **English and French** interface, mobile-friendly: compact top bar (logo and ☰ menu: About, Bulk corrections, UltraStar Deluxe log, Settings with the language, sign in / out) and a “Filters” button that unfolds the filter chips on
   phones, 44 px touch targets, play button always visible on touch screens.
@@ -157,9 +160,10 @@ When `SONG_DIR` is empty, the tool uses `SongDir1` from UltraStar Deluxe's `conf
 ## Using the interface
 
 **Top bar** — The ☰ menu on the left gathers **About** (status, access level and version, also
-opened by the logo on the right), **Bulk corrections**, the **UltraStar Deluxe log** and
-**Settings** (naming rules, backups, warnings, language), plus sign in / out. A red dot on the menu
-means the server is unreachable or playlists need repairing. The search field sits in the middle.
+opened by the logo on the right), **Invite friends** (QR code), **Bulk corrections**, the
+**UltraStar Deluxe log** and **Settings** (naming rules, backups, warnings, language), plus
+sign in / out. A red dot on the menu means the server is unreachable or playlists need repairing.
+The search field sits in the middle.
 
 ![The ☰ menu: About, Bulk corrections, UltraStar Deluxe log, Settings and the language](img/menu.png)
 
@@ -457,6 +461,14 @@ The tool is meant for **this PC or a local network (intranet)**, never the Inter
 3. Other devices open that address. To edit, they click the sign-in button and enter a key.
    A sign-in link `http://<address>:3000/login?key=…` can also be opened once on a phone: the key
    is exchanged for a session cookie and removed from the address bar.
+4. **Invite friends** (☰ menu, or the button in **About**): a large QR code of the network address,
+   to scan with the phone camera (same Wi-Fi). Guests arrive in read access; the QR code never
+   contains a key. With several network adapters, a list lets you choose; virtual adapters (WSL,
+   Hyper-V, VirtualBox…) come last and self-assigned `169.254.x.x` addresses are left out. When
+   the server only accepts this PC (`HOST=127.0.0.1`), the window explains how to open it.
+
+On the server PC itself, open `http://127.0.0.1:3000` rather than the network address: only then
+is it recognised as **this PC** (admin without a key).
 
 | Access level | Allows                                                                  |
 | ------------ | ----------------------------------------------------------------------- |
@@ -470,7 +482,8 @@ The tool is meant for **this PC or a local network (intranet)**, never the Inter
   `.env` signs everyone out. Five wrong keys block an address for 15 minutes.
 - The API only answers the application itself: requests sent by other websites are refused
   (`Sec-Fetch-Site` / `Origin` checks; writes need JSON and the `X-USM-Request` header).
-- Unknown `Host` headers are refused (DNS rebinding protection).
+- Unknown `Host` headers are refused (DNS rebinding protection). The PC's own addresses are
+  re-read when an unknown one shows up, so a new IP (another Wi-Fi) works without a restart.
 - Strict Content Security Policy, no inline scripts, no external resources: Bootstrap is served
   locally, so the tool also works offline.
 - Every path coming from the browser is checked to stay inside the configured folders.
@@ -548,13 +561,14 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | GET    | `/api/cover-preview?url=…`                | write  | Proposed cover relayed by the server (Discogs / Cover Art Archive only)                                                                                                             |
 | POST   | `/api/songs/:id/cover`                    | write  | `{ url, expectedModifiedAt }` → saves the cover, sets `#COVER`: `{ data: { song, file, coverBackup, backup } }`                                                                     |
 | GET    | `/api/songs/:id/musicbrainz/:recordingId` | write  | Proposed values: `{ data: { suggestion: { year, languages, genres } } }` (`?artistId=&releaseGroupId=` optional)                                                                    |
+| GET    | `/api/network/addresses`                  | read   | Addresses for the invite QR code: `{ data: { isOpen, urls, publicRead } }` (`isOpen: false` when `HOST` is loopback)                                                                |
 | GET    | `/api/settings`                           | read   | `{ data: { naming }, meta: { defaults } }` — `naming.<kind> = { enabled, pattern }`                                                                                                 |
 | PUT    | `/api/settings`                           | admin  | Same `{ naming }` → saved, library re-read, `{ data }` (`400 INVALID_SETTINGS` with `params: { kind, reason }`)                                                                     |
 | GET    | `/api/facet-images`                       | read   | `{ data: { language, decade, edition, tag } }` values with an image                                                                                                                 |
 | GET    | `/api/facet-images/:facet/:value`         | read   | Category image, e.g. `/language/French`                                                                                                                                             |
 | GET    | `/api/usdx/stats`                         | read   | `{ data: { available, reason, songs: { [id]: { timesPlayed, scores } }, unmatched } }` from `Ultrastar.db`                                                                          |
 | GET    | `/api/usdx/log`                           | read   | `{ data: { available, reason, version, startedAt, entries: [{ time, level, message, context, songId }] } }` from `Error.log`                                                        |
-| POST   | `/api/catalog/rescan`                     | write  | Re-reads every `.txt`: `{ data: { count, durationMs, … } }`                                                                                                                         |
+| POST   | `/api/catalog/rescan`                     | write  | Re-reads every `.txt` and the category images: `{ data: { count, durationMs, … } }`                                                                                                 |
 | PATCH  | `/api/songs/:id/headers`                  | write  | `{ values: { EDITION, TAGS, CREATOR, YEAR, GENRE, LANGUAGE, P1, P2 }, expectedModifiedAt, dryRun? }` → `{ data: { changes, song, backup } }`                                        |
 | POST   | `/api/songs/:id/convert-utf8`             | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changed, from, song, backup } }`                                                                                                     |
 | POST   | `/api/songs/:id/repair-text`              | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changes: [{ line, before, after }], song, backup } }`                                                                                |
