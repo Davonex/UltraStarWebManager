@@ -11,6 +11,8 @@ import { isLoopbackHost } from '../config/index.js';
 const ANY_HOSTS = new Set(['0.0.0.0', '::']);
 /** Adresses auto-attribuées par Windows à une carte sans réseau : injoignables. */
 const LINK_LOCAL_PREFIX = '169.254.';
+/** Noms des cartes réseau virtuelles (machines virtuelles, WSL…) : rarement celles des invités. */
+const VIRTUAL_ADAPTER = /vEthernet|VirtualBox|VMware|Hyper-V|WSL|Bluetooth|Tailscale|ZeroTier/i;
 
 /**
  * @typedef {object} NetworkAddresses
@@ -25,16 +27,21 @@ const LINK_LOCAL_PREFIX = '169.254.';
  */
 
 /**
- * IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées).
+ * IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées), les cartes
+ * virtuelles en dernier.
  * @param {typeof os.networkInterfaces} networkInterfaces
  * @returns {string[]}
  */
 function externalIpv4(networkInterfaces) {
-  return Object.values(networkInterfaces())
-    .flatMap((addresses) => addresses ?? [])
-    .filter(({ family, internal }) => family === 'IPv4' && !internal)
-    .map(({ address }) => address)
-    .filter((address) => !address.startsWith(LINK_LOCAL_PREFIX));
+  const entries = Object.entries(networkInterfaces()).flatMap(([name, addresses]) =>
+    (addresses ?? [])
+      .filter(({ family, internal }) => family === 'IPv4' && !internal)
+      .filter(({ address }) => !address.startsWith(LINK_LOCAL_PREFIX))
+      .map(({ address }) => ({ address, isVirtual: VIRTUAL_ADAPTER.test(name) })),
+  );
+  const real = entries.filter((entry) => !entry.isVirtual);
+  const virtual = entries.filter((entry) => entry.isVirtual);
+  return [...real, ...virtual].map(({ address }) => address);
 }
 
 /**

@@ -44,6 +44,27 @@ describe('createNetwork().getAddresses', () => {
     assert.deepEqual(urls, ['http://192.168.1.10:3000/', 'http://172.20.0.1:3000/']);
   });
 
+  it('place les cartes virtuelles (WSL, VirtualBox…) après les vraies cartes', () => {
+    const virtualFirst = () => ({
+      'vEthernet (Default Switch)': [{ address: '172.31.80.1', family: 'IPv4', internal: false }],
+      'VirtualBox Host-Only Network': [
+        { address: '192.168.56.1', family: 'IPv4', internal: false },
+      ],
+      'Wi-Fi': [{ address: '192.168.1.10', family: 'IPv4', internal: false }],
+    });
+    const urls = createNetwork({
+      host: '0.0.0.0',
+      port: 3000,
+      publicRead: true,
+      networkInterfaces: /** @type {any} */ (virtualFirst),
+    }).getAddresses('localhost').urls;
+    assert.deepEqual(urls, [
+      'http://192.168.1.10:3000/',
+      'http://172.31.80.1:3000/',
+      'http://192.168.56.1:3000/',
+    ]);
+  });
+
   it('met en tête l’adresse par laquelle le navigateur est arrivé', () => {
     assert.deepEqual(network('0.0.0.0').getAddresses('172.20.0.1').urls, [
       'http://172.20.0.1:3000/',
