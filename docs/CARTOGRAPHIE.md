@@ -11,65 +11,66 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 | Verbe | URL | Accès | Contrôleur | Ligne |
 | --- | --- | --- | --- | --- |
-| GET | `/api/health` | public | `getHealth` | 84 |
-| GET | `/api/auth/me` | public | `session.me` | 85 |
-| POST | `/api/auth/login` | public | `session.login` | 86 |
-| POST | `/api/auth/logout` | public | `session.logout` | 87 |
-| GET | `/api/songs` | read | `songs.listSongs` | 90 |
-| GET | `/api/songs/:id` | read | `songs.getSong` | 91 |
-| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 92 |
-| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 93 |
-| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 94 |
-| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 95 |
-| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 96 |
-| GET | `/api/facet-images` | read | `images.listImages` | 97 |
-| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 98 |
-| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 99 |
-| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 100 |
-| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 101 |
-| GET | `/api/settings` | read | `preferences.get` | 102 |
-| POST | `/api/catalog/rescan` | write | `songs.rescan` | 106 |
-| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 107 |
-| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 108 |
-| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 109 |
-| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 110 |
-| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 111 |
-| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 113 |
-| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 114 |
-| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 117 |
-| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 118 |
-| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 120 |
-| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 121 |
-| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 122 |
-| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 123 |
-| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 124 |
-| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 125 |
-| POST | `/api/songs/:id/rename` | write | `renames.rename` | 126 |
-| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 127 |
-| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 129 |
-| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 131 |
-| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 132 |
-| GET | `/api/songs/:id/discogs` | write | `dg.search` | 133 |
-| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 134 |
-| GET | `/api/cover-preview` | write | `coverCtl.preview` | 136 |
-| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 137 |
-| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 140 |
-| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 141 |
-| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 142 |
-| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 143 |
-| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 144 |
-| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 145 |
-| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 146 |
-| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 147 |
-| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 148 |
-| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 149 |
-| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 150 |
-| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 151 |
-| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 152 |
-| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 153 |
-| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 154 |
-| PUT | `/api/settings` | admin | `preferences.update` | 157 |
-| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 159 |
+| GET | `/api/health` | public | `getHealth` | 88 |
+| GET | `/api/auth/me` | public | `session.me` | 89 |
+| POST | `/api/auth/login` | public | `session.login` | 90 |
+| POST | `/api/auth/logout` | public | `session.logout` | 91 |
+| GET | `/api/songs` | read | `songs.listSongs` | 94 |
+| GET | `/api/songs/:id` | read | `songs.getSong` | 95 |
+| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 96 |
+| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 97 |
+| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 98 |
+| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 99 |
+| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 100 |
+| GET | `/api/facet-images` | read | `images.listImages` | 101 |
+| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 102 |
+| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 103 |
+| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 104 |
+| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 105 |
+| GET | `/api/settings` | read | `preferences.get` | 106 |
+| GET | `/api/network/addresses` | read | `networkCtl.getAddresses` | 108 |
+| POST | `/api/catalog/rescan` | write | `songs.rescan` | 112 |
+| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 113 |
+| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 114 |
+| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 115 |
+| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 116 |
+| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 117 |
+| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 119 |
+| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 120 |
+| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 123 |
+| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 124 |
+| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 126 |
+| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 127 |
+| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 128 |
+| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 129 |
+| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 130 |
+| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 131 |
+| POST | `/api/songs/:id/rename` | write | `renames.rename` | 132 |
+| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 133 |
+| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 135 |
+| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 137 |
+| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 138 |
+| GET | `/api/songs/:id/discogs` | write | `dg.search` | 139 |
+| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 140 |
+| GET | `/api/cover-preview` | write | `coverCtl.preview` | 142 |
+| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 143 |
+| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 146 |
+| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 147 |
+| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 148 |
+| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 149 |
+| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 150 |
+| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 151 |
+| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 152 |
+| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 153 |
+| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 154 |
+| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 155 |
+| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 156 |
+| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 157 |
+| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 158 |
+| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 159 |
+| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 160 |
+| PUT | `/api/settings` | admin | `preferences.update` | 163 |
+| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 165 |
 
 ## src
 
@@ -77,8 +78,8 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 Construction de l'application Express (sans démarrer le serveur, pour pouvoir la tester).
 
-- **createApp()** :57
-- errorHandler() :177 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
+- **createApp()** :59
+- errorHandler() :182 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
 
 ### [src/config/index.js](../src/config/index.js)
 
@@ -193,6 +194,11 @@ Recherche d'informations sur MusicBrainz pour une chanson (niveau écriture : se
     - search() :36 — GET /api/songs/:id/musicbrainz — enregistrements correspondant à l'artiste et au titre.
     - suggest() :63 — GET /api/songs/:id/musicbrainz/:recordingId?artistId=…&releaseGroupId=… — valeurs proposées (année, langues, …
       - optionalId() :71
+
+### [src/controllers/networkController.js](../src/controllers/networkController.js)
+
+- **createNetworkController()** :7
+    - getAddresses() :14 — GET /api/network/addresses — adresses à donner aux invités (QR code).
 
 ### [src/controllers/playlistsController.js](../src/controllers/playlistsController.js)
 
@@ -649,7 +655,7 @@ Types d'avertissement réglables dans les préférences (« Avertissements ») :
 
 Routes de l'API.
 
-- **createApiRouter()** :48
+- **createApiRouter()** :50
 
 ### [src/server.js](../src/server.js)
 
@@ -848,6 +854,16 @@ Client de l'API MusicBrainz (https://musicbrainz.org/ws/2/), avec `fetch` intég
     - search() :128 — Enregistrements correspondant à un artiste et un titre.
     - suggest() :150 — Valeurs proposées (année, langues, genres) pour un enregistrement choisi.
       - optional() :154 — Compléments facultatifs : une erreur ici ne bloque pas la proposition.
+
+### [src/services/networkService.js](../src/services/networkService.js)
+
+Adresses réseau du serveur, pour inviter des téléphones à se connecter (QR code).
+
+- ANY_HOSTS :11 — Valeurs de HOST qui écoutent sur toutes les cartes réseau.
+- LINK_LOCAL_PREFIX :13 — Adresses auto-attribuées par Windows à une carte sans réseau : injoignables.
+- externalIpv4() :32 — IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées).
+- **createNetwork()** :48
+    - getAddresses() :55
 
 ### [src/services/playlistService.js](../src/services/playlistService.js)
 
@@ -1070,63 +1086,64 @@ Accès à l'API du serveur.
 - **login()** :129
 - **logout()** :131
 - **getHealth()** :134
-- **getSongs()** :139
-- **getFacetImages()** :145 — Valeurs de facettes illustrées par une image (langues, décennies, éditions).
-- **getUsdxStats()** :201 — Scores et passages d'UltraStar Deluxe (lecture seule).
-- **getUsdxLog()** :204 — Journal de la dernière session d'UltraStar Deluxe.
-- **getPlaylists()** :207
-- **getPlaylistEntries()** :224 — Éditeur : toutes les lignes d'une playlist avec leur état (niveau écriture).
-- **syncAllPlaylist()** :233 — Crée ou met à jour la playlist de toutes les chansons (all.upl).
-- **savePlaylistEntries()** :243 — Éditeur : réécrit le nom et les lignes (sauvegarde avant).
-- **createPlaylist()** :256 — Crée une playlist vide (niveau écriture).
-- **addSongToPlaylist()** :265 — Ajoute une chanson à une playlist (niveau écriture).
-- **removeSongFromPlaylist()** :274 — Retire une chanson d'une playlist (niveau écriture).
-- **facetImageUrl()** :287 — URL de l'image d'une valeur de facette.
-- **getSongDetails()** :350
-- **getSongLyrics()** :368
-- **updateSongHeaders()** :390 — Modifie des en-têtes d'une chanson (niveau écriture).
-- **convertSongToUtf8()** :403 — Convertit le fichier d'une chanson en UTF-8 sans BOM (niveau écriture).
-- **repairSongText()** :414 — Répare les caractères mal encodés d'une chanson (« Ã© » → « é »), niveau écriture.
-- **migrateSongFormat()** :425 — Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
-- **bulkConvertToUtf8()** :454 — Conversion en masse en UTF-8 sans BOM (niveau écriture).
-- **bulkMigrateFormat()** :475 — Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon application sur les élém…
-- **bulkMergeInstrumental()** :509 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
-- **bulkRename()** :534 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
-- **bulkRepairPlaylists()** :595 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
-- **convertSongVideo()** :604 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
-- **extractSongAudio()** :614 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
-- **convertSongAudio()** :632 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
-- **songReplayGain()** :642 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
-- **getVideoJob()** :650 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
-- **bulkConvertVideos()** :684 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getVideoBatch()** :687
-- **stopVideoBatch()** :690
-- **bulkExtractAudio()** :709 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getAudioBatch()** :712
-- **stopAudioBatch()** :715
-- **bulkConvertMp3()** :745 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
-- **getMp3Batch()** :748
-- **stopMp3Batch()** :751
-- **bulkReplayGain()** :779 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
-- **getReplayGainBatch()** :782
-- **stopReplayGainBatch()** :785
-- **searchMusicBrainz()** :815 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
-- **getMusicBrainzSuggestion()** :823 — Valeurs proposées pour l'enregistrement choisi.
-- **searchDiscogs()** :840 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
-- **getDiscogsSuggestion()** :848 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
-- **getSettings()** :861
-- **saveSettings()** :868 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
-- **previewRename()** :910 — Simulation du renommage du dossier d'une chanson (niveau écriture).
-- **applyRename()** :921 — Applique le renommage simulé.
-- **undoRename()** :929 — Annule un renommage.
-- **rescanCatalog()** :935 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
-- **videoUrl()** :942 — URL du fichier vidéo d'une chanson.
-- **backgroundUrl()** :953 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
-- **audioUrl()** :963 — URL du fichier audio d'une chanson.
-- **coverPreviewUrl()** :972 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :982 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :995 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :1003 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **getNetworkAddresses()** :144
+- **getSongs()** :149
+- **getFacetImages()** :155 — Valeurs de facettes illustrées par une image (langues, décennies, éditions).
+- **getUsdxStats()** :211 — Scores et passages d'UltraStar Deluxe (lecture seule).
+- **getUsdxLog()** :214 — Journal de la dernière session d'UltraStar Deluxe.
+- **getPlaylists()** :217
+- **getPlaylistEntries()** :234 — Éditeur : toutes les lignes d'une playlist avec leur état (niveau écriture).
+- **syncAllPlaylist()** :243 — Crée ou met à jour la playlist de toutes les chansons (all.upl).
+- **savePlaylistEntries()** :253 — Éditeur : réécrit le nom et les lignes (sauvegarde avant).
+- **createPlaylist()** :266 — Crée une playlist vide (niveau écriture).
+- **addSongToPlaylist()** :275 — Ajoute une chanson à une playlist (niveau écriture).
+- **removeSongFromPlaylist()** :284 — Retire une chanson d'une playlist (niveau écriture).
+- **facetImageUrl()** :297 — URL de l'image d'une valeur de facette.
+- **getSongDetails()** :360
+- **getSongLyrics()** :378
+- **updateSongHeaders()** :400 — Modifie des en-têtes d'une chanson (niveau écriture).
+- **convertSongToUtf8()** :413 — Convertit le fichier d'une chanson en UTF-8 sans BOM (niveau écriture).
+- **repairSongText()** :424 — Répare les caractères mal encodés d'une chanson (« Ã© » → « é »), niveau écriture.
+- **migrateSongFormat()** :435 — Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
+- **bulkConvertToUtf8()** :464 — Conversion en masse en UTF-8 sans BOM (niveau écriture).
+- **bulkMigrateFormat()** :485 — Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon application sur les élém…
+- **bulkMergeInstrumental()** :519 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
+- **bulkRename()** :544 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
+- **bulkRepairPlaylists()** :605 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
+- **convertSongVideo()** :614 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
+- **extractSongAudio()** :624 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
+- **convertSongAudio()** :642 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
+- **songReplayGain()** :652 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
+- **getVideoJob()** :660 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
+- **bulkConvertVideos()** :694 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getVideoBatch()** :697
+- **stopVideoBatch()** :700
+- **bulkExtractAudio()** :719 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getAudioBatch()** :722
+- **stopAudioBatch()** :725
+- **bulkConvertMp3()** :755 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
+- **getMp3Batch()** :758
+- **stopMp3Batch()** :761
+- **bulkReplayGain()** :789 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
+- **getReplayGainBatch()** :792
+- **stopReplayGainBatch()** :795
+- **searchMusicBrainz()** :825 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
+- **getMusicBrainzSuggestion()** :833 — Valeurs proposées pour l'enregistrement choisi.
+- **searchDiscogs()** :850 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
+- **getDiscogsSuggestion()** :858 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
+- **getSettings()** :871
+- **saveSettings()** :878 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
+- **previewRename()** :920 — Simulation du renommage du dossier d'une chanson (niveau écriture).
+- **applyRename()** :931 — Applique le renommage simulé.
+- **undoRename()** :939 — Annule un renommage.
+- **rescanCatalog()** :945 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
+- **videoUrl()** :952 — URL du fichier vidéo d'une chanson.
+- **backgroundUrl()** :963 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+- **audioUrl()** :973 — URL du fichier audio d'une chanson.
+- **coverPreviewUrl()** :982 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :992 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :1005 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :1013 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1465,6 +1482,21 @@ Cœur de l'internationalisation : fonctions pures, sans DOM ni réseau.
 - **translate()** :99 — Traduit une clé.
 - **flattenKeys()** :120 — Liste toutes les clés finales d'un arbre (« status.ok », « songs.count.one »…).
 
+### [public/js/inviteView.js](../public/js/inviteView.js)
+
+Fenêtre « Inviter des amis » : QR code de l'adresse réseau du serveur, à scanner avec un téléphone.
+
+- SVG_NS :15
+- QUIET_ZONE :17 — Marge claire autour du code, en modules (4 exigés par la norme).
+- createQrSvg() :26 — Dessine le QR code en SVG : un fond blanc et un seul tracé noir (contraste maximal, même en thème sombre).
+- **createInviteView()** :56
+  - part() :57
+  - showMessage() :73
+  - renderSelect() :80
+  - renderQr() :94
+  - render() :106
+  - load() :118
+
 ### [public/js/jukebox.js](../public/js/jukebox.js)
 
 Juke box : enchaîne les chansons d'une liste sur le lecteur unique de la page.
@@ -1603,68 +1635,68 @@ Fenêtre « Paroles » : toutes les phrases de la chanson, et pendant la lecture
 
 Point d'entrée du navigateur : assemble i18n, état du serveur, filtres et grille.
 
-- byId() :66
-- ROLE_ORDER :86 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
-- renderPlayerBar() :92 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
-  - onChange() :104
-  - onChange() :120
-  - onToggle() :131
-  - onExit() :135
-- stopPlayback() :144 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
-- previewSong() :153 — Aperçu d'une chanson (vignette, fiche).
-  - onToggle() :159
-  - onModeToggle() :166
-  - onFullscreen() :169
-  - onToggleVideo() :176
-  - onPreview() :189
-  - onInfo() :193
-  - onPlaylists() :197
-  - onSort() :202 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
-- setupViewToggle() :212 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
-  - show() :215
-  - onChanged() :250
-  - onCreated() :255
-    - onChange() :264
-    - onCreate() :280
-    - getOptionAlert() :291 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
-    - onOptionAlert() :297
-- hasWriteAccess() :309 — Niveau écriture (ou admin) ?
-- allPlaylistAction() :326
-    - run() :349
-- errorCodeOf() :390 — Code d'erreur traduisible d'une exception.
-- renderStatus() :395 — Affiche l'état du serveur dans la langue courante.
-- syncUrl() :412 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
-- applyFilters() :418 — Filtre, trie et affiche les chansons.
-- checkServer() :447
-- loadCatalog() :458
-- loadUltrastar() :484 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
-  - lineKey() :501
-- logAndNull() :525
-- loadPlaylists() :534 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
-- linkSongsToPlaylists() :550 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
-- renderPlaylistAlert() :565 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
-- playlistProblems() :583 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
-- renderMenuAlert() :588 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
-    - onChanged() :600
-    - onCreated() :605
-- playlistCovers() :617 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
-- imageUrlFor() :632 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
-- imageKey() :642 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
-    - onSongUpdated() :657
-    - onRenamed() :677
-  - onCreated() :689
-  - onStart() :704
-  - onSongUpdated() :717
-  - onClosed() :731
-- suggestionsFor() :741 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
-    - getSongLabel() :784
-    - onOpenSong() :788
-  - onOpenSong() :810
-  - onEdit() :815
-  - onClosed() :834
-  - onOpenSong() :845
-- loadFacetImages() :894 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
-- init() :905
+- byId() :67
+- ROLE_ORDER :87 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
+- renderPlayerBar() :93 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
+  - onChange() :105
+  - onChange() :121
+  - onToggle() :132
+  - onExit() :136
+- stopPlayback() :145 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
+- previewSong() :154 — Aperçu d'une chanson (vignette, fiche).
+  - onToggle() :160
+  - onModeToggle() :167
+  - onFullscreen() :170
+  - onToggleVideo() :177
+  - onPreview() :190
+  - onInfo() :194
+  - onPlaylists() :198
+  - onSort() :203 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
+- setupViewToggle() :213 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
+  - show() :216
+  - onChanged() :251
+  - onCreated() :256
+    - onChange() :265
+    - onCreate() :281
+    - getOptionAlert() :292 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    - onOptionAlert() :298
+- hasWriteAccess() :310 — Niveau écriture (ou admin) ?
+- allPlaylistAction() :327
+    - run() :350
+- errorCodeOf() :391 — Code d'erreur traduisible d'une exception.
+- renderStatus() :396 — Affiche l'état du serveur dans la langue courante.
+- syncUrl() :413 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
+- applyFilters() :419 — Filtre, trie et affiche les chansons.
+- checkServer() :448
+- loadCatalog() :459
+- loadUltrastar() :485 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
+  - lineKey() :502
+- logAndNull() :526
+- loadPlaylists() :535 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
+- linkSongsToPlaylists() :551 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
+- renderPlaylistAlert() :566 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
+- playlistProblems() :584 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+- renderMenuAlert() :589 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
+    - onChanged() :601
+    - onCreated() :606
+- playlistCovers() :618 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
+- imageUrlFor() :633 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
+- imageKey() :643 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
+    - onSongUpdated() :658
+    - onRenamed() :678
+  - onCreated() :690
+  - onStart() :705
+  - onSongUpdated() :718
+  - onClosed() :732
+- suggestionsFor() :742 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
+    - getSongLabel() :788
+    - onOpenSong() :792
+  - onOpenSong() :814
+  - onEdit() :819
+  - onClosed() :838
+  - onOpenSong() :849
+- loadFacetImages() :898 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
+- init() :909
 
 ### [public/js/musicBrainzPanel.js](../public/js/musicBrainzPanel.js)
 
@@ -1847,6 +1879,48 @@ Lecteur de preview : un seul élément <audio> pour toute la page.
     - seek() :203 — Se déplace dans la chanson.
     - setVolume() :219
     - getState() :239
+
+### [public/js/qrCode.js](../public/js/qrCode.js)
+
+Générateur de QR code minimal, sans dépendance (norme ISO/IEC 18004).
+
+- MAX_VERSION :15 — Plus grande version gérée.
+- BLOCKS_M :22 — Niveau M, par version : codewords de correction par bloc, puis groupes de blocs `[nombre de blocs, codewords …
+- ALIGNMENT_POSITIONS :54 — Centres des motifs d'alignement, par version (1 : aucun).
+- BYTE_MODE :68 — Indicateur de mode « octet ».
+- PAD_BYTES :70 — Octets de remplissage, en alternance.
+- GF_POLYNOMIAL :72 — Polynôme du corps de Galois GF(256).
+- FORMAT_GENERATOR :74 — Polynôme BCH et masque XOR des bits de format.
+- FORMAT_MASK :75
+- VERSION_GENERATOR :77 — Polynôme BCH des bits de version (versions 7 et plus).
+- PENALTY :79 — Pénalités des quatre règles de choix du masque.
+- FINDER_LIKE :81 — Motif ressemblant à un repérage (règle 3), avec 4 modules clairs d'un côté.
+- MASKS :87 — Conditions des 8 masques (x = colonne, y = ligne).
+- gfMultiply() :105 — Multiplication dans GF(256).
+- generatorPolynomial() :119 — Polynôme générateur de Reed-Solomon de degré donné (coefficients, terme dominant omis).
+- **reedSolomonRemainder()** :139 — Codewords de correction d'erreur (reste de la division de Reed-Solomon).
+- **formatBits()** :155 — Bits de format (15 bits) pour le niveau M et un masque.
+- **versionBits()** :169 — Bits de version (18 bits), dessinés à partir de la version 7.
+- dataCodewords() :182 — Codewords de données disponibles pour une version.
+- chooseVersion() :192 — Plus petite version qui contient ces octets.
+- buildDataCodewords() :206 — Suite de bits → codewords de données complets (en-tête, terminateur, remplissage).
+  - push() :209
+- addErrorCorrection() :232 — Découpe en blocs, ajoute la correction de chaque bloc, puis entrelace.
+- interleave() :252 — Entrelacement : 1er codeword de chaque bloc, puis le 2e, etc.
+- createGrid() :272
+  - blank() :274
+- setFunction() :285 — Pose un module fixe.
+- drawFinder() :296 — Motif de repérage 7 × 7 et sa marge claire, centré en (x, y).
+- drawAlignments() :313 — Motifs d'alignement 5 × 5 (sauf aux coins occupés par les repérages).
+- drawFormat() :333 — Bits de format (deux copies) et module toujours sombre.
+  - bit() :335
+- drawVersion() :352 — Bits de version (deux blocs 6 × 3), à partir de la version 7.
+- drawFunctionPatterns() :369 — Tous les motifs fixes ; le format est réservé (réécrit avec le masque choisi).
+- drawCodewords() :387 — Place les codewords en zigzag, par colonnes de deux, de droite à gauche.
+- applyMask() :410 — Applique (ou retire : l'opération est sa propre inverse) un masque.
+- linePenalty() :424 — Pénalités d'une ligne (règle 1 : suites de 5 et plus ; règle 3 : faux repérages).
+- penaltyScore() :449 — Score de pénalité d'une matrice (plus bas = plus facile à lire).
+- **encodeQr()** :478 — Encode un texte (UTF-8) en QR code, niveau de correction M.
 
 ### [public/js/renameDialog.js](../public/js/renameDialog.js)
 
