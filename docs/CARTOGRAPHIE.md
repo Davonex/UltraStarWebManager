@@ -318,8 +318,8 @@ Contrôles des requêtes entrantes : - en-tête Host autorisé (empêche le « D
 - reject() :26
 - **hostnameOf()** :35 — Nom d'hôte d'un en-tête Host (« [::1]:3000 » → « ::1 », « PC.local:3000 » → « pc.local »).
 - **allowedHostnames()** :50 — Noms d'hôte acceptés : ce PC, ceux de ALLOWED_HOSTS et, si le serveur est ouvert au réseau, le nom et les adr…
-- **createHostGuard()** :69 — Refuse les requêtes dont l'en-tête Host n'est pas reconnu.
-- **apiGuard()** :88 — Réserve l'API à l'interface de l'application : - refuse les requêtes envoyées depuis un autre site (Sec-Fetch…
+- **createHostGuard()** :73 — Refuse les requêtes dont l'en-tête Host n'est pas reconnu.
+- **apiGuard()** :95 — Réserve l'API à l'interface de l'application : - refuse les requêtes envoyées depuis un autre site (Sec-Fetch…
 
 ### [src/middlewares/securityHeaders.js](../src/middlewares/securityHeaders.js)
 
@@ -861,9 +861,10 @@ Adresses réseau du serveur, pour inviter des téléphones à se connecter (QR c
 
 - ANY_HOSTS :11 — Valeurs de HOST qui écoutent sur toutes les cartes réseau.
 - LINK_LOCAL_PREFIX :13 — Adresses auto-attribuées par Windows à une carte sans réseau : injoignables.
-- externalIpv4() :32 — IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées).
-- **createNetwork()** :48
-    - getAddresses() :55
+- VIRTUAL_ADAPTER :15 — Noms des cartes réseau virtuelles (machines virtuelles, WSL…) : rarement celles des invités.
+- externalIpv4() :35 — IPv4 externes de la machine (ni boucle locale, ni IPv6, ni auto-attribuées), les cartes virtuelles en dernier.
+- **createNetwork()** :55
+    - getAddresses() :62
 
 ### [src/services/playlistService.js](../src/services/playlistService.js)
 
