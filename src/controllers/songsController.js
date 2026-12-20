@@ -38,12 +38,14 @@ export const SLOW_DETAILS_MS = 2000;
  * @param {object} [options]
  * @param {Pick<Console, 'warn'>} [options.logger]  Journal (avertissement si une fiche est lente).
  * @param {number} [options.slowMs]  Seuil de lenteur (ms), réglable pour les tests.
+ * @param {import('../services/facetImageService.js').FacetImages} [options.facetImages]
+ *   Pochettes des catégories, relues avec la bibliothèque (bouton « Actualiser »).
  */
 export function createSongsController(
   catalog,
   editor,
   videos,
-  { logger = console, slowMs = SLOW_DETAILS_MS } = {},
+  { logger = console, slowMs = SLOW_DETAILS_MS, facetImages } = {},
 ) {
   /**
    * Répond 503 si le catalogue n'est pas prêt.
@@ -333,14 +335,15 @@ export function createSongsController(
     },
 
     /**
-     * POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR.
+     * POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR, et les pochettes
+     * des catégories (décennies, éditions…) ajoutées depuis le démarrage.
      * Réponse : `{ data: { count, scannedAt, durationMs, skipped, errors } }`.
      *
      * @param {import('express').Request} _req
      * @param {import('express').Response} res
      */
     async rescan(_req, res) {
-      const status = await catalog.load();
+      const [status] = await Promise.all([catalog.load(), facetImages?.load()]);
       if (status.state !== 'ready') {
         res.status(503).json({ error: UNAVAILABLE_ERRORS[status.state] });
         return;

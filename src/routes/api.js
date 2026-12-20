@@ -66,7 +66,7 @@ export function createApiRouter({
   network,
 }) {
   const router = Router();
-  const songs = createSongsController(catalog, editor, videos);
+  const songs = createSongsController(catalog, editor, videos, { facetImages });
   const video = createVideoController(catalog, videos);
   const bulk = createBulkController(catalog, editor, videos, replayGain, playlists, usdx, audio);
   const images = createFacetImagesController(facetImages);

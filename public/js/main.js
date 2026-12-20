@@ -872,13 +872,13 @@ for (const item of mainMenu.querySelectorAll('[data-preferences-section]')) {
   );
 }
 
-/** Bouton « Actualiser » : relit les fichiers .txt puis recharge la liste. */
+/** Bouton « Actualiser » : relit les fichiers .txt et les pochettes des catégories, puis recharge. */
 rescanButton.addEventListener('click', async () => {
   rescanButton.disabled = true;
   rescanButton.classList.add('is-busy');
   try {
     const { data } = await rescanCatalog();
-    await loadCatalog();
+    await Promise.all([loadCatalog(), loadFacetImages()]);
     resultsCount.textContent = `${resultsCount.textContent} · ${t('catalog.rescanned', {
       seconds: (data.durationMs / 1000).toLocaleString(getLanguage(), {
         minimumFractionDigits: 1,

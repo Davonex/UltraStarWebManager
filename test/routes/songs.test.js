@@ -1,7 +1,8 @@
 // @ts-check
 
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../../src/app.js';
@@ -16,9 +17,9 @@ const silentLogger = { info() {}, warn() {}, error() {} };
  * Démarre l'application sur un port libre.
  * @param {import('../../src/services/catalogService.js').Catalog} catalog
  * @param {NodeJS.ProcessEnv} [env]
+ * @param {import('../../src/services/facetImageService.js').FacetImages} [facetImages]
  */
-async function startApp(catalog, env = {}) {
-  const facetImages = createFacetImages({ dir: null });
+async function startApp(catalog, env = {}, facetImages = createFacetImages({ dir: null })) {
   const server = createApp(loadConfig(env), { catalog, facetImages }).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
@@ -126,6 +127,36 @@ describe('POST /api/catalog/rescan', () => {
     } finally {
       await app.close();
       await library.cleanup();
+    }
+  });
+});
+
+describe('POST /api/catalog/rescan — images des catégories', () => {
+  it('relit aussi les pochettes de décennie et d’édition ajoutées après le démarrage', async () => {
+    const library = await createSongLibrary(SAMPLE_LIBRARY);
+    const covers = await mkdtemp(path.join(os.tmpdir(), 'usm-covers-'));
+    await mkdir(path.join(covers, 'Decade'));
+    const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+    const facetImages = createFacetImages({ dir: covers, logger: silentLogger });
+    await facetImages.load();
+    const app = await startApp(catalog, {}, facetImages);
+    try {
+      await writeFile(path.join(covers, 'Decade', '1990.jpg'), 'jpg');
+      await writeFile(path.join(covers, 'ABBA.jpg'), 'jpg');
+      const res = await fetch(`${app.baseUrl}/api/catalog/rescan`, {
+        method: 'POST',
+        headers: { 'X-USM-Request': '1', 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      assert.equal(res.status, 200);
+      const { data } = await (await fetch(`${app.baseUrl}/api/facet-images`)).json();
+      assert.ok(data.decade.includes('1990'), 'décennie 1990');
+      assert.ok(data.edition.includes('ABBA'), 'édition ABBA');
+    } finally {
+      await app.close();
+      await library.cleanup();
+      await rm(covers, { recursive: true, force: true });
     }
   });
 });
