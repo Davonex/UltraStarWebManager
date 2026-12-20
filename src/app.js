@@ -126,7 +126,7 @@ export function createApp(config, deps) {
 
   // 1. Sécurité, pour toutes les requêtes
   app.use(securityHeaders);
-  app.use(createHostGuard(allowedHostnames(config)));
+  app.use(createHostGuard(allowedHostnames(config), () => allowedHostnames(config)));
   app.use(express.json({ limit: '1mb' }));
   app.use(
     createIdentify({ auth, trustLocalhost: config.trustLocalhost, publicRead: config.publicRead }),

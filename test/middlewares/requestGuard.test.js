@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { loadConfig } from '../../src/config/index.js';
 import { readCookie } from '../../src/middlewares/auth.js';
-import { allowedHostnames, hostnameOf } from '../../src/middlewares/requestGuard.js';
+import {
+  allowedHostnames,
+  createHostGuard,
+  hostnameOf,
+} from '../../src/middlewares/requestGuard.js';
 
 const fakeSystem = {
   hostname: () => 'RAGNAROK',
@@ -46,5 +50,34 @@ describe('readCookie', () => {
     assert.equal(readCookie('a=1', 'usm_session'), undefined);
     assert.equal(readCookie(undefined, 'usm_session'), undefined);
     assert.equal(readCookie('usm_session=%E0%A4%A', 'usm_session'), undefined);
+  });
+});
+
+/**
+ * Passe une requête au garde et indique si elle a été acceptée.
+ * @param {import('express').RequestHandler} guard
+ * @param {string} host
+ * @returns {boolean}
+ */
+function isAccepted(guard, host) {
+  let accepted = false;
+  const res = /** @type {any} */ ({ status: () => res, json: () => res });
+  guard(/** @type {any} */ ({ headers: { host } }), res, () => {
+    accepted = true;
+  });
+  return accepted;
+}
+
+describe('createHostGuard', () => {
+  it('accepte une adresse IP obtenue par le PC après le démarrage', () => {
+    let machineAddresses = new Set(['127.0.0.1', '192.168.1.20']);
+    const guard = createHostGuard(machineAddresses, () => machineAddresses);
+    machineAddresses = new Set(['127.0.0.1', '192.168.1.20', '10.0.0.7']); // nouveau Wi-Fi
+    assert.equal(isAccepted(guard, '10.0.0.7:3000'), true);
+  });
+
+  it('refuse toujours un nom inconnu (DNS rebinding)', () => {
+    const guard = createHostGuard(new Set(['127.0.0.1']), () => new Set(['127.0.0.1']));
+    assert.equal(isAccepted(guard, 'evil.example:3000'), false);
   });
 });

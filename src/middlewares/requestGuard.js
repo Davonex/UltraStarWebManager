@@ -63,12 +63,19 @@ export function allowedHostnames(config, system = os) {
 
 /**
  * Refuse les requêtes dont l'en-tête Host n'est pas reconnu.
+ * Un nom inconnu fait relire la liste une fois (`reload`) : le PC a pu changer d'adresse IP
+ * depuis le démarrage (autre Wi-Fi), et le QR code d'invitation donne la nouvelle.
+ *
  * @param {Set<string>} allowed
+ * @param {() => Set<string>} [reload]  Recalcule les noms acceptés (adresses actuelles du PC).
  * @returns {import('express').RequestHandler}
  */
-export function createHostGuard(allowed) {
+export function createHostGuard(allowed, reload) {
+  let names = allowed;
   return (req, res, next) => {
-    if (allowed.has(hostnameOf(req.headers.host))) {
+    const host = hostnameOf(req.headers.host);
+    if (!names.has(host) && reload) names = reload();
+    if (names.has(host)) {
       next();
       return;
     }
