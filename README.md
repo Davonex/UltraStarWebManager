@@ -13,7 +13,8 @@ no build step).
 ## Features
 
 - **Song grid** with covers: artist, title and year at the top of each cover, round icons for
-  videos, warnings (tools icon) and duets, and buttons for the details and the playlists.
+  videos, warnings (tools icon), duets and instrumental tracks (`#INSTRUMENTAL`, music note), and
+  buttons for the details and the playlists.
 - **Table view**: the same songs as a list with alternating rows (small cover, artist, title,
   year, icons, actions), sorted by clicking the column headers; the choice is remembered.
 - **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
@@ -207,10 +208,10 @@ or old MPEG-4 Part 2 videos: no video window for those songs.
 
 **Table view** — The **Thumbnails | Table** switch next to the sort menu shows the same songs as a
 table with alternating rows: play button, small cover, artist, title, year, the video / warning /
-duet icons and the details and playlist buttons. Click the **Artist**, **Title** or **Year**
-header to sort (the sort menu and the address follow); the other sorts stay in the menu. Filters,
-page-by-page loading and the song being played are kept when switching. The choice is remembered
-in the browser. On a phone, the Year column is hidden.
+duet / instrumental icons and the details and playlist buttons. Click the **Artist**, **Title** or
+**Year** header to sort (the sort menu and the address follow); the other sorts stay in the
+menu. Filters, page-by-page loading and the song being played are kept when switching. The choice
+is remembered in the browser. On a phone, the Year column is hidden.
 
 **Juke box** (read access) — The **Juke box** button plays songs one after the other without
 anyone touching anything. Choose what to play (the **songs shown**, after filters and in the

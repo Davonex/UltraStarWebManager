@@ -14,8 +14,9 @@ framework, aucune étape de build).
 ## Fonctionnalités
 
 - **Grille des chansons** avec pochettes : artiste, titre et année en haut de chaque pochette,
-  icônes rondes pour les vidéos, les avertissements (icône outils) et les duos, et boutons pour la
-  fenêtre Info et les playlists.
+  icônes rondes pour les vidéos, les avertissements (icône outils), les duos et les pistes
+  instrumentales (`#INSTRUMENTAL`, note de musique), et boutons pour la fenêtre Info et les
+  playlists.
 - **Vue tableau** : les mêmes chansons en liste à lignes alternées (mini-pochette, artiste, titre,
   année, icônes, actions), triées d'un clic sur les en-têtes de colonnes ; le choix est mémorisé.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
@@ -222,11 +223,11 @@ pas `.avi`, `.mkv`, `.mpg` ni l'ancien MPEG-4 Part 2 : pas de vidéo pour ces ch
 
 **Vue tableau** — La bascule **Vignettes | Tableau** à côté du menu de tri affiche les mêmes
 chansons dans un tableau à lignes alternées : bouton de lecture, mini-pochette, artiste, titre,
-année, icônes vidéo / avertissements / duo et boutons Info et playlists. Cliquer sur l'en-tête
-**Artiste**, **Titre** ou **Année** trie la liste (le menu de tri et l'adresse suivent) ; les autres
-tris restent dans le menu. Les filtres, le chargement par pages et la chanson en lecture sont
-conservés au changement de vue. Le choix est retenu par le navigateur. Sur téléphone, la colonne
-Année est masquée.
+année, icônes vidéo / avertissements / duo / instrumental et boutons Info et playlists. Cliquer sur
+l'en-tête **Artiste**, **Titre** ou **Année** trie la liste (le menu de tri et l'adresse suivent) ;
+les autres tris restent dans le menu. Les filtres, le chargement par pages et la chanson en lecture
+sont conservés au changement de vue. Le choix est retenu par le navigateur. Sur téléphone, la
+colonne Année est masquée.
 
 **Juke box** (niveau lecture) — Le bouton **Juke box** enchaîne les chansons sans que personne ne
 touche à rien. Choisir quoi jouer (les **chansons affichées**, après filtres et dans l'ordre du tri,
