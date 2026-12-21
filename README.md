@@ -255,6 +255,8 @@ italics; duet lines show P1 or P2.
 The **Video** switch shows the song's video above the lyrics, muted and placed like UltraStar
 Deluxe does (video time = music time + `#VIDEOGAP`): its own **tested offset** (−0.5, −0.1, +0.1,
 +0.5 s) shifts it live, and **Apply to VIDEOGAP** (write access) saves the new value, backed up first.
+The **Instrumental** switch (songs with an `#INSTRUMENTAL` track) plays the version without the
+vocals, from the same point in the song, to sing over it; the choice is kept for the next song.
 
 ![Lyrics window: the line being sung in bold, its current syllable highlighted](img/Lyrics.png)
 
@@ -550,6 +552,7 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | GET    | `/api/songs/:id/cover`                    | read   | Cover image (browser cache 7 days)                                                                                                                                                  |
 | GET    | `/api/songs/:id/background`               | read   | Background image `#BACKGROUND` (party screen of the juke box), browser cache 7 days                                                                                                 |
 | GET    | `/api/songs/:id/audio`                    | read   | Audio file, `Range` supported                                                                                                                                                       |
+| GET    | `/api/songs/:id/instrumental`             | read   | Instrumental track (`#INSTRUMENTAL`), `Range` supported                                                                                                                             |
 | GET    | `/api/songs/:id/lyrics`                   | read   | Timed lyrics: `{ data: { bpm, gap, relative, tempoChanges, lines: [{ player, start, end, syllables }] } }` (seconds)                                                                |
 | GET    | `/api/songs/:id/video`                    | read   | Video file, `Range` supported                                                                                                                                                       |
 | GET    | `/api/playlists`                          | read   | `{ data: [{ name, file, modifiedAt, songIds, missing }], meta: { configured } }`                                                                                                    |

@@ -65,6 +65,7 @@ describe('catalogService', () => {
       cover: 'Zazie - Zen.jpg',
       background: null,
       video: null,
+      instrumental: null,
     });
     // Fichiers audio d'exemple vides (pas de ReplayGain) ; pochette sans « [CO] »
     assert.deepEqual(

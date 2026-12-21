@@ -98,6 +98,7 @@
     "COVER_NOT_FOUND": "Pochette introuvable",
     "BACKGROUND_NOT_FOUND": "Image de fond introuvable",
     "AUDIO_NOT_FOUND": "Cette chanson n’a pas de fichier audio.",
+    "INSTRUMENTAL_NOT_FOUND": "La piste instrumentale de cette chanson est introuvable.",
     "AUTH_REQUIRED": "Veuillez vous connecter",
     "FORBIDDEN_ROLE": "Votre niveau d'accès ne permet pas cette action",
     "INVALID_KEY": "Clé d'accès invalide",
@@ -1149,6 +1150,8 @@
     "choose": "Éditer une playlist…"
   },
   "lyrics": {
+    "instrumental": "Instrumental",
+    "instrumentalHint": "Jouer la piste instrumentale (sans la voix)",
     "video": "Vidéo",
     "videoOffset": "Décalage vidéo testé :",
     "videoApply": "Appliquer au VIDEOGAP",

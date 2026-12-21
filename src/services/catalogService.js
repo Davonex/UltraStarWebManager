@@ -45,6 +45,7 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  * @property {string | null} cover
  * @property {string | null} background
  * @property {string | null} video
+ * @property {string | null} [instrumental]  Piste instrumentale (#INSTRUMENTAL).
  */
 
 /**
@@ -260,6 +261,7 @@ export function buildSong({
   }
 
   const instrumental = findFile(filesByKey, parsed.headers.INSTRUMENTAL);
+  files.instrumental = instrumental;
 
   // Nommage des dossiers et fichiers (« Artiste - Titre [suffixe] », voir parsers/naming.js).
   for (const problem of checkNaming(
@@ -273,7 +275,6 @@ export function buildSong({
       files: {
         ...files,
         vocals: findFile(filesByKey, parsed.headers.VOCALS),
-        instrumental,
       },
     },
     naming,

@@ -25,6 +25,10 @@ const BACKGROUND_NOT_FOUND = Object.freeze({
 });
 const AUDIO_NOT_FOUND = Object.freeze({ code: 'AUDIO_NOT_FOUND', message: 'Audio file not found' });
 const VIDEO_NOT_FOUND = Object.freeze({ code: 'VIDEO_NOT_FOUND', message: 'Video file not found' });
+const INSTRUMENTAL_NOT_FOUND = Object.freeze({
+  code: 'INSTRUMENTAL_NOT_FOUND',
+  message: 'Instrumental track not found',
+});
 
 import { SongEditError } from '../services/songEditService.js';
 
@@ -402,6 +406,22 @@ export function createSongsController(
       sendSongFile(req, res, next, {
         kind: 'audio',
         notFound: AUDIO_NOT_FOUND,
+        maxAge: AUDIO_MAX_AGE,
+      });
+    },
+
+    /**
+     * GET /api/songs/:id/instrumental — piste instrumentale (#INSTRUMENTAL), requêtes
+     * partielles (Range) gérées : la vue « Paroles » change de piste sans repartir du début.
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     * @param {import('express').NextFunction} next
+     */
+    getInstrumental(req, res, next) {
+      sendSongFile(req, res, next, {
+        kind: 'instrumental',
+        notFound: INSTRUMENTAL_NOT_FOUND,
         maxAge: AUDIO_MAX_AGE,
       });
     },

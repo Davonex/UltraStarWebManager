@@ -96,6 +96,7 @@ export function createApiRouter({
   router.get('/songs/:id/cover', read, songs.getCover);
   router.get('/songs/:id/background', read, songs.getBackground);
   router.get('/songs/:id/audio', read, songs.getAudio);
+  router.get('/songs/:id/instrumental', read, songs.getInstrumental);
   router.get('/songs/:id/video', read, songs.getVideo);
   router.get('/songs/:id/lyrics', read, songs.getLyrics);
   router.get('/facet-images', read, images.listImages);

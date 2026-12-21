@@ -276,6 +276,8 @@ L'interrupteur **Vidéo** affiche la vidéo de la chanson au-dessus des paroles,
 comme dans UltraStar Deluxe (temps vidéo = temps de la musique + `#VIDEOGAP`) : son propre
 **décalage testé** (−0,5, −0,1, +0,1, +0,5 s) la déplace en direct, et **Appliquer au VIDEOGAP**
 (niveau écriture) enregistre la nouvelle valeur, avec sauvegarde avant.
+L'interrupteur **Instrumental** (chansons avec une piste `#INSTRUMENTAL`) joue la version sans la
+voix, au même instant de la chanson, pour chanter dessus ; le choix est gardé pour la chanson suivante.
 
 ![Fenêtre Paroles : la phrase chantée en gras, sa syllabe en cours en surbrillance](img/Lyrics.png)
 

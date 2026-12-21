@@ -98,6 +98,7 @@
     "COVER_NOT_FOUND": "Cover not found",
     "BACKGROUND_NOT_FOUND": "Background image not found",
     "AUDIO_NOT_FOUND": "This song has no audio file.",
+    "INSTRUMENTAL_NOT_FOUND": "The instrumental track of this song cannot be found.",
     "AUTH_REQUIRED": "Please sign in",
     "FORBIDDEN_ROLE": "Your access level does not allow this action",
     "INVALID_KEY": "Invalid access key",
@@ -1149,6 +1150,8 @@
     "choose": "Edit a playlist…"
   },
   "lyrics": {
+    "instrumental": "Instrumental",
+    "instrumentalHint": "Play the instrumental track (without the vocals)",
     "video": "Video",
     "videoOffset": "Tested video offset:",
     "videoApply": "Apply to VIDEOGAP",

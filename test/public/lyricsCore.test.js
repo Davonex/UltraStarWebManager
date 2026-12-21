@@ -5,6 +5,7 @@ import {
   activeLineIndex,
   formatOffset,
   formatSecondsOffset,
+  lyricsTrack,
   shiftedGap,
   shiftedVideoGap,
   syllableState,
@@ -49,5 +50,17 @@ describe('décalage de la vidéo', () => {
     assert.equal(formatSecondsOffset(0.4, 'fr'), '+0,4 s');
     assert.equal(formatSecondsOffset(-1.5, 'en'), '−1.5 s');
     assert.equal(formatSecondsOffset(0, 'fr'), '0 s');
+  });
+});
+
+describe('vue Paroles — piste jouée', () => {
+  const withInstrumental = { files: { instrumental: 'A - B [INSTR].mp3' } };
+  const without = { files: { instrumental: null } };
+
+  it('instrumental seulement si demandé et si la chanson en a une', () => {
+    assert.equal(lyricsTrack(withInstrumental, true), 'instrumental');
+    assert.equal(lyricsTrack(withInstrumental, false), 'audio');
+    assert.equal(lyricsTrack(without, true), 'audio');
+    assert.equal(lyricsTrack({ files: {} }, true), 'audio');
   });
 });

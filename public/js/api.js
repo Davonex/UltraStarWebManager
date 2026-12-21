@@ -32,7 +32,8 @@
  * @property {boolean} hasInstrumental  Piste instrumentale (#INSTRUMENTAL) présente.
  * @property {number | null} previewStart  Début de preview (s), null = automatique.
  * @property {'tag' | 'medley' | null} previewSource
- * @property {{ audio: string | null, cover: string | null, background: string | null, video: string | null }} files
+ * @property {{ audio: string | null, cover: string | null, background: string | null,
+ *   video: string | null, instrumental?: string | null }} files
  * @property {{ container: string, codec: string | null, width: number | null, height: number | null,
  *   modifiedAt: number | null } | null} video  Format et date de la vidéo (null sans vidéo).
  * @property {number} videoGap   #VIDEOGAP en secondes.
@@ -973,6 +974,15 @@ export function backgroundUrl(song) {
  */
 export function audioUrl(song) {
   return `/api/songs/${encodeURIComponent(song.id)}/audio?v=${Math.trunc(song.modifiedAt)}`;
+}
+
+/**
+ * URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
+ * @param {Song} song
+ * @returns {string}
+ */
+export function instrumentalUrl(song) {
+  return `/api/songs/${encodeURIComponent(song.id)}/instrumental?v=${Math.trunc(song.modifiedAt)}`;
 }
 
 /**

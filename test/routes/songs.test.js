@@ -368,3 +368,72 @@ describe('GET /api/songs — catalogue indisponible', () => {
     }
   });
 });
+
+describe('GET /api/songs/:id/instrumental', () => {
+  /** @type {Awaited<ReturnType<typeof createSongLibrary>>} */
+  let library;
+  /** @type {import('../../src/services/catalogService.js').Catalog} */
+  let catalog;
+
+  before(async () => {
+    library = await createSongLibrary({
+      'A - Avec/A - Avec.txt': songTxt({
+        TITLE: 'Avec',
+        ARTIST: 'A',
+        MP3: 'A - Avec.mp3',
+        INSTRUMENTAL: 'A - Avec [INSTR].mp3',
+        BPM: '300',
+      }),
+      'A - Avec/A - Avec.mp3': 'voix',
+      'A - Avec/A - Avec [INSTR].mp3': 'ID3-instru',
+      'C - Sans/C - Sans.txt': songTxt({ TITLE: 'Sans', ARTIST: 'C', MP3: 'C.mp3', BPM: '300' }),
+      'C - Sans/C.mp3': '',
+    });
+    catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+  });
+
+  after(() => library.cleanup());
+
+  /** @param {string} title */
+  const idOf = (title) => catalog.getSongs().find((s) => s.title === title)?.id;
+
+  it('sert la piste instrumentale, requêtes partielles comprises', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Avec')}/instrumental`, {
+        headers: { Range: 'bytes=4-8' },
+      });
+      assert.equal(res.status, 206);
+      assert.equal(res.headers.get('content-type'), 'audio/mpeg');
+      assert.equal(await res.text(), 'instr');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('404 INSTRUMENTAL_NOT_FOUND sans piste instrumentale', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Sans')}/instrumental`);
+      assert.equal(res.status, 404);
+      assert.equal((await res.json()).error.code, 'INSTRUMENTAL_NOT_FOUND');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('lecture protégée par une clé : 401 sans connexion', async () => {
+    const app = await startApp(catalog, {
+      READ_KEY: 'lecture-1234567',
+      WRITE_KEY: 'ecriture-123456',
+      TRUST_LOCALHOST: 'false',
+    });
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Avec')}/instrumental`);
+      assert.equal(res.status, 401);
+    } finally {
+      await app.close();
+    }
+  });
+});

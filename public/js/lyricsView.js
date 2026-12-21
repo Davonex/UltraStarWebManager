@@ -15,15 +15,25 @@
  * - Vidéo (interrupteur, si la chanson en a une lisible) : sans le son, calée sur la musique
  *   comme UltraStar Deluxe (vidéo = musique + #VIDEOGAP), recalée dès qu'elle dérive de plus
  *   de 120 ms. Son propre décalage testé (± 0,1 / 0,5 s), puis « Appliquer au VIDEOGAP ».
+ * - Instrumental (interrupteur, si la chanson a une piste #INSTRUMENTAL) : joue la version
+ *   sans la voix, au même instant de la chanson ; le choix reste d'une chanson à l'autre.
  *
  * @module lyricsView
  */
-import { ApiError, audioUrl, getSongLyrics, updateSongHeaders, videoUrl } from './api.js';
+import {
+  ApiError,
+  audioUrl,
+  getSongLyrics,
+  instrumentalUrl,
+  updateSongHeaders,
+  videoUrl,
+} from './api.js';
 import { getLanguage, t } from './i18n.js';
 import {
   activeLineIndex,
   formatOffset,
   formatSecondsOffset,
+  lyricsTrack,
   shiftedGap,
   shiftedVideoGap,
   syllableState,
@@ -79,6 +89,8 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
   /** @type {HTMLElement} */ const text = part('text');
   /** @type {HTMLElement} */ const videoSwitchWrap = part('video-switch-wrap');
   /** @type {HTMLInputElement} */ const videoSwitch = part('video-switch');
+  /** @type {HTMLElement} */ const instrumentalSwitchWrap = part('instrumental-switch-wrap');
+  /** @type {HTMLInputElement} */ const instrumentalSwitch = part('instrumental-switch');
   /** @type {HTMLElement} */ const videoArea = part('video-area');
   /** @type {HTMLElement} */ const videoOffsetValue = part('video-offset-value');
   /** @type {HTMLElement} */ const videoOffsetInfo = part('video-offset-info');
@@ -101,6 +113,8 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
   /** Décalage vidéo testé (s), et vidéo affichée (gardé d'une chanson à l'autre). */
   let videoOffset = 0;
   let videoOn = false;
+  /** Piste instrumentale demandée (gardé d'une chanson à l'autre). */
+  let instrumentalOn = false;
   /** Phrases et syllabes affichées, avec leur dernier état (ne toucher au DOM qu'au changement). */
   /** @type {{ node: HTMLElement, spans: { node: HTMLElement, state: string }[] }[]} */
   let rendered = [];
@@ -130,7 +144,39 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     applyButton.hidden = !canEdit() || offsetMs === 0;
     applyButton.disabled = busy;
     status.textContent = message;
+    instrumentalSwitchWrap.hidden = !song?.files.instrumental;
+    instrumentalSwitch.checked = instrumentalOn;
     renderVideoControls();
+  }
+
+  /**
+   * Adresse de la piste à jouer (instrumentale ou complète).
+   * @param {Song} target
+   */
+  const trackUrl = (target) =>
+    lyricsTrack(target, instrumentalOn) === 'instrumental'
+      ? instrumentalUrl(target)
+      : audioUrl(target);
+
+  /**
+   * Change de piste au même instant de la chanson, et reprend la lecture si elle était en
+   * cours (les deux pistes sont supposées commencer ensemble, comme les fichiers [INSTR]).
+   */
+  function switchTrack() {
+    if (!song) return;
+    const url = trackUrl(song);
+    if (audio.getAttribute('src') === url) return;
+    const position = audio.currentTime;
+    const wasPlaying = !audio.paused && !audio.ended;
+    audio.src = url;
+    audio.addEventListener(
+      'loadedmetadata',
+      () => {
+        audio.currentTime = position;
+        if (wasPlaying) play();
+      },
+      { once: true },
+    );
   }
 
   /** Vidéo lisible par le navigateur ? */
@@ -257,7 +303,8 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     onBeforePlay();
     audio.play().catch((error) => {
       console.error(error);
-      message = t('errors.AUDIO_NOT_FOUND');
+      const isInstrumental = song && lyricsTrack(song, instrumentalOn) === 'instrumental';
+      message = t(isInstrumental ? 'errors.INSTRUMENTAL_NOT_FOUND' : 'errors.AUDIO_NOT_FOUND');
       renderControls();
     });
   }
@@ -354,6 +401,11 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
     loadVideo();
     renderControls();
   });
+  instrumentalSwitch.addEventListener('change', () => {
+    instrumentalOn = instrumentalSwitch.checked;
+    switchTrack();
+    renderControls();
+  });
   video.addEventListener('loadedmetadata', alignVideo);
   audio.addEventListener('play', () => {
     cancelAnimationFrame(frame);
@@ -394,7 +446,7 @@ export function createLyricsView({ modal, onBeforePlay, canEdit, onSongUpdated, 
       message = t('lyrics.loading');
       subtitle.textContent = [target.title, target.artist].filter(Boolean).join(' – ');
       text.replaceChildren();
-      audio.src = audioUrl(target);
+      audio.src = trackUrl(target);
       renderControls();
       bootstrapModal.show();
       try {
