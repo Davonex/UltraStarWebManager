@@ -137,6 +137,7 @@ export function createFiltersView(
   const sortLabel = $(sortButton, '.sort-label');
   const sortItems = /** @type {HTMLElement[]} */ ([...form.querySelectorAll('[data-sort]')]);
   const duetChip = $(form, '[data-action="duet"]');
+  const instrumentalChip = $(form, '[data-action="instrumental"]');
   const resetChip = $(form, '[data-action="reset"]');
   const facetChips = /** @type {HTMLElement[]} */ ([...form.querySelectorAll('[data-facet]')]);
   // Bouton « Filtres » (téléphone) : absent des anciennes pages de test, donc facultatif
@@ -181,6 +182,9 @@ export function createFiltersView(
     });
   }
   duetChip.addEventListener('click', () => emit({ ...criteria, duet: !criteria.duet }));
+  instrumentalChip.addEventListener('click', () =>
+    emit({ ...criteria, instrumental: !criteria.instrumental }),
+  );
   resetChip.addEventListener('click', () => emit({ ...defaultCriteria(), sort: criteria.sort }));
   filtersToggle?.addEventListener('click', () => {
     const open = filtersToggle.getAttribute('aria-expanded') !== 'true';
@@ -216,15 +220,20 @@ export function createFiltersView(
     }
     duetChip.classList.toggle('active', criteria.duet);
     duetChip.setAttribute('aria-pressed', String(criteria.duet));
+    instrumentalChip.classList.toggle('active', criteria.instrumental);
+    instrumentalChip.setAttribute('aria-pressed', String(criteria.instrumental));
     const active =
       criteria.q.trim() !== '' ||
       criteria.duet ||
+      criteria.instrumental ||
       facetChips.some((c) => c.classList.contains('active'));
     resetChip.hidden = !active;
     if (filtersToggle) {
-      // Nombre de filtres actifs (facettes + duos), visible même pastilles repliées
+      // Nombre de filtres actifs (facettes + duos + instrumental), visible même pastilles repliées
       const used =
-        facetChips.filter((c) => c.classList.contains('active')).length + Number(criteria.duet);
+        facetChips.filter((c) => c.classList.contains('active')).length +
+        Number(criteria.duet) +
+        Number(criteria.instrumental);
       const badge = $(filtersToggle, '.facet-chip-count');
       badge.textContent = String(used);
       badge.hidden = used === 0;

@@ -19,8 +19,9 @@ no build step).
   year, icons, actions), sorted by clicking the column headers; the choice is remembered.
 - **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
   multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
-  UltraStar category images, plus **Duets**, **Difficulty** (Easy / Medium / Hard: thirds of your
-  library by singing difficulty) and **Warnings** (by type) filters. Filters are kept in the URL.
+  UltraStar category images, plus **Duets**, **Instrumental** (songs with an `#INSTRUMENTAL` track),
+  **Difficulty** (Easy / Medium / Hard: thirds of your library by singing difficulty) and
+  **Warnings** (by type) filters. Filters are kept in the URL.
 - **Audio preview**: 30-second excerpt from `#PREVIEWSTART` (or the medley, or 30% of the song),
   with fade-out, seekable progress bar and remembered volume.
 - **Muted video** in sync with the preview, shifted by `#VIDEOGAP` like UltraStar Deluxe.
@@ -170,9 +171,9 @@ The search field sits in the middle.
 
 **Filters** — The chips open a window of tiles (tap to select several values). Several values of
 the same chip are combined with OR, different chips with AND: _French OR English, AND 1990s_.
-**Duets** and **Warnings** are on/off toggles; **Reset** clears everything but the sort.
-Next to the sort menu: the **Thumbnails | Table** switch, the **Videos** switch, the **Juke box**
-button and the **Refresh** button (write access).
+**Duets**, **Instrumental** and **Warnings** are on/off toggles; **Reset** clears everything but
+the sort. Next to the sort menu: the **Thumbnails | Table** switch, the **Videos** switch, the
+**Juke box** button and the **Refresh** button (write access).
 **Sort**: artist, title, year, **Recently added** (creation date of the song folder: a copied
 folder is dated from the copy, even if its files keep their old dates) or **Recently modified**
 (last change of the `.txt`, including changes made by this tool), or **Most sung** (times sung in

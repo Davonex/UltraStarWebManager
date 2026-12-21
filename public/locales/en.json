@@ -37,6 +37,7 @@
     "sortAdded": "Recently added",
     "sortRecent": "Recently modified",
     "duetOnly": "Duets",
+    "instrumentalOnly": "Instrumental",
     "reset": "Reset",
     "searchIn": "Search in {facet}…",
     "clearFacet": "Deselect all",

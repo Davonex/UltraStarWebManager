@@ -22,8 +22,9 @@ framework, aucune étape de build).
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
   accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
-  **Difficulté** (Facile / Moyen / Difficile : tiers de votre bibliothèque selon la difficulté à
-  chanter) et **Avertissements** (par type). Les filtres sont gardés dans l'adresse.
+  **Instrumental** (chansons avec une piste `#INSTRUMENTAL`), **Difficulté** (Facile / Moyen /
+  Difficile : tiers de votre bibliothèque selon la difficulté à chanter) et **Avertissements** (par
+  type). Les filtres sont gardés dans l'adresse.
 - **Extrait audio** : 30 secondes à partir de `#PREVIEWSTART` (ou du medley, ou de 30 % de la
   chanson), avec fondu, barre de progression cliquable et volume mémorisé.
 - **Vidéo muette** synchronisée avec l'extrait, décalée de `#VIDEOGAP` comme UltraStar Deluxe.
@@ -182,10 +183,10 @@ serveur injoignable ou des playlists à réparer. Le champ de recherche est au m
 
 **Filtres** — Les puces ouvrent une fenêtre de tuiles (toucher pour choisir plusieurs valeurs).
 Plusieurs valeurs d'une même puce se combinent avec OU, des puces différentes avec ET : _French OU
-English, ET années 1990_. **Duos** et **Avertissements** s'activent ou se désactivent ;
-**Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule **Vignettes |
-Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton **Actualiser** (niveau
-écriture).
+English, ET années 1990_. **Duos**, **Instrumental** et **Avertissements** s'activent ou se
+désactivent ; **Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule
+**Vignettes | Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton
+**Actualiser** (niveau écriture).
 **Tri** : artiste, titre, année, **Ajoutées récemment** (date de création du dossier : un dossier
 copié prend la date de la copie, même si ses fichiers gardent leurs anciennes dates), **Modifiées
 récemment** (dernière modification du `.txt`, y compris par cet outil) ou **Les plus chantées**
