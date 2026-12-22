@@ -20,7 +20,7 @@ framework, aucune étape de build).
 - **Vue tableau** : les mêmes chansons en liste à lignes alternées (mini-pochette, artiste, titre,
   année, icônes, actions), triées d'un clic sur les en-têtes de colonnes ; le choix est mémorisé.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
-  accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
+  accents ni du type d'apostrophe, `'` ou `’`), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
   **Instrumental** (chansons avec une piste `#INSTRUMENTAL`), **Difficulté** (Facile / Moyen /
   Difficile : tiers de votre bibliothèque selon la difficulté à chanter) et **Avertissements** (par
@@ -107,6 +107,10 @@ framework, aucune étape de build).
 - **Renommer selon la norme** (niveau écriture) : depuis l'avertissement de nommage d'une chanson,
   une fenêtre liste le dossier et chaque fichier (nom actuel → nom proposé, modifiable, avec les
   conflits) et les changements de chaque `.txt`, puis renomme tout d'un coup, avec annulation.
+- **Supprimer une chanson** (admin) : depuis la fenêtre Info, supprime tout le dossier ou seulement
+  le `.txt`, après avoir montré les fichiers concernés. Tout est déplacé dans `BACKUP_DIR` (les
+  dossiers dans `BACKUP_DIR/deleted/`) : les remettre en place pour restaurer, ou vider ce dossier
+  pour libérer la place disque.
 - **UltraStar Deluxe** (avec `ULTRASTAR_DIR`, lecture seule) : nombre de passages et meilleurs
   scores lus dans `Ultrastar.db` dans la fenêtre Info, et tri **Les plus chantées** ; un bouton
   **journal** liste les avertissements et erreurs de la dernière session d'UltraStar Deluxe
@@ -255,6 +259,8 @@ créateur, chanteurs d'un duo), synchronisation (BPM, GAP, VIDEOGAP, début de l
 START/END), fichiers (✔ présent, ✘ absent ; aussi les pistes `#VOCALS` et `#INSTRUMENTAL` quand le
 `.txt` les déclare) et version du format, statistiques (notes, phrases),
 avertissements et tous les autres en-têtes.
+Le triangle devant chaque titre replie ou déplie la catégorie : seule **Informations** est ouverte au
+départ, et les catégories ouvertes le restent d'une chanson à l'autre jusqu'au rechargement de la page.
 
 ![Fenêtre Info : pochette, badges année, duo, vidéo et avertissements, puis les informations modifiables](img/Infos.png)
 
@@ -568,6 +574,16 @@ dernier. Si une étape échoue, tout ce qui a déjà été fait est remis en pla
 dans `BACKUP_DIR/renames/`, et **Annuler ce renommage** rétablit les noms et le contenu des `.txt`,
 à condition que rien n'ait changé entre-temps. Les playlists et les scores d'UltraStar Deluxe ne
 sont pas concernés.
+
+**Supprimer une chanson** (admin) — Le bouton **Supprimer…**, à droite dans la fenêtre Info, montre
+d'abord ce qui serait supprimé, avec deux choix : **tout le dossier** (fichiers et taille totale
+affichés) ou **seulement le `.txt`** (musique, vidéo et pochette conservées ; proposé quand d'autres
+chansons, un duo par exemple, partagent le dossier). La lecture s'arrête d'abord, et la suppression
+est refusée si le dossier a changé depuis son affichage. La racine de la bibliothèque et un dossier
+contenant d'autres dossiers de chansons ne peuvent pas être supprimés en entier. Rien n'est perdu :
+le dossier est déplacé dans `BACKUP_DIR/deleted/` (un `.txt` seul a sa sauvegarde datée habituelle).
+Le remettre en place puis cliquer sur **Actualiser** restaure la chanson ; vider `deleted/` libère la
+place disque. Les playlists ne sont pas modifiées : la chanson y apparaît comme introuvable.
 
 **Préférences** (admin) — Le menu ☰ › _Paramètres_ liste les entrées, chacune
 ouvrant sa fenêtre : **Norme de nommage**, **Sauvegardes** et **Avertissements**.

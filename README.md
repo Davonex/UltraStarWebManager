@@ -17,7 +17,8 @@ no build step).
   buttons for the details and the playlists.
 - **Table view**: the same songs as a list with alternating rows (small cover, artist, title,
   year, icons, actions), sorted by clicking the column headers; the choice is remembered.
-- **Fast filters** (in the browser): search by artist/title (accent-insensitive), then
+- **Fast filters** (in the browser): search by artist/title (accents and
+  apostrophe style, `'` or `’`, are ignored), then
   multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
   UltraStar category images, plus **Duets**, **Instrumental** (songs with an `#INSTRUMENTAL` track),
   **Difficulty** (Easy / Medium / Hard: thirds of your library by singing difficulty) and
@@ -34,7 +35,7 @@ no build step).
 - **Song details** window (write access: a button next to the folder copies its full path to the
   clipboard): information, timing, files present or missing (including the `#VOCALS` and
   `#INSTRUMENTAL` tracks), **ReplayGain** of the
-  audio file, statistics, warnings and every other header of the `.txt`.
+  audio file, statistics, warnings and every other header of the `.txt`, in collapsible sections.
 - **File checks**: each song lists its problems (missing headers or files, missing year,
   language or edition (`#EDITION`, used to sort songs in UltraStar Deluxe), missing end line, encoding other than UTF-8 without BOM as required by format 1.1.0,
   garbled characters such as `Ã©` instead of `é`, folder or file names not following `Artist - Title [suffix]`…).
@@ -94,6 +95,9 @@ no build step).
 - **Rename to the naming rules** (write access): from the naming warning of a song, a window
   lists the folder and every file (current name → suggested name, editable, with conflicts) and
   the changes to each `.txt`, then renames everything at once, with undo.
+- **Delete a song** (admin): from the details window, deletes the whole folder or only the
+  `.txt`, after showing the files concerned. Everything is moved to `BACKUP_DIR` (folders in
+  `BACKUP_DIR/deleted/`): move it back to restore it, or empty it to free the disk space.
 - **UltraStar Deluxe** (with `ULTRASTAR_DIR`, read-only): times sung and best scores from
   `Ultrastar.db` in the details window and a **Most sung** sort; a **log** button (journal icon)
   lists the warnings and errors of the last UltraStar Deluxe session (`Error.log`), with a link to
@@ -237,7 +241,9 @@ or opening the Lyrics window stops the juke box. Nothing is ever written.
 the `.txt` each time: information (languages, editions, tags with their images, year, creator,
 duet singers), timing (BPM, GAP, VIDEOGAP, preview start, medley, START/END), files (✔ present,
 ✘ missing; the `#VOCALS` and `#INSTRUMENTAL` tracks too when the `.txt` declares them),
-statistics (notes, phrases), warnings and all other headers.
+statistics (notes, phrases), warnings and all other headers. The triangle before each title folds or
+unfolds the section: only **Information** is open at first, and the sections you open stay open from
+one song to the next until the page is reloaded.
 
 ![Details window: cover, year, duet, video and warning badges, then the editable information](img/Infos.png)
 
@@ -515,6 +521,15 @@ is written to `BACKUP_DIR/renames/`, and **Undo this rename** restores the names
 contents, provided nothing changed in the meantime. Playlists (`.upl`, "Artist : Title") and
 UltraStar Deluxe scores (artist and title) are not affected.
 
+**Delete a song** (admin) — The **Delete…** button on the right of the details window first shows what
+would be deleted, with two choices: **the whole folder** (its files and total size are listed) or
+**only the `.txt`** (music, video and cover are kept; suggested when other songs, such as a duet,
+share the folder). The preview stops first, and the deletion is refused if the folder changed since
+it was displayed. The library root and a folder containing other song folders cannot be deleted
+whole. Nothing is lost: the folder is moved to `BACKUP_DIR/deleted/` (a `.txt` gets its usual dated
+backup). Move it back and press **Refresh** to restore the song; empty `deleted/` to free the disk
+space. Playlists are not changed: the song shows there as not found.
+
 **Preferences** (admin) — The ☰ menu › _Settings_ lists the entries, each
 opening its own window: **Naming rules** and **Backups**. **Naming rules** lists each item checked by the naming warnings: folder, song `.txt`, duet `.txt`,
 audio, video, cover, background, vocals and instrumental. For each one: a box to turn the check on
@@ -560,6 +575,7 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | DELETE | `/api/playlists/:file/songs`              | write  | Remove a song: same body and answer                                                                                                                                                 |
 | POST   | `/api/songs/:id/rename`                   | write  | `{ dryRun: true, overrides? }` → `{ data: plan }`; `{ overrides?, expected }` → `{ data: { songId, journal, renamed, backups } }`                                                   |
 | POST   | `/api/renames/:journal/undo`              | write  | Undo a rename: `{ data: { songIds } }`                                                                                                                                              |
+| POST   | `/api/songs/:id/delete`                   | admin  | `{ dryRun: true }` → `{ data: plan }`; `{ scope: 'song' \| 'folder', expected }` → `{ data: { backup } }`                                                                           |
 | GET    | `/api/songs/:id/musicbrainz`              | write  | MusicBrainz recordings matching the song: `{ data: { candidates } }`                                                                                                                |
 | GET    | `/api/songs/:id/discogs`                  | write  | Discogs records containing the song: `{ data: { candidates } }`; `503 DISCOGS_NOT_CONFIGURED` without token                                                                         |
 | GET    | `/api/songs/:id/discogs/:resultId`        | write  | Proposed values for `master:123` / `release:456`: `{ data: { suggestion: { artist, title, year, genres } } }`                                                                       |
