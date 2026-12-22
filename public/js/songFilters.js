@@ -88,13 +88,17 @@ const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
 /** Facettes triées par ordre alphabétique (trop de valeurs pour un tri par popularité). */
 const ALPHABETICAL_FACETS = new Set(['edition', 'playlist']);
 
+/** Variantes d'apostrophe rencontrées dans les fichiers : ` ´ ‘ ’ ‛ ʹ ʼ ′ */
+const APOSTROPHES = /[\u0060\u00B4\u2018\u2019\u201B\u02B9\u02BC\u2032]/g;
+
 /**
- * Texte de comparaison : minuscules, sans accents, espaces réduits.
+ * Texte de comparaison : minuscules, sans accents, espaces réduits, apostrophes unifiées (').
  * @param {string | null | undefined} text
  * @returns {string}
  */
 export function normalizeText(text) {
   return (text ?? '')
+    .replace(APOSTROPHES, "'") // avant les accents : ` et ´ sont aussi des « Diacritic »
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
