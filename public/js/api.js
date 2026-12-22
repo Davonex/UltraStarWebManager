@@ -941,6 +941,34 @@ export const applyRename = (id, overrides, expected) =>
 export const undoRename = (journal) => postJson(`/renames/${encodeURIComponent(journal)}/undo`, {});
 
 /**
+ * @typedef {object} DeletePlan  Simulation d'une suppression.
+ * @property {string} folder
+ * @property {string} txtFile
+ * @property {{ name: string, size: number }[]} files
+ * @property {{ txtFile: string, artist: string | null, title: string | null }[]} otherSongs
+ * @property {'LIBRARY_ROOT' | 'NESTED_SONGS' | null} folderBlocked
+ * @property {string} expected
+ */
+
+/**
+ * Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
+ * @param {string} id
+ * @returns {Promise<{ data: DeletePlan }>}
+ */
+export const previewSongDelete = (id) =>
+  postJson(`/songs/${encodeURIComponent(id)}/delete`, { dryRun: true });
+
+/**
+ * Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
+ * @param {string} id
+ * @param {'song' | 'folder'} scope
+ * @param {string} expected  État vu lors de la simulation.
+ * @returns {Promise<{ data: { backup: string } }>}
+ */
+export const deleteSong = (id, scope, expected) =>
+  postJson(`/songs/${encodeURIComponent(id)}/delete`, { scope, expected });
+
+/**
  * Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
  * @returns {Promise<{ data: { count: number, durationMs: number, skipped: number, errors: number } }>}
  */

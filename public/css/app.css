@@ -687,8 +687,45 @@ body:has(#video-panel:not([hidden])) main {
   color: var(--bs-secondary-color);
 }
 
-summary.details-heading {
-  cursor: pointer;
+/* Titre de catégorie repliable : un bouton qui garde l'aspect du titre. */
+.details-toggle {
+  display: flex;
+  flex-grow: 1;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.details-toggle:hover {
+  color: var(--bs-body-color);
+}
+
+.details-caret {
+  transition: transform 0.15s;
+}
+
+.details-toggle[aria-expanded="true"] .details-caret {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details-caret {
+    transition: none;
+  }
+}
+
+/* Fichiers supprimés avec un dossier : liste courte, défilante. */
+.details-delete-files {
+  max-height: 9rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .details-list {

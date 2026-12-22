@@ -133,6 +133,7 @@
     "REPLAYGAIN_NOT_MP3": "Le ReplayGain ne peut être écrit que dans un MP3.",
     "FILE_LOCKED": "Le fichier est utilisé par un autre programme ou en lecture seule (lecteur, UltraStar, synchronisation, antivirus…) : rien n’a été modifié. Fermez-le et réessayez.",
     "INVALID_SETTINGS": "Préférences invalides.",
+    "FOLDER_DELETE_REFUSED": "Ce dossier ne peut pas être supprimé : c’est la racine de la bibliothèque ou il contient d’autres dossiers de chansons.",
     "FOLDER_CHANGED": "Le dossier a changé depuis la simulation : la liste a été recalculée, vérifiez-la puis recommencez.",
     "RENAME_CONFLICT": "Certains noms ne sont pas valides.",
     "PLAYLIST_EXISTS": "Le fichier « {name} » existe déjà.",
@@ -940,6 +941,26 @@
     "detect": "Détecter",
     "missingFile": "Fichier introuvable (audio, vidéo, pochette, fond…)",
     "duplicateHeader": "En-tête en double (#TITLE, #MP3…)"
+  },
+  "deletion": {
+    "open": "Supprimer…",
+    "title": "Supprimer cette chanson ?",
+    "scopeFolder": "Tout le dossier « {folder} »",
+    "scopeSong": "Seulement le fichier chanson « {file} »",
+    "scopeSongHint": "Les autres fichiers du dossier (musique, vidéo, pochette…) sont conservés.",
+    "files": {
+      "one": "{count} fichier ({size})",
+      "other": "{count} fichiers ({size})"
+    },
+    "otherSongs": "Ce dossier contient aussi d’autres chansons, qui seraient supprimées avec : {songs}",
+    "blocked": {
+      "LIBRARY_ROOT": "Le dossier entier ne peut pas être supprimé : c’est la racine de la bibliothèque.",
+      "NESTED_SONGS": "Le dossier entier ne peut pas être supprimé : il contient d’autres dossiers de chansons."
+    },
+    "backupHint": "Rien n’est perdu : tout est gardé dans le dossier de sauvegardes, où vous pouvez le reprendre. La place disque n’est libérée qu’en vidant ce dossier. Les playlists ne sont pas modifiées.",
+    "confirm": "Supprimer",
+    "cancel": "Annuler",
+    "done": "Chanson supprimée. Sauvegarde : {backup}"
   },
   "rename": {
     "open": "Renommer selon la norme",

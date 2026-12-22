@@ -22,6 +22,7 @@ import { createPlaylistsController } from '../controllers/playlistsController.js
 import { createRenameController } from '../controllers/renameController.js';
 import { createReplayGainController } from '../controllers/replayGainController.js';
 import { createSettingsController } from '../controllers/settingsController.js';
+import { createSongDeleteController } from '../controllers/songDeleteController.js';
 import { createSongsController } from '../controllers/songsController.js';
 import { createUsdxController } from '../controllers/usdxController.js';
 import { createVideoController } from '../controllers/videoController.js';
@@ -41,6 +42,7 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {import('../services/replayGainService.js').ReplayGainTool} deps.replayGain
  * @param {import('../services/settingsService.js').SettingsStore} deps.settings
  * @param {import('../services/renameService.js').Renamer} deps.renamer
+ * @param {import('../services/songDeleteService.js').SongDeleter} deps.deleter
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} deps.instrumentals
  * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
  * @param {import('../services/usdxService.js').Usdx} deps.usdx
@@ -60,6 +62,7 @@ export function createApiRouter({
   replayGain,
   settings,
   renamer,
+  deleter,
   instrumentals,
   audio,
   usdx,
@@ -77,6 +80,7 @@ export function createApiRouter({
   const gain = createReplayGainController(catalog, replayGain);
   const preferences = createSettingsController(catalog, settings);
   const renames = createRenameController(catalog, renamer);
+  const deletion = createSongDeleteController(catalog, deleter);
   const audioCtl = createAudioController(catalog, audio);
   const usdxCtl = createUsdxController(usdx);
   const instrumentalCtl = createInstrumentalController(catalog, instrumentals);
@@ -162,6 +166,8 @@ export function createApiRouter({
 
   // Administration : préférences communes à tous (modèles de nommage…)
   router.put('/settings', requireRole('admin'), preferences.update);
+  // Suppression d'une chanson ou de son dossier (déplacés dans les sauvegardes)
+  router.post('/songs/:id/delete', requireRole('admin'), deletion.remove);
   // Fusion des .txt instrumentaux : un .txt est effacé (après sauvegarde)
   router.post('/bulk/merge-instrumental', requireRole('admin'), instrumentalCtl.merge);
 
