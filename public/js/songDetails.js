@@ -466,6 +466,13 @@ export function createSongDetailsView(
    * @type {Map<string, NonNullable<typeof message>>}
    */
   const pendingNotices = new Map();
+  /** Fiche ouverte, animation d'ouverture comprise (la classe « show » arrive plus tard). */
+  let isOpen = false;
+  modal.addEventListener('hide.bs.modal', () => {
+    isOpen = false;
+  });
+  /** Chanson disparue pendant la création : montré sur la prochaine fiche, quelle qu'elle soit. */
+  const ANY_SONG = '*';
 
   /** @param {Song} song */
   const offersInstrumental = (song) =>
@@ -503,11 +510,14 @@ export function createSongDetailsView(
               new ApiError(job.code ?? 'INTERNAL_ERROR', '', 500, job.params ?? undefined),
             ),
           };
-    if (current?.id !== job.songId || !modal.classList.contains('show')) {
-      pendingNotices.set(job.songId, notice);
-      return;
+    const isLost = job.code === 'SEPARATION_SONG_MOVED';
+    if (isOpen && (isLost || current?.id === job.currentId)) {
+      message = notice;
+    } else {
+      pendingNotices.set(isLost ? ANY_SONG : job.currentId, notice);
+      // Fiche du duo ou du solo du même dossier : ses fichiers ont changé aussi.
+      if (!isOpen || !current || !job.updatedIds.includes(current.id)) return;
     }
-    message = notice;
     renderHeader();
     renderBody();
   }
@@ -2299,8 +2309,9 @@ export function createSongDetailsView(
     details = null;
     editing = null;
     pendingValues = null;
-    message = notice ?? pendingNotices.get(song.id) ?? null;
-    pendingNotices.delete(song.id);
+    const pendingKey = pendingNotices.has(song.id) ? song.id : ANY_SONG;
+    message = notice ?? pendingNotices.get(pendingKey) ?? null;
+    if (!notice) pendingNotices.delete(pendingKey);
     isDeleted = false;
     deletePanel.close();
     instrumentalPanel.close();
@@ -2312,6 +2323,7 @@ export function createSongDetailsView(
     formatPlan = null;
     renderHeader();
     renderBody();
+    isOpen = true;
     bootstrapModal.show();
     try {
       const { data } = await getSongDetails(song.id);

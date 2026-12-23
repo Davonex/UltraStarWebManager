@@ -10,6 +10,7 @@
  * - Aucun fichier existant n'est remplacé.
  * - Le .txt peut changer pendant la séparation (quelques minutes) : la ligne est ajoutée à sa
  *   version actuelle.
+ * - Une chanson renommée entre-temps est retrouvée (même artiste, titre et audio).
  * - Une seule séparation à la fois (limite des comptes gratuits de MVSEP).
  *
  * @module services/instrumentalCreateService
@@ -40,7 +41,7 @@ const MP3_HEAD_BYTES = 4;
  * @typedef {object} InstrumentalPlan
  * @property {string} from             Fichier audio envoyé à MVSEP.
  * @property {string} instrumental     Piste instrumentale créée.
- * @property {string | null} vocals    Voix seule créée (si demandée).
+ * @property {string | null} vocals    Voix seule créée (si demandée et pas encore déclarée).
  * @property {string[]} txtFiles       .txt du dossier qui seront modifiés.
  * @property {number | null} duration  Durée de l'audio (s), null si ffprobe est absent.
  */
@@ -48,6 +49,7 @@ const MP3_HEAD_BYTES = 4;
 /**
  * @typedef {object} InstrumentalJob  Création en cours ou terminée (la dernière par chanson).
  * @property {string} songId
+ * @property {string} currentId       Identifiant actuel (change si la chanson est renommée).
  * @property {'running' | 'done' | 'error'} state
  * @property {'uploading' | 'waiting' | 'processing' | 'downloading' | 'saving'} step
  * @property {number | null} position  Rang dans la file d'attente de MVSEP.
@@ -59,6 +61,16 @@ const MP3_HEAD_BYTES = 4;
  * @property {Record<string, unknown> | null} params  Variables du message d'erreur.
  * @property {number} startedAt
  * @property {number | null} finishedAt
+ */
+
+/**
+ * @typedef {object} Prepared  Création vérifiée, prête à être lancée.
+ * @property {Song} song
+ * @property {string} folder     Dossier de la chanson (chemin absolu).
+ * @property {string} source     Fichier audio (chemin absolu).
+ * @property {number} size       Taille de l'audio (octets).
+ * @property {InstrumentalPlan} plan
+ * @property {string[]} songIds  Chansons à mettre à jour, dans l'ordre de plan.txtFiles.
  */
 
 /** @param {string} file */
@@ -139,6 +151,24 @@ export function createInstrumentalCreator({
     return `${expectedName(chosen, song.artist, titleWithoutDuetMark(song.title))}.mp3`;
   }
 
+  /**
+   * Chansons du dossier qui utilisent le même audio (solo, duo…).
+   * @param {Song} song
+   */
+  const sharingAudio = (song) =>
+    catalog
+      .getSongs()
+      .filter(
+        (other) =>
+          other.folder === song.folder && fileKey(other.files.audio) === fileKey(song.files.audio),
+      );
+
+  /**
+   * Le .txt déclare-t-il déjà une voix seule (#VOCALS) ? Elle n'est alors jamais remplacée.
+   * @param {Song} song
+   */
+  const declaresVocals = async (song) => Boolean((await catalog.readDetails(song))?.headers.VOCALS);
+
   /** @param {Song} song @param {number} expectedModifiedAt */
   async function checkUnchanged(song, expectedModifiedAt) {
     const file = catalog.resolveSongFile(song);
@@ -157,6 +187,7 @@ export function createInstrumentalCreator({
    * @param {string} id
    * @param {number} expectedModifiedAt
    * @param {boolean} withVocals
+   * @returns {Promise<Prepared>}
    */
   async function prepare(id, expectedModifiedAt, withVocals) {
     if (!mvsep.isConfigured()) {
@@ -178,17 +209,16 @@ export function createInstrumentalCreator({
     }
     await checkUnchanged(song, expectedModifiedAt);
 
-    const users = catalog
-      .getSongs()
-      .filter(
-        (other) => other.folder === song.folder && fileKey(other.files.audio) === fileKey(from),
-      );
+    const users = sharingAudio(song);
     const updated = users.filter((other) => !other.files.instrumental);
     const instrumental = trackName('instrumental', song, users);
-    const vocals = withVocals ? trackName('vocals', song, users) : null;
+    const canAddVocals = withVocals && !(await declaresVocals(song));
+    const vocals = canAddVocals ? trackName('vocals', song, users) : null;
+    if (fileKey(vocals) === fileKey(instrumental)) throw targetExists(instrumental);
     for (const name of [instrumental, vocals]) {
       if (name && (await exists(path.join(folder, name)))) throw targetExists(name);
     }
+    const { size } = await stat(source);
     const duration = await ffmpeg.probe(source).then(
       (info) => info.duration,
       () => null,
@@ -201,7 +231,50 @@ export function createInstrumentalCreator({
       txtFiles: updated.map((other) => other.txtFile),
       duration,
     };
-    return { song, folder, source, plan, songIds: updated.map((other) => other.id) };
+    return { song, folder, source, size, plan, songIds: updated.map((other) => other.id) };
+  }
+
+  /**
+   * Retrouve la chanson après la séparation : l'identifiant dépend du chemin, il change si le
+   * dossier ou le .txt a été renommé. Même artiste, même titre et audio de même taille, sans
+   * ambiguïté ; sinon la chanson est considérée comme perdue.
+   * @param {Prepared} prepared
+   * @returns {Promise<Prepared>}
+   */
+  async function locate(prepared) {
+    const { song, plan, size } = prepared;
+    if (catalog.getSong(song.id)) return prepared;
+    /** @type {{ found: Song, folder: string }[]} */
+    const matches = [];
+    for (const found of catalog.getSongs()) {
+      if (found.artist !== song.artist || found.title !== song.title) continue;
+      const folder = catalog.resolveSongFolder(found);
+      const audio = folder && found.files.audio ? resolveInside(folder, found.files.audio) : null;
+      const info = audio ? await stat(audio).catch(() => null) : null;
+      if (folder && info?.size === size) matches.push({ found, folder });
+    }
+    if (matches.length !== 1) {
+      const name = [song.artist, song.title].filter(Boolean).join(' - ') || song.txtFile;
+      throw new SongEditError(
+        'SEPARATION_SONG_MOVED',
+        'The song moved or was deleted during the separation',
+        404,
+        { song: name },
+      );
+    }
+    const [{ found, folder }] = matches;
+    const updated = sharingAudio(found).filter((other) => !other.files.instrumental);
+    return {
+      ...prepared,
+      song: found,
+      folder,
+      plan: {
+        ...plan,
+        from: found.files.audio ?? plan.from,
+        txtFiles: updated.map((other) => other.txtFile),
+      },
+      songIds: updated.map((other) => other.id),
+    };
   }
 
   /**
@@ -262,9 +335,10 @@ export function createInstrumentalCreator({
     if (!song || fileKey(song.files.audio) !== fileKey(plan.from)) {
       throw new Error('the song is gone or uses another audio file');
     }
+    if (song.files.instrumental) throw new Error('an instrumental track was added meanwhile');
     const { backup } = await editor.setInstrumentalFile(id, {
       instrumental: plan.instrumental,
-      vocals: plan.vocals,
+      vocals: plan.vocals && !(await declaresVocals(song)) ? plan.vocals : null,
       expectedModifiedAt: song.modifiedAt,
     });
     return backup;
@@ -273,7 +347,7 @@ export function createInstrumentalCreator({
   /**
    * Met à jour les .txt. Les pistes sont conservées même en cas d'échec : la séparation a
    * peut-être été payée.
-   * @param {Awaited<ReturnType<typeof prepare>>} prepared
+   * @param {Prepared} prepared
    * @param {InstrumentalJob} job
    */
   async function declareEverywhere({ song, plan, songIds }, job) {
@@ -304,11 +378,11 @@ export function createInstrumentalCreator({
 
   /**
    * Déroulé complet (tâche de fond : les erreurs sont reportées dans le job).
-   * @param {Awaited<ReturnType<typeof prepare>>} prepared
+   * @param {Prepared} prepared
    * @param {InstrumentalJob} job
    */
   async function run(prepared, job) {
-    const { song, folder, source, plan } = prepared;
+    const { song, source, plan } = prepared;
     try {
       const hash = await mvsep.submit(source);
       logger.info(`MVSEP separation ${hash} started for ${song.folder}/${plan.from}`);
@@ -319,13 +393,13 @@ export function createInstrumentalCreator({
       });
       job.step = 'downloading';
       job.position = null;
-      // Chanson supprimée ou renommée entre-temps : son dossier n'est plus le même.
-      if (!catalog.getSong(song.id)) {
-        throw new SongEditError('SONG_NOT_FOUND', 'The song moved during the separation', 404);
-      }
-      await saveTracks(folder, plan, files, job);
-      await declareEverywhere(prepared, job);
-      logger.info(`Instrumental created: ${song.folder}/${plan.instrumental}`);
+      const located = await locate(prepared);
+      job.plan = located.plan;
+      job.currentId = located.song.id;
+      jobs.set(job.currentId, job); // aussi retrouvée depuis la fiche renommée
+      await saveTracks(located.folder, located.plan, files, job);
+      await declareEverywhere(located, job);
+      logger.info(`Instrumental created: ${located.song.folder}/${plan.instrumental}`);
       job.state = 'done';
     } catch (error) {
       logger.warn(`Instrumental creation failed for ${song.folder}: ${error}`);
@@ -358,6 +432,7 @@ export function createInstrumentalCreator({
       /** @type {InstrumentalJob} */
       const job = {
         songId: id,
+        currentId: id,
         state: 'running',
         step: 'uploading',
         position: null,
@@ -382,7 +457,7 @@ export function createInstrumentalCreator({
      */
     getJob(id) {
       const job = jobs.get(id);
-      return job ? { ...job } : null;
+      return job ? { ...job, songId: id } : null;
     },
   };
 }

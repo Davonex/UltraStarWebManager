@@ -69,6 +69,7 @@ describe('createMvsep', () => {
       assert.equal(await mvsep.submit(song), 'h1');
       assert.equal(calls[0].url, 'https://mvsep.com/api/separation/create');
       assert.equal(calls[0].init?.method, 'POST');
+      assert.equal(calls[0].init?.redirect, 'error'); // la clé ne suit aucune redirection
       const form = /** @type {FormData} */ (calls[0].init?.body);
       assert.equal(form.get('api_token'), TOKEN);
       assert.equal(form.get('sep_type'), '40');

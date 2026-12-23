@@ -866,23 +866,26 @@ Appel de ffmpeg / ffprobe, programmes externes (pas une dépendance npm).
 
 Création de la piste instrumentale d'une chanson avec MVSEP, en tâche de fond.
 
-- MTIME_TOLERANCE_MS :33 — Écart toléré sur la date de modification du .txt, en ms.
-- MP3_HEAD_BYTES :35 — Octets lus pour reconnaître un MP3.
-- exists() :65
-- fileKey() :72
-- isMp3File() :75
-- targetExists() :86
-- describeError() :93 — Code et variables d'une erreur, pour l'interface.
-- **createInstrumentalCreator()** :110
-  - trackName() :129 — Nom d'une piste selon les préférences.
-  - checkUnchanged() :143
-  - prepare() :161 — Vérifications et plan (aucune écriture, aucun envoi).
-  - saveTracks() :214 — Télécharge les pistes demandées, les contrôle, puis leur donne leur nom définitif.
-  - declareTracks() :260 — Déclare les pistes dans la version actuelle d'un .txt.
-  - declareEverywhere() :279 — Met à jour les .txt.
-  - run() :310 — Déroulé complet (tâche de fond : les erreurs sont reportées dans le job).
-    - start() :350 — Lance la création (ou la simule avec `dryRun` : rien n'est envoyé).
-    - getJob() :383 — Dernière création de cette chanson (en cours ou terminée), ou null.
+- MTIME_TOLERANCE_MS :34 — Écart toléré sur la date de modification du .txt, en ms.
+- MP3_HEAD_BYTES :36 — Octets lus pour reconnaître un MP3.
+- exists() :77
+- fileKey() :84
+- isMp3File() :87
+- targetExists() :98
+- describeError() :105 — Code et variables d'une erreur, pour l'interface.
+- **createInstrumentalCreator()** :122
+  - trackName() :141 — Nom d'une piste selon les préférences.
+  - sharingAudio() :158 — Chansons du dossier qui utilisent le même audio (solo, duo…).
+  - declaresVocals() :170 — Le .txt déclare-t-il déjà une voix seule (#VOCALS) ? Elle n'est alors jamais remplacée.
+  - checkUnchanged() :173
+  - prepare() :192 — Vérifications et plan (aucune écriture, aucun envoi).
+  - locate() :244 — Retrouve la chanson après la séparation : l'identifiant dépend du chemin, il change si le dossier ou le .txt …
+  - saveTracks() :287 — Télécharge les pistes demandées, les contrôle, puis leur donne leur nom définitif.
+  - declareTracks() :333 — Déclare les pistes dans la version actuelle d'un .txt.
+  - declareEverywhere() :353 — Met à jour les .txt.
+  - run() :384 — Déroulé complet (tâche de fond : les erreurs sont reportées dans le job).
+    - start() :424 — Lance la création (ou la simule avec `dryRun` : rien n'est envoyé).
+    - getJob() :458 — Dernière création de cette chanson (en cours ou terminée), ou null.
 
 ### [src/services/instrumentalMergeService.js](../src/services/instrumentalMergeService.js)
 
@@ -944,8 +947,8 @@ Client de l'API MVSEP (https://mvsep.com/en/full_api), avec `fetch` intégré à
   - openDownload() :160 — Ouvre une adresse de MVSEP en vérifiant chaque redirection.
   - downloadOnce() :182
     - submit() :209 — Envoie un fichier audio à séparer.
-    - waitForResult() :242 — Suit une séparation jusqu'à la fin.
-    - download() :267 — Télécharge une piste (nouvel essai après une coupure).
+    - waitForResult() :247 — Suit une séparation jusqu'à la fin.
+    - download() :272 — Télécharge une piste (nouvel essai après une coupure).
 
 ### [src/services/networkService.js](../src/services/networkService.js)
 
@@ -1224,41 +1227,41 @@ Accès à l'API du serveur.
 - **extractSongAudio()** :627 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
 - **convertSongAudio()** :645 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
 - **songReplayGain()** :655 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
-- **createInstrumental()** :686 — Crée la piste instrumentale avec MVSEP (niveau écriture) ; `dryRun` : plan seulement, rien n'est envoyé.
-- **getInstrumentalJob()** :694 — État de la dernière création d'instrumental d'une chanson (niveau écriture).
-- **getVideoJob()** :702 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
-- **bulkConvertVideos()** :736 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getVideoBatch()** :739
-- **stopVideoBatch()** :742
-- **bulkExtractAudio()** :761 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getAudioBatch()** :764
-- **stopAudioBatch()** :767
-- **bulkConvertMp3()** :797 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
-- **getMp3Batch()** :800
-- **stopMp3Batch()** :803
-- **bulkReplayGain()** :831 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
-- **getReplayGainBatch()** :834
-- **stopReplayGainBatch()** :837
-- **searchMusicBrainz()** :867 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
-- **getMusicBrainzSuggestion()** :875 — Valeurs proposées pour l'enregistrement choisi.
-- **searchDiscogs()** :892 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
-- **getDiscogsSuggestion()** :900 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
-- **getSettings()** :913
-- **saveSettings()** :920 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
-- **previewRename()** :962 — Simulation du renommage du dossier d'une chanson (niveau écriture).
-- **applyRename()** :973 — Applique le renommage simulé.
-- **undoRename()** :981 — Annule un renommage.
-- **previewSongDelete()** :998 — Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
-- **deleteSong()** :1008 — Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
-- **rescanCatalog()** :1015 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
-- **videoUrl()** :1022 — URL du fichier vidéo d'une chanson.
-- **backgroundUrl()** :1033 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
-- **audioUrl()** :1043 — URL du fichier audio d'une chanson.
-- **instrumentalUrl()** :1052 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
-- **coverPreviewUrl()** :1061 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :1071 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :1084 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :1092 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **createInstrumental()** :688 — Crée la piste instrumentale avec MVSEP (niveau écriture) ; `dryRun` : plan seulement, rien n'est envoyé.
+- **getInstrumentalJob()** :696 — État de la dernière création d'instrumental d'une chanson (niveau écriture).
+- **getVideoJob()** :704 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
+- **bulkConvertVideos()** :738 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getVideoBatch()** :741
+- **stopVideoBatch()** :744
+- **bulkExtractAudio()** :763 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getAudioBatch()** :766
+- **stopAudioBatch()** :769
+- **bulkConvertMp3()** :799 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
+- **getMp3Batch()** :802
+- **stopMp3Batch()** :805
+- **bulkReplayGain()** :833 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
+- **getReplayGainBatch()** :836
+- **stopReplayGainBatch()** :839
+- **searchMusicBrainz()** :869 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
+- **getMusicBrainzSuggestion()** :877 — Valeurs proposées pour l'enregistrement choisi.
+- **searchDiscogs()** :894 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
+- **getDiscogsSuggestion()** :902 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
+- **getSettings()** :915
+- **saveSettings()** :922 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
+- **previewRename()** :964 — Simulation du renommage du dossier d'une chanson (niveau écriture).
+- **applyRename()** :975 — Applique le renommage simulé.
+- **undoRename()** :983 — Annule un renommage.
+- **previewSongDelete()** :1000 — Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
+- **deleteSong()** :1010 — Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
+- **rescanCatalog()** :1017 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
+- **videoUrl()** :1024 — URL du fichier vidéo d'une chanson.
+- **backgroundUrl()** :1035 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+- **audioUrl()** :1045 — URL du fichier audio d'une chanson.
+- **instrumentalUrl()** :1054 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
+- **coverPreviewUrl()** :1063 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :1073 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :1086 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :1094 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1604,22 +1607,28 @@ Création de la piste instrumentale depuis la fiche « info » (niveau écriture
 - POLL_MS :20 — Intervalle de suivi (ms).
 - **isInstrumentalOffered()** :29 — Le bouton « Créer l'instrumental » est-il proposé ?
 - **stepText()** :39 — Texte de l'étape en cours.
-- el() :52
-- button() :65
-- **createInstrumentalPanel()** :79
-  - preview() :95 — Simulation : le serveur dit ce qu'il va faire, rien n'est envoyé.
-  - start() :116
-  - poll() :139 — Relit l'état de la tâche jusqu'à la fin, même fiche fermée.
-  - progressPanel() :162
-  - planDetails() :177
-  - vocalsOption() :197
-  - confirmPanel() :214
-    - cancel() :230
-    - close() :240 — Ferme la confirmation (la tâche en cours reste suivie).
-    - resume() :248 — Reprend le suivi d'une tâche lancée avant (page rechargée, autre appareil).
-    - openButton() :260 — Bouton « Créer l'instrumental ».
-      - open() :262
-    - render() :279 — Panneau de confirmation ou de suivi, null s'il n'y a rien à montrer.
+- **createJobFollower()** :55 — Suivi de la tâche de fond (sans DOM).
+  - finish() :64
+  - refresh() :75 — État actuel d'une tâche.
+  - schedule() :80
+  - poll() :85
+  - follow() :104
+    - resume() :120 — Page rechargée ou autre appareil : reprend une tâche en cours, ou annonce son échec.
+- el() :136
+- button() :149
+- **createInstrumentalPanel()** :163
+    - onStep() :173
+  - preview() :184 — Simulation : le serveur dit ce qu'il va faire, rien n'est envoyé.
+  - start() :205
+  - progressPanel() :227
+  - planDetails() :242
+  - vocalsOption() :262
+  - confirmPanel() :279
+    - cancel() :295
+    - close() :305 — Ferme la confirmation (la tâche en cours reste suivie).
+    - openButton() :320 — Bouton « Créer l'instrumental ».
+      - open() :322
+    - render() :339 — Panneau de confirmation ou de suivi, null s'il n'y a rien à montrer.
 
 ### [public/js/inviteView.js](../public/js/inviteView.js)
 
@@ -2135,78 +2144,78 @@ Fenêtre « info » d'une chanson : pochette, informations, synchronisation, fic
       - done() :273
 - **createSongDetailsView()** :314
     - onDeleted() :443
-  - offersInstrumental() :471
-  - instrumentalFinished() :483 — Fin de la création (la fiche peut être fermée ou montrer une autre chanson) : la grille est mise à jour pour …
-  - instrumentalDoneText() :516
-  - openRename() :524 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
-  - openMusicBrainz() :532 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
-  - section() :567 — Section avec titre et liste de lignes « libellé : valeur ».
-  - collapsible() :595 — Rend une catégorie repliable : son titre devient un bouton précédé d'un triangle.
-    - update() :607
-  - chips() :626 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
-  - fileState() :653 — État d'un fichier référencé : présent, manquant, ou non renseigné.
-  - separateTrackRows() :677 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
-  - renderHeader() :692
-  - messageBlock() :720 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
-  - headerLabel() :731 — Libellé d'un en-tête modifiable.
-  - namingItem() :738 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
-  - convertButton() :764
-  - convertEncoding() :778 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
-  - repairBlock() :806 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
-    - action() :809
-  - previewTextRepair() :848 — 1.
-  - applyTextRepair() :868 — 2.
-  - formatBlock() :898 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
-    - action() :901
-  - previewFormatMigration() :946 — 1.
-  - applyFormatMigration() :966 — 2.
-  - renameButton() :995 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
-  - musicBrainzButton() :1009 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
-  - replayGainBlock() :1028 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
-    - action() :1035
-  - measureReplayGain() :1076 — 1.
-  - writeReplayGain() :1092 — 2.
-  - audioBlock() :1124 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
-  - audioConversionBlock() :1176 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
-  - proposeAudioConversion() :1231 — 1.
-  - convertAudio() :1251 — 2.
-  - proposeAudioExtraction() :1279 — 1.
-  - extractAudio() :1299 — 2.
-  - videoRunning() :1331 — Conversion de la chanson affichée, en cours ?
-  - videoProgressText() :1334 — Texte de progression (« Conversion… 42 % »).
-  - videoBlock() :1342 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
-  - proposeVideoConversion() :1409 — 1.
-  - startVideoConversion() :1429 — 2.
-  - pollVideoJob() :1450 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
-  - updateVideoProgress() :1471 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
-  - videoJobFinished() :1482
-  - errorText() :1521 — Traduit une erreur d'API en message.
-  - valuesOf() :1534 — Valeurs actuelles d'un en-tête modifiable.
-    - one() :1536
-  - startEdit() :1571 — Passe un champ en modification (double-clic ou crayon).
-  - cancelEdit() :1579
-  - editableValue() :1591 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
-  - renderInlineEditor() :1621 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
-  - createFileSelect() :1673 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
-    - option() :1682
-    - getValues() :1701
-  - createSingleInput() :1725 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
-    - getValues() :1741
-  - saveEdit() :1767 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
-  - replayGainText() :1820 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
-    - db() :1823
-    - part() :1825
-  - videoRows() :1852 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
-  - difficultyBlock() :1884 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
-    - svgEl() :1890
-    - ring() :1898
-    - label() :1899
-  - renderBody() :1973
-    - medleyBeat() :2029 — Beat du medley : « 0:42 (beat 395) ».
-  - folderValue() :2241 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
-  - ultrastarSection() :2272 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
-  - openDetails() :2296 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
-    - refresh() :2357 — Retraduit la fenêtre ouverte après un changement de langue.
+  - offersInstrumental() :478
+  - instrumentalFinished() :490 — Fin de la création (la fiche peut être fermée ou montrer une autre chanson) : la grille est mise à jour pour …
+  - instrumentalDoneText() :526
+  - openRename() :534 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
+  - openMusicBrainz() :542 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
+  - section() :577 — Section avec titre et liste de lignes « libellé : valeur ».
+  - collapsible() :605 — Rend une catégorie repliable : son titre devient un bouton précédé d'un triangle.
+    - update() :617
+  - chips() :636 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
+  - fileState() :663 — État d'un fichier référencé : présent, manquant, ou non renseigné.
+  - separateTrackRows() :687 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
+  - renderHeader() :702
+  - messageBlock() :730 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
+  - headerLabel() :741 — Libellé d'un en-tête modifiable.
+  - namingItem() :748 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
+  - convertButton() :774
+  - convertEncoding() :788 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
+  - repairBlock() :816 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
+    - action() :819
+  - previewTextRepair() :858 — 1.
+  - applyTextRepair() :878 — 2.
+  - formatBlock() :908 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
+    - action() :911
+  - previewFormatMigration() :956 — 1.
+  - applyFormatMigration() :976 — 2.
+  - renameButton() :1005 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
+  - musicBrainzButton() :1019 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
+  - replayGainBlock() :1038 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
+    - action() :1045
+  - measureReplayGain() :1086 — 1.
+  - writeReplayGain() :1102 — 2.
+  - audioBlock() :1134 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
+  - audioConversionBlock() :1186 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
+  - proposeAudioConversion() :1241 — 1.
+  - convertAudio() :1261 — 2.
+  - proposeAudioExtraction() :1289 — 1.
+  - extractAudio() :1309 — 2.
+  - videoRunning() :1341 — Conversion de la chanson affichée, en cours ?
+  - videoProgressText() :1344 — Texte de progression (« Conversion… 42 % »).
+  - videoBlock() :1352 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
+  - proposeVideoConversion() :1419 — 1.
+  - startVideoConversion() :1439 — 2.
+  - pollVideoJob() :1460 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
+  - updateVideoProgress() :1481 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
+  - videoJobFinished() :1492
+  - errorText() :1531 — Traduit une erreur d'API en message.
+  - valuesOf() :1544 — Valeurs actuelles d'un en-tête modifiable.
+    - one() :1546
+  - startEdit() :1581 — Passe un champ en modification (double-clic ou crayon).
+  - cancelEdit() :1589
+  - editableValue() :1601 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
+  - renderInlineEditor() :1631 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
+  - createFileSelect() :1683 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
+    - option() :1692
+    - getValues() :1711
+  - createSingleInput() :1735 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
+    - getValues() :1751
+  - saveEdit() :1777 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
+  - replayGainText() :1830 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
+    - db() :1833
+    - part() :1835
+  - videoRows() :1862 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
+  - difficultyBlock() :1894 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
+    - svgEl() :1900
+    - ring() :1908
+    - label() :1909
+  - renderBody() :1983
+    - medleyBeat() :2039 — Beat du medley : « 0:42 (beat 395) ».
+  - folderValue() :2251 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
+  - ultrastarSection() :2282 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
+  - openDetails() :2306 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
+    - refresh() :2369 — Retraduit la fenêtre ouverte après un changement de langue.
 
 ### [public/js/songDuplicates.js](../public/js/songDuplicates.js)
 

@@ -190,7 +190,8 @@
     "INSTRUMENTAL_TARGET_EXISTS": "{file} existe déjà dans le dossier de la chanson : rien n’a été modifié.",
     "INSTRUMENTAL_NOT_DECLARED": "{file} a été créé, mais le fichier de la chanson n’a pas pu être mis à jour. Ajoutez la ligne #INSTRUMENTAL au .txt à la main.",
     "SEPARATION_BUSY": "Une autre séparation est en cours : attendez qu’elle se termine.",
-    "SEPARATION_LOST": "Le serveur a redémarré pendant la séparation : le résultat est peut-être dans votre historique sur mvsep.com."
+    "SEPARATION_LOST": "Le serveur a redémarré pendant la séparation : le résultat est peut-être dans votre historique sur mvsep.com.",
+    "SEPARATION_SONG_MOVED": "« {song} » a été renommée, déplacée ou supprimée pendant la séparation : l’instrumental n’a pas été enregistré. Le résultat est peut-être dans votre historique sur mvsep.com."
   },
   "warnings": {
     "MISSING_HEADER": "En-tête #{header} manquant ou invalide",

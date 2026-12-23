@@ -1,6 +1,6 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_NAMING } from '../../src/parsers/naming.js';
@@ -22,8 +22,9 @@ const INSTR = 'A - T [INSTR].mp3';
 /**
  * @param {Parameters<typeof createFakeMvsep>[0]} [mvsepOptions]
  * @param {Record<string, string | Buffer>} [extra]  Autres fichiers du dossier.
+ * @param {import('../../src/parsers/naming.js').NamingRules} [naming]
  */
-async function setup(mvsepOptions, extra = {}) {
+async function setup(mvsepOptions, extra = {}, naming = DEFAULT_NAMING) {
   const files = { 'A - T.txt': SOLO, 'A - T.mp3': 'musique', ...extra };
   const library = await createSongLibrary(
     Object.fromEntries(Object.entries(files).map(([name, text]) => [`lib/s/${name}`, text])),
@@ -42,7 +43,7 @@ async function setup(mvsepOptions, extra = {}) {
     editor,
     mvsep,
     ffmpeg: createFakeFfmpeg(),
-    getNaming: () => DEFAULT_NAMING,
+    getNaming: () => naming,
     logger,
   });
   const folder = path.join(library.root, 'lib', 's');
@@ -302,7 +303,84 @@ describe('createInstrumentalCreator', () => {
     }
   });
 
-  it('dossier renommé pendant la séparation : erreur claire', async () => {
+  it('#INSTRUMENTAL ajouté pendant la séparation : jamais remplacé', async () => {
+    const { gate, open } = createGate();
+    const app = await setup({ gate }, { 'mien.mp3': 'mien' });
+    try {
+      await app.start();
+      const mine = SOLO.replace('#BPM', '#INSTRUMENTAL:mien.mp3\n#BPM');
+      await writeFile(path.join(app.folder, 'A - T.txt'), mine);
+      open();
+      assert.equal((await app.finish()).code, 'INSTRUMENTAL_NOT_DECLARED');
+      assert.equal(await app.read('A - T.txt'), mine);
+    } finally {
+      await app.cleanup();
+    }
+  });
+
+  it('voix seule déjà déclarée : ni recréée ni remplacée', async () => {
+    const own = SOLO.replace('#BPM', '#VOCALS:voix.mp3\n#BPM');
+    const app = await setup({}, { 'A - T.txt': own, 'voix.mp3': 'voix' });
+    try {
+      const { plan } = await app.start({ withVocals: true });
+      assert.equal(plan.vocals, null);
+      assert.equal((await app.finish()).state, 'done');
+      assert.match(await app.read('A - T.txt'), /^#VOCALS:voix\.mp3$/m);
+    } finally {
+      await app.cleanup();
+    }
+  });
+
+  it('même modèle de nom pour les deux pistes : refusé avant l’envoi', async () => {
+    const naming = { ...DEFAULT_NAMING, vocals: DEFAULT_NAMING.instrumental };
+    const app = await setup({}, {}, naming);
+    try {
+      await assert.rejects(app.start({ withVocals: true }), { code: 'INSTRUMENTAL_TARGET_EXISTS' });
+      assert.deepEqual(app.mvsep.calls, []);
+    } finally {
+      await app.cleanup();
+    }
+  });
+
+  it('.txt renommé pendant la séparation : la chanson est retrouvée', async () => {
+    const { gate, open } = createGate();
+    const app = await setup({ gate });
+    try {
+      const { id } = app.songOf('A - T.txt');
+      await app.start();
+      await rename(path.join(app.folder, 'A - T.txt'), path.join(app.folder, 'neuf.txt'));
+      await app.catalog.load();
+      open();
+      await waitFor(() => app.creator.getJob(id)?.state !== 'running');
+      const job = app.creator.getJob(id);
+      assert.equal(job?.state, 'done', String(job?.code));
+      assert.equal(job?.currentId, app.songOf('neuf.txt').id);
+      assert.match(await app.read('neuf.txt'), /#INSTRUMENTAL:/);
+    } finally {
+      await app.cleanup();
+    }
+  });
+
+  it('chanson supprimée pendant la séparation : erreur claire, avec son nom', async () => {
+    const { gate, open } = createGate();
+    const app = await setup({ gate });
+    try {
+      const { id } = app.songOf('A - T.txt');
+      await app.start();
+      await rm(path.join(app.folder, 'A - T.txt'));
+      await app.catalog.load();
+      open();
+      await waitFor(() => app.creator.getJob(id)?.state !== 'running');
+      const job = app.creator.getJob(id);
+      assert.equal(job?.code, 'SEPARATION_SONG_MOVED');
+      assert.deepEqual(job?.params, { song: 'A - T' });
+      assert.deepEqual(await app.list(), ['A - T.mp3']);
+    } finally {
+      await app.cleanup();
+    }
+  });
+
+  it('dossier renommé pendant la séparation : la chanson est retrouvée', async () => {
     const { gate, open } = createGate();
     const app = await setup({ gate });
     try {
@@ -312,7 +390,8 @@ describe('createInstrumentalCreator', () => {
       await app.catalog.load();
       open();
       await waitFor(() => app.creator.getJob(id)?.state !== 'running');
-      assert.equal(app.creator.getJob(id)?.code, 'SONG_NOT_FOUND');
+      assert.equal(app.creator.getJob(id)?.state, 'done');
+      assert.ok((await readdir(`${app.folder}2`)).includes(INSTR));
     } finally {
       await app.cleanup();
     }

@@ -44,6 +44,90 @@ export function stepText({ step, position }, translate) {
 }
 
 /**
+ * Suivi de la tâche de fond (sans DOM). Une seule tâche tourne à la fois sur le serveur.
+ *
+ * @param {object} options
+ * @param {(songId: string) => Promise<{ data: { job: InstrumentalJob | null } }>} options.getJob
+ * @param {(job: InstrumentalJob) => void} options.onStep
+ * @param {(job: InstrumentalJob) => void} options.onFinished  Une seule fois par tâche.
+ * @param {number} [options.pollMs]
+ */
+export function createJobFollower({ getJob, onStep, onFinished, pollMs = POLL_MS }) {
+  /** @type {InstrumentalJob | null} */
+  let job = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  /** Tâches dont la fin a déjà été annoncée (date de début). @type {Set<number>} */
+  const announced = new Set();
+
+  /** @param {InstrumentalJob} finished */
+  function finish(finished) {
+    if (announced.has(finished.startedAt)) return;
+    announced.add(finished.startedAt);
+    onFinished(finished);
+  }
+
+  /**
+   * État actuel d'une tâche. Plus de tâche : le serveur a redémarré, elle est perdue.
+   * @param {InstrumentalJob} followed
+   * @returns {Promise<InstrumentalJob>}
+   */
+  async function refresh(followed) {
+    const { data } = await getJob(followed.songId);
+    return data.job ?? { ...followed, state: 'error', code: 'SEPARATION_LOST', params: null };
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(poll, pollMs);
+  }
+
+  async function poll() {
+    const followed = job;
+    if (!followed) return;
+    const latest = await refresh(followed).catch((error) => {
+      console.error(error); // coupure passagère : on réessaie
+      return followed;
+    });
+    if (job !== followed) return; // une autre tâche est suivie depuis
+    if (latest.state === 'running') {
+      job = latest;
+      onStep(latest);
+      schedule();
+      return;
+    }
+    job = null;
+    finish(latest);
+  }
+
+  /** @param {InstrumentalJob} next */
+  function follow(next) {
+    const previous = job;
+    job = next;
+    schedule();
+    // Le serveur n'accepte une nouvelle tâche que si la précédente est terminée.
+    if (previous) refresh(previous).then(finish).catch(console.error);
+  }
+
+  return {
+    current: () => job,
+    follow,
+
+    /**
+     * Page rechargée ou autre appareil : reprend une tâche en cours, ou annonce son échec.
+     * @param {string} songId
+     */
+    async resume(songId) {
+      if (job) return;
+      const { data } = await getJob(songId);
+      if (job || !data.job) return;
+      if (data.job.state === 'running') follow(data.job);
+      if (data.job.state === 'error') finish(data.job);
+    },
+  };
+}
+
+/**
  * @param {string} tag
  * @param {string} [className]
  * @param {string} [text]
@@ -79,13 +163,18 @@ function button(className, text, onClick, isDisabled) {
 export function createInstrumentalPanel({ onChange, onFinished, errorText }) {
   /** Confirmation affichée. @type {{ song: Song, plan: InstrumentalPlan | null, withVocals: boolean, error: string } | null} */
   let state = null;
-  /** Tâche suivie (une seule à la fois sur le serveur). @type {InstrumentalJob | null} */
-  let job = null;
   let isBusy = false;
   /** Faire défiler la fiche jusqu'au panneau au prochain affichage. */
   let shouldReveal = false;
   /** Texte de l'étape affiché, mis à jour sans redessiner la fiche. @type {HTMLElement | null} */
   let stepLabel = null;
+  const follower = createJobFollower({
+    getJob: getInstrumentalJob,
+    onStep(job) {
+      if (stepLabel) stepLabel.textContent = stepText(job, t);
+    },
+    onFinished,
+  });
 
   /**
    * Simulation : le serveur dit ce qu'il va faire, rien n'est envoyé.
@@ -125,37 +214,13 @@ export function createInstrumentalPanel({ onChange, onFinished, errorText }) {
         withVocals,
       });
       if (state === opened) state = null;
-      job = data.job ?? null;
-      poll();
+      if (data.job) follower.follow(data.job);
     } catch (error) {
       if (state === opened) state = { ...opened, error: errorText(error) };
     } finally {
       isBusy = false;
     }
     onChange();
-  }
-
-  /** Relit l'état de la tâche jusqu'à la fin, même fiche fermée. */
-  function poll() {
-    setTimeout(async () => {
-      const followed = job;
-      if (!followed) return;
-      try {
-        const { data } = await getInstrumentalJob(followed.songId);
-        // Plus de tâche : le serveur a redémarré, elle est perdue.
-        job = data.job ?? { ...followed, state: 'error', code: 'SEPARATION_LOST', params: null };
-      } catch (error) {
-        console.error(error); // coupure passagère : on réessaie
-      }
-      if (job && job.state !== 'running') {
-        const finished = job;
-        job = null;
-        onFinished(finished);
-        return;
-      }
-      if (job && stepLabel) stepLabel.textContent = stepText(job, t);
-      poll();
-    }, POLL_MS);
   }
 
   /** @param {InstrumentalJob} running */
@@ -242,23 +307,18 @@ export function createInstrumentalPanel({ onChange, onFinished, errorText }) {
     },
 
     /**
-     * Reprend le suivi d'une tâche lancée avant (page rechargée, autre appareil).
+     * Reprend le suivi d'une tâche lancée avant (page rechargée, autre appareil), ou montre
+     * son échec.
      * @param {Song} song
      */
-    async resume(song) {
-      if (job) return;
-      const { data } = await getInstrumentalJob(song.id);
-      if (job || data.job?.state !== 'running') return;
-      job = data.job;
-      poll();
-    },
+    resume: (song) => follower.resume(song.id),
 
     /**
      * Bouton « Créer l'instrumental ».
      * @param {Song} song
      */
     openButton(song) {
-      const isRunning = job?.songId === song.id;
+      const isRunning = follower.current()?.songId === song.id;
       const open = () => {
         shouldReveal = true;
         preview(song, false);
@@ -278,6 +338,7 @@ export function createInstrumentalPanel({ onChange, onFinished, errorText }) {
      */
     render(song) {
       stepLabel = null;
+      const job = follower.current();
       if (job?.songId === song.id) return progressPanel(job);
       if (state?.song.id !== song.id || (!state.plan && !state.error)) return null;
       const panel = confirmPanel(state);

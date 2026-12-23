@@ -665,6 +665,7 @@ export const songReplayGain = (id, body) =>
  *
  * @typedef {object} InstrumentalJob
  * @property {string} songId
+ * @property {string} currentId         Identifiant actuel (change si la chanson est renommée).
  * @property {'running' | 'done' | 'error'} state
  * @property {'uploading' | 'waiting' | 'processing' | 'downloading' | 'saving'} step
  * @property {number | null} position   Rang dans la file d'attente de MVSEP.
@@ -672,6 +673,7 @@ export const songReplayGain = (id, body) =>
  * @property {string | null} backup
  * @property {string[]} updatedIds      Chansons modifiées.
  * @property {string[]} notUpdated      .txt qui n'ont pas pu être modifiés.
+ * @property {number} startedAt
  * @property {string | null} code       Code d'erreur (état « error »).
  * @property {Record<string, any> | null} params
  */

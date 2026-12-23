@@ -190,7 +190,8 @@
     "INSTRUMENTAL_TARGET_EXISTS": "{file} already exists in the song folder: nothing was changed.",
     "INSTRUMENTAL_NOT_DECLARED": "{file} was created, but the song file could not be updated. Add the #INSTRUMENTAL line to the .txt by hand.",
     "SEPARATION_BUSY": "Another separation is running: wait for it to finish.",
-    "SEPARATION_LOST": "The server restarted during the separation: the result may be in your history on mvsep.com."
+    "SEPARATION_LOST": "The server restarted during the separation: the result may be in your history on mvsep.com.",
+    "SEPARATION_SONG_MOVED": "“{song}” was renamed, moved or deleted during the separation: the instrumental was not saved. The result may be in your history on mvsep.com."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",

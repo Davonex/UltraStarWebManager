@@ -215,7 +215,12 @@ export function createMvsep({
       form.set('is_demo', '0');
       form.set('audiofile', await openAsBlob(file), `audio${path.extname(file).toLowerCase()}`);
       const url = `${API_ROOT}separation/create`;
-      const response = await send(url, { method: 'POST', body: form }, TRANSFER_TIMEOUT_MS);
+      // Aucune redirection suivie : elle enverrait la clé et la musique ailleurs.
+      const response = await send(
+        url,
+        { method: 'POST', body: form, redirect: 'error' },
+        TRANSFER_TIMEOUT_MS,
+      );
       if (response.status === 401 || response.status === 403) {
         throw new MvsepError('MVSEP_UNAUTHORIZED', 'MVSEP refused the API key');
       }
