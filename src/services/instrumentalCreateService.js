@@ -53,6 +53,7 @@ const MP3_HEAD_BYTES = 4;
  * @property {number | null} position  Rang dans la file d'attente de MVSEP.
  * @property {InstrumentalPlan} plan
  * @property {string | null} backup    Sauvegarde du .txt de la chanson.
+ * @property {string[]} updatedIds     Chansons dont le .txt a été modifié.
  * @property {string[]} notUpdated     Autres .txt du dossier qui n'ont pas pu être modifiés.
  * @property {string | null} code      Code d'erreur (état « error »).
  * @property {Record<string, unknown> | null} params  Variables du message d'erreur.
@@ -280,6 +281,7 @@ export function createInstrumentalCreator({
     for (const [index, id] of songIds.entries()) {
       try {
         const backup = await declareTracks(id, plan);
+        job.updatedIds.push(id);
         if (id !== song.id) continue;
         job.backup = backup;
         isDeclared = true;
@@ -361,6 +363,7 @@ export function createInstrumentalCreator({
         position: null,
         plan,
         backup: null,
+        updatedIds: [],
         notUpdated: [],
         code: null,
         params: null,

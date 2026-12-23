@@ -146,7 +146,10 @@ describe('createInstrumentalCreator', () => {
       const { plan } = await app.start({}, 'A - T [DUET].txt');
       assert.equal(plan.instrumental, INSTR);
       assert.deepEqual([...plan.txtFiles].sort(), ['A - T [DUET].txt', 'A - T.txt']);
-      assert.equal((await app.finish('A - T [DUET].txt')).state, 'done');
+      const job = await app.finish('A - T [DUET].txt');
+      assert.equal(job.state, 'done');
+      assert.equal(job.updatedIds.length, 2);
+      assert.deepEqual(job.notUpdated, []);
       for (const name of plan.txtFiles) assert.match(await app.read(name), /#INSTRUMENTAL:/);
       assert.equal(app.mvsep.calls.filter((c) => c.startsWith('submit')).length, 1);
     } finally {

@@ -315,6 +315,7 @@ export function facetImageUrl(facet, value) {
  * @property {boolean} ffmpeg  ffmpeg disponible (conversions, MP3, ReplayGain).
  * @property {Record<'AUDIO' | 'VIDEO' | 'COVER' | 'BACKGROUND', string[]>} fileChoices
  *   Fichiers du dossier proposés pour chaque en-tête de fichier.
+ * @property {boolean} canCreateInstrumental  Clé MVSEP configurée sur le serveur.
  * @property {string | null} [folderPath]  Chemin absolu du dossier sur le PC serveur (niveau
  *   écriture seulement).
  */
@@ -653,6 +654,45 @@ export const convertSongAudio = (id, body) =>
  */
 export const songReplayGain = (id, body) =>
   postJson(`/songs/${encodeURIComponent(id)}/replaygain`, body);
+
+/**
+ * @typedef {object} InstrumentalPlan  Création de la piste instrumentale avec MVSEP.
+ * @property {string} from             Fichier audio envoyé.
+ * @property {string} instrumental     Piste instrumentale créée.
+ * @property {string | null} vocals    Voix seule créée (si demandée).
+ * @property {string[]} txtFiles       .txt du dossier mis à jour.
+ * @property {number | null} duration  Durée de l'audio (s).
+ *
+ * @typedef {object} InstrumentalJob
+ * @property {string} songId
+ * @property {'running' | 'done' | 'error'} state
+ * @property {'uploading' | 'waiting' | 'processing' | 'downloading' | 'saving'} step
+ * @property {number | null} position   Rang dans la file d'attente de MVSEP.
+ * @property {InstrumentalPlan} plan
+ * @property {string | null} backup
+ * @property {string[]} updatedIds      Chansons modifiées.
+ * @property {string[]} notUpdated      .txt qui n'ont pas pu être modifiés.
+ * @property {string | null} code       Code d'erreur (état « error »).
+ * @property {Record<string, any> | null} params
+ */
+
+/**
+ * Crée la piste instrumentale avec MVSEP (niveau écriture) ; `dryRun` : plan seulement, rien
+ * n'est envoyé.
+ * @param {string} id
+ * @param {{ expectedModifiedAt: number, withVocals?: boolean, dryRun?: boolean }} body
+ * @returns {Promise<{ data: { plan: InstrumentalPlan, job?: InstrumentalJob } }>}
+ */
+export const createInstrumental = (id, body) =>
+  postJson(`/songs/${encodeURIComponent(id)}/create-instrumental`, body);
+
+/**
+ * État de la dernière création d'instrumental d'une chanson (niveau écriture).
+ * @param {string} id
+ * @returns {Promise<{ data: { job: InstrumentalJob | null } }>}
+ */
+export const getInstrumentalJob = (id) =>
+  getJson(`/songs/${encodeURIComponent(id)}/create-instrumental`);
 
 /**
  * État de la dernière conversion vidéo d'une chanson (niveau écriture).

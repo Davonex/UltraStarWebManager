@@ -26,6 +26,7 @@ import {
 import { createChipsInput } from './chipsInput.js';
 import { DIFFICULTY_AXES, radarPoint } from './difficulty.js';
 import { getLanguage, t } from './i18n.js';
+import { createInstrumentalPanel, isInstrumentalOffered } from './instrumentalPanel.js';
 import { createMusicBrainzDialog } from './musicBrainzPanel.js';
 import { formatTime, videoMimeType } from './previewCore.js';
 import { createRenameDialog } from './renameDialog.js';
@@ -452,6 +453,72 @@ export function createSongDetailsView(
   deleteButton.addEventListener('click', () => {
     if (current && !busy) deletePanel.open(current);
   });
+
+  /** Création de la piste instrumentale (MVSEP) : confirmation et suivi en haut de la fiche. */
+  const instrumentalPanel = createInstrumentalPanel({
+    onChange: () => renderBody(),
+    onFinished: instrumentalFinished,
+    errorText,
+  });
+
+  /**
+   * Résultats arrivés fiche fermée ou sur une autre chanson : montrés à sa prochaine ouverture.
+   * @type {Map<string, NonNullable<typeof message>>}
+   */
+  const pendingNotices = new Map();
+
+  /** @param {Song} song */
+  const offersInstrumental = (song) =>
+    isInstrumentalOffered({
+      canEdit: canEdit(),
+      available: Boolean(details?.canCreateInstrumental),
+      files: song.files,
+    });
+
+  /**
+   * Fin de la création (la fiche peut être fermée ou montrer une autre chanson) : la grille est
+   * mise à jour pour chaque .txt modifié, la fiche seulement si elle montre cette chanson.
+   * @param {import('./api.js').InstrumentalJob} job
+   */
+  async function instrumentalFinished(job) {
+    for (const id of job.updatedIds) {
+      try {
+        const { data } = await getSongDetails(id);
+        onSongUpdated(data.song);
+        if (current?.id === id) {
+          current = data.song;
+          details = data.details;
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    /** @type {NonNullable<typeof message>} */
+    const notice =
+      job.state === 'done'
+        ? { kind: 'success', text: instrumentalDoneText(job) }
+        : {
+            kind: 'danger',
+            text: errorText(
+              new ApiError(job.code ?? 'INTERNAL_ERROR', '', 500, job.params ?? undefined),
+            ),
+          };
+    if (current?.id !== job.songId || !modal.classList.contains('show')) {
+      pendingNotices.set(job.songId, notice);
+      return;
+    }
+    message = notice;
+    renderHeader();
+    renderBody();
+  }
+
+  /** @param {import('./api.js').InstrumentalJob} job */
+  function instrumentalDoneText({ plan, backup, notUpdated }) {
+    const files = [plan.instrumental, plan.vocals].filter(Boolean).join(', ');
+    const done = t('instrumentalCreate.done', { files, backup: backup ?? '—' });
+    if (notUpdated.length === 0) return done;
+    return `${done} ${t('instrumentalCreate.notUpdated', { files: notUpdated.join(', ') })}`;
+  }
 
   /** Ferme la fenêtre info puis ouvre la fenêtre de renommage. */
   function openRename() {
@@ -2068,6 +2135,15 @@ export function createSongDetailsView(
               editableValue('BACKGROUND', fileState(song.files.background, headers.BACKGROUND)),
             ],
             ...separateTrackRows(headers, details.fileChoices.AUDIO),
+            ...(offersInstrumental(song)
+              ? /** @type {[string, string, Node | string][]} */ ([
+                  [
+                    'file-earmark-music',
+                    t('details.instrumental'),
+                    instrumentalPanel.openButton(song),
+                  ],
+                ])
+              : []),
           ],
           renameButton(),
         ),
@@ -2142,7 +2218,11 @@ export function createSongDetailsView(
     const notice = messageBlock();
     // Panneau MusicBrainz juste après « Informations » (les champs qu'il complète).
     const deletion = deletePanel.render(song);
-    body.replaceChildren(...(notice ? [notice] : []), ...(deletion ? [deletion] : []), ...sections);
+    const instrumental = instrumentalPanel.render(song);
+    body.replaceChildren(
+      ...[notice, deletion, instrumental].filter((block) => block !== null),
+      ...sections,
+    );
     // Nouveau message (réussite ou erreur d'une action) : on le montre, même si l'utilisateur
     // était en bas de la fenêtre, sur l'avertissement qu'il corrigeait.
     if (notice && message !== shownMessage) notice.scrollIntoView({ block: 'nearest' });
@@ -2219,9 +2299,11 @@ export function createSongDetailsView(
     details = null;
     editing = null;
     pendingValues = null;
-    message = notice;
+    message = notice ?? pendingNotices.get(song.id) ?? null;
+    pendingNotices.delete(song.id);
     isDeleted = false;
     deletePanel.close();
+    instrumentalPanel.close();
     videoPlan = null;
     audioPlan = null;
     audioConversion = null;
@@ -2248,6 +2330,11 @@ export function createSongDetailsView(
           videoJob = jobData.job;
           pollVideoJob();
         }
+      }
+      // Création d'instrumental lancée avant : idem.
+      if (offersInstrumental(data.song)) {
+        await instrumentalPanel.resume(data.song);
+        if (id !== request) return;
       }
     } catch (error) {
       console.error(error);

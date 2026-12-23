@@ -189,7 +189,8 @@
     "INSTRUMENTAL_EXISTS": "Cette chanson a déjà une piste instrumentale.",
     "INSTRUMENTAL_TARGET_EXISTS": "{file} existe déjà dans le dossier de la chanson : rien n’a été modifié.",
     "INSTRUMENTAL_NOT_DECLARED": "{file} a été créé, mais le fichier de la chanson n’a pas pu être mis à jour. Ajoutez la ligne #INSTRUMENTAL au .txt à la main.",
-    "SEPARATION_BUSY": "Une autre séparation est en cours : attendez qu’elle se termine."
+    "SEPARATION_BUSY": "Une autre séparation est en cours : attendez qu’elle se termine.",
+    "SEPARATION_LOST": "Le serveur a redémarré pendant la séparation : le résultat est peut-être dans votre historique sur mvsep.com."
   },
   "warnings": {
     "MISSING_HEADER": "En-tête #{header} manquant ou invalide",
@@ -1227,5 +1228,29 @@
     "tooLong": "Cette adresse est trop longue pour un QR code.",
     "loadError": "Impossible d’obtenir les adresses réseau du serveur.",
     "firewall": "Rien ne s’ouvre ? Autorisez Node.js dans le pare-feu Windows pour les réseaux privés."
+  },
+  "instrumentalCreate": {
+    "open": "Créer l’instrumental…",
+    "title": "Créer l’instrumental avec MVSEP ?",
+    "sends": "Envoyé à MVSEP : {file}",
+    "sendsDuration": "Envoyé à MVSEP : {file} ({duration})",
+    "creates": "Créé dans le dossier de la chanson : {files}",
+    "updates": "Fichiers chanson modifiés (sauvegarde avant) : {files}",
+    "withVocals": "Garder aussi la voix seule",
+    "thirdParty": "La musique est envoyée à mvsep.com, un service en ligne, qui la supprime après quelques jours. Avec un compte payant, la séparation consomme des crédits.",
+    "confirm": "Envoyer et créer",
+    "cancel": "Annuler",
+    "running": "Création de l’instrumental",
+    "background": "Cela peut prendre plusieurs minutes. Vous pouvez fermer cette fenêtre : le travail continue.",
+    "step": {
+      "uploading": "Envoi de la musique à MVSEP…",
+      "waiting": "Dans la file d’attente de MVSEP…",
+      "waitingPosition": "Dans la file d’attente de MVSEP (rang {position})…",
+      "processing": "Séparation de la voix et de la musique…",
+      "downloading": "Téléchargement du résultat…",
+      "saving": "Enregistrement dans le dossier de la chanson…"
+    },
+    "done": "Instrumental créé : {files}. Sauvegarde du fichier chanson : {backup}",
+    "notUpdated": "Ces fichiers chanson n’ont pas pu être mis à jour : {files}"
   }
 }

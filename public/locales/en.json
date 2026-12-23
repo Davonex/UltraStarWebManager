@@ -189,7 +189,8 @@
     "INSTRUMENTAL_EXISTS": "This song already has an instrumental track.",
     "INSTRUMENTAL_TARGET_EXISTS": "{file} already exists in the song folder: nothing was changed.",
     "INSTRUMENTAL_NOT_DECLARED": "{file} was created, but the song file could not be updated. Add the #INSTRUMENTAL line to the .txt by hand.",
-    "SEPARATION_BUSY": "Another separation is running: wait for it to finish."
+    "SEPARATION_BUSY": "Another separation is running: wait for it to finish.",
+    "SEPARATION_LOST": "The server restarted during the separation: the result may be in your history on mvsep.com."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",
@@ -1227,5 +1228,29 @@
     "tooLong": "This address is too long for a QR code.",
     "loadError": "Could not get the server's network addresses.",
     "firewall": "Nothing opens? Allow Node.js through the Windows firewall for private networks."
+  },
+  "instrumentalCreate": {
+    "open": "Create the instrumental…",
+    "title": "Create the instrumental with MVSEP?",
+    "sends": "Sent to MVSEP: {file}",
+    "sendsDuration": "Sent to MVSEP: {file} ({duration})",
+    "creates": "Created in the song folder: {files}",
+    "updates": "Song files updated (backup first): {files}",
+    "withVocals": "Also keep the vocals only",
+    "thirdParty": "The music is sent to mvsep.com, an online service, which deletes it after a few days. With a paid account, the separation uses credits.",
+    "confirm": "Send and create",
+    "cancel": "Cancel",
+    "running": "Creating the instrumental",
+    "background": "This can take several minutes. You can close this window: the work continues.",
+    "step": {
+      "uploading": "Sending the music to MVSEP…",
+      "waiting": "Waiting in the MVSEP queue…",
+      "waitingPosition": "Waiting in the MVSEP queue (position {position})…",
+      "processing": "Separating the vocals and the music…",
+      "downloading": "Downloading the result…",
+      "saving": "Saving to the song folder…"
+    },
+    "done": "Instrumental created: {files}. Song file backup: {backup}",
+    "notUpdated": "These song files could not be updated: {files}"
   }
 }
