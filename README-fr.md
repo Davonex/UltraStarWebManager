@@ -20,7 +20,7 @@ framework, aucune étape de build).
 - **Vue tableau** : les mêmes chansons en liste à lignes alternées (mini-pochette, artiste, titre,
   année, icônes, actions), triées d'un clic sur les en-têtes de colonnes ; le choix est mémorisé.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
-  accents ni du type d'apostrophe, `'` ou `’`), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
+  accents ni du type d'apostrophe, `'` ou `’`), puis fenêtres à choix multiples **Artiste, Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
   **Instrumental** (chansons avec une piste `#INSTRUMENTAL`), **Difficulté** (Facile / Moyen /
   Difficile : tiers de votre bibliothèque selon la difficulté à chanter) et **Avertissements** (par
@@ -187,7 +187,9 @@ serveur injoignable ou des playlists à réparer. Le champ de recherche est au m
 
 **Filtres** — Les puces ouvrent une fenêtre de tuiles (toucher pour choisir plusieurs valeurs).
 Plusieurs valeurs d'une même puce se combinent avec OU, des puces différentes avec ET : _French OU
-English, ET années 1990_. **Duos**, **Instrumental** et **Avertissements** s'activent ou se
+English, ET années 1990_. La fenêtre **Artiste** liste les artistes par ordre alphabétique, avec une
+recherche pour les longues listes ; les écritures qui ne diffèrent que par la casse, les accents ou
+les espaces comptent pour un seul artiste (un duo comme _A & B_ reste à part). **Duos**, **Instrumental** et **Avertissements** s'activent ou se
 désactivent ; **Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule
 **Vignettes | Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton
 **Actualiser** (niveau écriture).
