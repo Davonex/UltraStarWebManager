@@ -48,6 +48,9 @@ no build step).
   and genre** of a song on
   [MusicBrainz](https://musicbrainz.org/) or [Discogs](https://www.discogs.com/) (year of first
   release, styles and genres; needs a free `DISCOGS_TOKEN`) and keep the values you choose.
+- **Create the instrumental** (write access, needs a `MVSEP_TOKEN`): separate the vocals from the
+  music with the [MVSEP](https://mvsep.com/) online service, and add the result to the song
+  (`[INSTR]` file and `#INSTRUMENTAL`).
 - **Editing** (write access): double-click a song's **Artist, Title, Language, Genre, Year,
   Edition, Tags, Creator**, its **timing** (BPM, GAP, VIDEOGAP, preview start, medley start and
   end, START, END) or, for duets, **singer names (P1 / P2)** in the details window to edit it in place,
@@ -155,6 +158,7 @@ Open <http://127.0.0.1:3000>. On this PC you have full (admin) access, no key ne
 | `BACKUP_DIR`          | Dated backups of edited files (default: `backups/` in the project)                                                          |
 | `SETTINGS_FILE`       | Preferences saved from the interface (default: `settings.json` in the project, ignored by git)                              |
 | `DISCOGS_TOKEN`       | Optional: personal Discogs token (discogs.com › Settings › Developers), enables the Discogs lookup                          |
+| `MVSEP_TOKEN`         | Optional: MVSEP API key (mvsep.com › API), enables _Create the instrumental_                                                |
 | `FFMPEG_PATH`         | Full path of `ffmpeg.exe` (`ffprobe.exe` next to it); empty = `ffmpeg` from the `PATH`. Optional: only for video conversion |
 
 Paths may contain spaces and parentheses, no quotes needed, e.g.
@@ -309,6 +313,24 @@ page keeps its strict CSP); it is ticked only when the song has no cover. Applyi
 song folder under the naming rule (`Artist - Title [CO].jpg`) — an existing file of that name is
 backed up first — and sets `#COVER`. A previous cover with another name stays in the folder. Create a personal token on
 discogs.com › Settings › Developers › _Generate new token_ and add `DISCOGS_TOKEN=…` to `.env`.
+
+**Instrumental** (write access, needs internet and `MVSEP_TOKEN`) — For a song with music but no
+instrumental track, _Files_ in the details window offers **Create the instrumental…**. The first
+step only shows what will happen: file sent, files created, `.txt` files updated. After you confirm,
+the music is sent to [MVSEP](https://mvsep.com/), a third-party online service (BS Roformer model),
+and the server waits in the background for up to an hour: you can close the window. The result is
+saved as a 320 kbps MP3 under the naming rule (`Artist - Title [INSTR].mp3`, and optionally
+`[VOC]` for the vocals only), then `#INSTRUMENTAL` (and `#VOCALS`) is added to every `.txt` of
+the folder that uses the same music, with a dated backup. An existing file is never replaced.
+
+- The file is sent as `audio.mp3`, without the artist or the title, and never published on MVSEP's
+  demo page. MVSEP says it deletes the files after a few days.
+- One separation at a time. Free MVSEP accounts have limits (file length and size, separations per
+  day); paid accounts use credits.
+- If the server restarts during a separation, the task is lost. The result may still be in your
+  history on mvsep.com.
+- The API key stays on the server. MVSEP had a [security incident](https://mvsep.com/security-incident)
+  in October 2026: create a new key if yours is older.
 
 **Editing** (write access) — In the details window, **double-click** the value of **Artist**,
 **Title**, **Language**, **Genre**, **Year**, **Edition**, **Tags**, **Creator** or, for duets, **Singer 1 / Singer 2**
@@ -595,6 +617,8 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | POST   | `/api/songs/:id/repair-text`              | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { changes: [{ line, before, after }], song, backup } }`                                                                                |
 | POST   | `/api/songs/:id/convert-video`            | write  | `{ expectedModifiedAt, dryRun? }` → `200 { data: { plan } }` (simulation) or `202 { data: { plan, job } }`                                                                          |
 | GET    | `/api/songs/:id/convert-video`            | write  | Progress of the last conversion: `{ data: { job } }` (`state`: running, done, error)                                                                                                |
+| POST   | `/api/songs/:id/create-instrumental`      | write  | `{ expectedModifiedAt, withVocals?, dryRun? }` → `200 { data: { plan } }` (simulation, nothing is sent) or `202 { data: { plan, job } }`; `503 MVSEP_NOT_CONFIGURED` without key    |
+| GET    | `/api/songs/:id/create-instrumental`      | write  | Progress of the last creation: `{ data: { job } }` (`state`: running, done, error; `step`, `position` in the MVSEP queue)                                                           |
 | POST   | `/api/songs/:id/convert-audio`            | write  | `{ expectedModifiedAt, dryRun? }` → `{ data: { plan, song, backup, headers } }` (music to MP3)                                                                                      |
 | POST   | `/api/songs/:id/extract-audio`            | write  | Create the MP3 of a video used as music: `{ expectedModifiedAt, dryRun? }` → `{ data: { plan, song, headers, backup } }`                                                            |
 | POST   | `/api/songs/:id/replaygain`               | write  | `{ dryRun: true }` → `{ data: { trackGain, trackPeak, audioModifiedAt } }`; `{ trackGain, trackPeak, expectedAudioModifiedAt }` → `{ data: { song, backup } }`                      |
