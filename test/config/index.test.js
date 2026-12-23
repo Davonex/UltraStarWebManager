@@ -101,3 +101,10 @@ describe('DISCOGS_TOKEN', () => {
     assert.equal(loadConfig({}).discogsToken, null);
   });
 });
+
+describe('MVSEP_TOKEN', () => {
+  it('clé facultative, espaces retirés', () => {
+    assert.equal(loadConfig({ MVSEP_TOKEN: ' abc ' }).mvsepToken, 'abc');
+    assert.equal(loadConfig({}).mvsepToken, null);
+  });
+});

@@ -39,6 +39,7 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
  * @property {string} backupDir  Sauvegardes datées des fichiers modifiés (défaut : ./backups).
  * @property {string} settingsFile  Préférences (modèles de nommage…), défaut ./settings.json.
  * @property {string | null} discogsToken  Jeton personnel Discogs (DISCOGS_TOKEN), null = Discogs désactivé.
+ * @property {string | null} mvsepToken  Clé de l'API MVSEP (MVSEP_TOKEN), null = création d'instrumental désactivée.
  * @property {string} ffmpegPath  ffmpeg (« ffmpeg » si dans le PATH) ; ffprobe à côté.
  * @property {Readonly<Record<Role, string | null>>} accessKeys  Clé de chaque niveau d'accès.
  * @property {readonly string[]} allowedHosts  Noms d'hôte supplémentaires autorisés (en-tête Host).
@@ -128,6 +129,7 @@ export function loadConfig(env = process.env) {
     backupDir: path.resolve(PROJECT_ROOT, env.BACKUP_DIR || 'backups'),
     ffmpegPath: env.FFMPEG_PATH || 'ffmpeg',
     discogsToken: env.DISCOGS_TOKEN?.trim() || null,
+    mvsepToken: env.MVSEP_TOKEN?.trim() || null,
     settingsFile: path.resolve(PROJECT_ROOT, env.SETTINGS_FILE || 'settings.json'),
     accessKeys: Object.freeze(accessKeys),
     allowedHosts: Object.freeze(
