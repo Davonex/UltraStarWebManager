@@ -651,6 +651,22 @@ describe('songEditService — #INSTRUMENTAL (fusion des .txt instru)', () => {
     return { dir, editor, song, file: path.join(dir.root, 'lib/s/a.txt') };
   }
 
+  it('ajoute aussi #VOCALS si la voix seule est fournie', async () => {
+    const { dir, editor, song, file } = await setup(UTF8_SONG);
+    try {
+      await editor.setInstrumentalFile(song.id, {
+        instrumental: 'a [INSTR].mp3',
+        vocals: 'a [VOC].mp3',
+        expectedModifiedAt: song.modifiedAt,
+      });
+      const text = await readFile(file, 'utf8');
+      assert.match(text, /^#INSTRUMENTAL:a \[INSTR\]\.mp3\r?$/m);
+      assert.match(text, /^#VOCALS:a \[VOC\]\.mp3\r?$/m);
+    } finally {
+      await dir.cleanup();
+    }
+  });
+
   it('ajoute seulement la ligne #INSTRUMENTAL (Windows-1252, CRLF conservés)', async () => {
     const { dir, editor, song, file } = await setup(CP1252_SONG);
     try {

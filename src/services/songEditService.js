@@ -540,19 +540,20 @@ export function createSongEditor({ catalog, backupDir, playlists = null, logger 
     },
 
     /**
-     * Ajoute (ou remplace) la piste instrumentale #INSTRUMENTAL, lors de la fusion d'un .txt
-     * instru dans la version normale. Seule cette ligne change. Usage interne, comme
+     * Ajoute (ou remplace) la piste instrumentale #INSTRUMENTAL (fusion d'un .txt instru, ou
+     * création avec MVSEP), et la voix seule #VOCALS si elle est fournie. Rien d'autre ne change. Usage interne, comme
      * setVideoFile : le nom vient d'un fichier du dossier.
      *
      * @param {string} id
-     * @param {{ instrumental: string, expectedModifiedAt: number }} request
+     * @param {{ instrumental: string, vocals?: string | null, expectedModifiedAt: number }} request
      * @returns {Promise<{ song: import('./catalogService.js').Song, backup: string | null }>}
      * @throws {SongEditError}  SONG_NOT_FOUND, SONG_CHANGED, UNENCODABLE_CHARACTER
      */
-    async setInstrumentalFile(id, { instrumental, expectedModifiedAt }) {
+    async setInstrumentalFile(id, { instrumental, vocals = null, expectedModifiedAt }) {
       const { song, file, buffer } = await loadForWrite(id, expectedModifiedAt);
       const { song: updated, backup } = await writeHeaders(song, file, buffer, {
         INSTRUMENTAL: instrumental,
+        ...(vocals ? { VOCALS: vocals } : {}),
       });
       return { song: updated, backup };
     },
