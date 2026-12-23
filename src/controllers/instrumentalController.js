@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * Fusion des `.txt` instrumentaux (correction en masse, niveau admin : un fichier est effacé).
+ * Pistes instrumentales : fusion des `.txt` instrumentaux (correction en masse, niveau admin : un
+ * fichier est effacé) et création d'une piste avec MVSEP (niveau écriture).
  * @module controllers/instrumentalController
  */
 import { LOCKED_FILE_CODES } from '../services/fileWriter.js';
+import { MvsepError } from '../services/mvsepService.js';
 import { SongEditError } from '../services/songEditService.js';
 import { MAX_BULK_ITEMS } from './bulkController.js';
 
@@ -11,7 +13,14 @@ const INVALID_REQUEST = Object.freeze({
   code: 'INVALID_REQUEST',
   message: `Expected dryRun: true, or 1 to ${MAX_BULK_ITEMS} items { id, expectedModifiedAt, targetId, targetExpectedModifiedAt }`,
 });
+const INVALID_CREATION = Object.freeze({
+  code: 'INVALID_REQUEST',
+  message: 'Expected { expectedModifiedAt: number, withVocals?: boolean, dryRun?: boolean }',
+});
 const NOT_READY = Object.freeze({ code: 'CATALOG_LOADING', message: 'Song catalog is not ready' });
+
+/** @param {unknown} value */
+const isOptionalBoolean = (value) => value === undefined || typeof value === 'boolean';
 
 /**
  * @param {unknown} value
@@ -72,9 +81,10 @@ function errorResult(id, error, logger) {
 /**
  * @param {import('../services/catalogService.js').Catalog} catalog
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} merger
+ * @param {import('../services/instrumentalCreateService.js').InstrumentalCreator} creator
  * @param {Pick<Console, 'error'>} [logger]
  */
-export function createInstrumentalController(catalog, merger, logger = console) {
+export function createInstrumentalController(catalog, merger, creator, logger = console) {
   return {
     /**
      * POST /api/bulk/merge-instrumental
@@ -111,6 +121,55 @@ export function createInstrumentalController(catalog, merger, logger = console) 
         }
       }
       res.json({ data: { results } });
+    },
+
+    /**
+     * POST /api/songs/:id/create-instrumental — crée la piste instrumentale avec MVSEP.
+     * Corps : `{ expectedModifiedAt: number, withVocals?: boolean, dryRun?: boolean }`.
+     * Réponse : simulation `200 { data: { plan } }` (rien n'est envoyé), sinon
+     * `202 { data: { plan, job } }` : la création continue en tâche de fond (suivre avec GET).
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     */
+    async create(req, res) {
+      if (catalog.getStatus().state !== 'ready') {
+        res.status(503).json({ error: NOT_READY });
+        return;
+      }
+      const { expectedModifiedAt, withVocals, dryRun } = req.body ?? {};
+      if (
+        !Number.isFinite(expectedModifiedAt) ||
+        !isOptionalBoolean(withVocals) ||
+        !isOptionalBoolean(dryRun)
+      ) {
+        res.status(400).json({ error: INVALID_CREATION });
+        return;
+      }
+      try {
+        const data = await creator.start(req.params.id, { expectedModifiedAt, withVocals, dryRun });
+        res.status(dryRun ? 200 : 202).json({ data });
+      } catch (error) {
+        if (!(error instanceof SongEditError || error instanceof MvsepError)) throw error;
+        res.status(error.status).json({
+          error: {
+            code: error.code,
+            message: error.message,
+            ...(error.params ? { params: error.params } : {}),
+          },
+        });
+      }
+    },
+
+    /**
+     * GET /api/songs/:id/create-instrumental — état de la dernière création :
+     * `{ data: { job } }` (job null si aucune).
+     *
+     * @param {import('express').Request<{ id: string }>} req
+     * @param {import('express').Response} res
+     */
+    getJob(req, res) {
+      res.json({ data: { job: creator.getJob(req.params.id) } });
     },
   };
 }

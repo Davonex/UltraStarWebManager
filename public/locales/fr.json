@@ -177,7 +177,19 @@
     "INSTRUMENTAL_CONFLICT": "La version normale a déjà un autre #INSTRUMENTAL.",
     "TARGET_MISMATCH": "Les fichiers ont changé depuis la simulation : relancez la simulation.",
     "READ_ERROR": "Le fichier est illisible.",
-    "DELETE_FAILED": "Le .txt instrumental n’a pas pu être effacé (fichier utilisé ?). #INSTRUMENTAL est peut-être déjà ajouté : relancez la simulation pour terminer."
+    "DELETE_FAILED": "Le .txt instrumental n’a pas pu être effacé (fichier utilisé ?). #INSTRUMENTAL est peut-être déjà ajouté : relancez la simulation pour terminer.",
+    "MVSEP_NOT_CONFIGURED": "MVSEP demande une clé d’API : ajoutez MVSEP_TOKEN=… dans le fichier .env (mvsep.com › API), puis relancez le serveur.",
+    "MVSEP_UNAUTHORIZED": "MVSEP a refusé la clé d’API : vérifiez MVSEP_TOKEN dans le fichier .env.",
+    "MVSEP_UNAVAILABLE": "MVSEP est injoignable (connexion internet ?).",
+    "MVSEP_BUSY": "MVSEP est occupé : réessayez dans un instant.",
+    "MVSEP_REJECTED": "MVSEP a refusé le fichier : {reason}",
+    "MVSEP_FAILED": "La séparation a échoué chez MVSEP : {reason}",
+    "MVSEP_TIMEOUT": "MVSEP n’a pas terminé en une heure. Le résultat apparaîtra peut-être dans votre historique sur mvsep.com.",
+    "MVSEP_UNEXPECTED_RESULT": "MVSEP a renvoyé un résultat inattendu : rien n’a été enregistré. Les pistes sont peut-être dans votre historique sur mvsep.com.",
+    "INSTRUMENTAL_EXISTS": "Cette chanson a déjà une piste instrumentale.",
+    "INSTRUMENTAL_TARGET_EXISTS": "{file} existe déjà dans le dossier de la chanson : rien n’a été modifié.",
+    "INSTRUMENTAL_NOT_DECLARED": "{file} a été créé, mais le fichier de la chanson n’a pas pu être mis à jour. Ajoutez la ligne #INSTRUMENTAL au .txt à la main.",
+    "SEPARATION_BUSY": "Une autre séparation est en cours : attendez qu’elle se termine."
   },
   "warnings": {
     "MISSING_HEADER": "En-tête #{header} manquant ou invalide",

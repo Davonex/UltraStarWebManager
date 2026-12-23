@@ -177,7 +177,19 @@
     "INSTRUMENTAL_CONFLICT": "The normal version already has another #INSTRUMENTAL.",
     "TARGET_MISMATCH": "The files changed since the simulation: simulate again.",
     "READ_ERROR": "The file cannot be read.",
-    "DELETE_FAILED": "The instrumental .txt could not be deleted (file in use?). #INSTRUMENTAL may already be added: simulate again to finish."
+    "DELETE_FAILED": "The instrumental .txt could not be deleted (file in use?). #INSTRUMENTAL may already be added: simulate again to finish.",
+    "MVSEP_NOT_CONFIGURED": "MVSEP needs an API key: add MVSEP_TOKEN=… to the .env file (mvsep.com › API), then restart the server.",
+    "MVSEP_UNAUTHORIZED": "MVSEP refused the API key: check MVSEP_TOKEN in the .env file.",
+    "MVSEP_UNAVAILABLE": "MVSEP is unreachable (internet connection?).",
+    "MVSEP_BUSY": "MVSEP is busy: try again in a moment.",
+    "MVSEP_REJECTED": "MVSEP refused the file: {reason}",
+    "MVSEP_FAILED": "The separation failed on MVSEP: {reason}",
+    "MVSEP_TIMEOUT": "MVSEP did not finish within an hour. The result may still appear in your history on mvsep.com.",
+    "MVSEP_UNEXPECTED_RESULT": "MVSEP returned an unexpected result: nothing was saved. The tracks may be available in your history on mvsep.com.",
+    "INSTRUMENTAL_EXISTS": "This song already has an instrumental track.",
+    "INSTRUMENTAL_TARGET_EXISTS": "{file} already exists in the song folder: nothing was changed.",
+    "INSTRUMENTAL_NOT_DECLARED": "{file} was created, but the song file could not be updated. Add the #INSTRUMENTAL line to the .txt by hand.",
+    "SEPARATION_BUSY": "Another separation is running: wait for it to finish."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",
