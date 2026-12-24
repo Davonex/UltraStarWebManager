@@ -100,7 +100,8 @@ no build step).
   the changes to each `.txt`, then renames everything at once, with undo.
 - **Delete a song** (admin): from the details window, deletes the whole folder or only the
   `.txt`, after showing the files concerned. Everything is moved to `BACKUP_DIR` (folders in
-  `BACKUP_DIR/deleted/`): move it back to restore it, or empty it to free the disk space.
+  `BACKUP_DIR/deleted/`): move it back to restore it, or use **Clean up backups** to free the disk
+  space.
 - **UltraStar Deluxe** (with `ULTRASTAR_DIR`, read-only): times sung and best scores from
   `Ultrastar.db` in the details window and a **Most sung** sort; a **log** button (journal icon)
   lists the warnings and errors of the last UltraStar Deluxe session (`Error.log`), with a link to
@@ -171,7 +172,8 @@ When `SONG_DIR` is empty, the tool uses `SongDir1` from UltraStar Deluxe's `conf
 
 **Top bar** — The ☰ menu on the left gathers **About** (status, access level and version, also
 opened by the logo on the right), **Invite friends** (QR code), **Bulk corrections**, the
-**UltraStar Deluxe log** and **Settings** (naming rules, backups, warnings, language), plus
+**UltraStar Deluxe log**, **Clean up backups** (admin) and **Settings** (naming rules, backups,
+warnings, language), plus
 sign in / out. A red dot on the menu means the server is unreachable or playlists need repairing.
 The search field sits in the middle.
 
@@ -552,8 +554,8 @@ would be deleted, with two choices: **the whole folder** (its files and total si
 share the folder). The preview stops first, and the deletion is refused if the folder changed since
 it was displayed. The library root and a folder containing other song folders cannot be deleted
 whole. Nothing is lost: the folder is moved to `BACKUP_DIR/deleted/` (a `.txt` gets its usual dated
-backup). Move it back and press **Refresh** to restore the song; empty `deleted/` to free the disk
-space. Playlists are not changed: the song shows there as not found.
+backup). Move it back and press **Refresh** to restore the song; use **Clean up backups** to free the
+disk space. Playlists are not changed: the song shows there as not found.
 
 **Preferences** (admin) — The ☰ menu › _Settings_ lists the entries, each
 opening its own window: **Naming rules** and **Backups**. **Naming rules** lists each item checked by the naming warnings: folder, song `.txt`, duet `.txt`,
@@ -574,6 +576,28 @@ the **original video** of an MP4 H.264 conversion (it is then deleted once the n
 place) and the **MP3 before its ReplayGain tag is written** (only the ID3 tag changes; the audio
 data is copied unchanged). Both are on by default; the details window and the bulk tools say
 when a backup is off.
+
+**Clean up backups** (admin) — Every write keeps a dated copy in `BACKUP_DIR`, which grows without
+limit. This window of the ☰ menu shows how many backups there are, the space they use by type (song
+`.txt`, playlists, music, videos, images, deleted songs), then deletes the ones you no longer want:
+
+1. choose the types, the minimum age (30 days) and how many of the latest versions of each file are
+   kept (3). A backup is deleted only if it is **older** than the limit **and** not among the latest
+   versions. A video or a music file often has only one version: enter 0 to include it. The number of
+   versions does not apply to deleted songs (unticked at first): each one is a whole folder;
+2. **Simulate** lists what would be deleted, song by song, and says what is kept and why. Untick
+   anything you want to keep;
+3. **Delete…** asks for a confirmation. The deletion is **permanent** (no recycle bin).
+
+An **only copy** is the latest backup of a file that is no longer in the library under that name
+(deleted, renamed or converted). It is marked, and left out unless **Include the only remaining
+copies** is ticked. If the song folder cannot be found, every latest version counts as an only copy.
+
+Only files named like the tool's backups are ever deleted; anything else in the folder is counted
+but never touched, links are not followed, and rename journals (`renames/`) are kept. A backup that
+changed since the simulation, or became the only copy, is skipped; a locked file does not stop the
+others. The clean-up is disabled if `BACKUP_DIR` contains the song, playlist or UltraStar folders,
+or is inside a song, playlist or category cover folder.
 
 ## API
 
@@ -642,6 +666,8 @@ All responses are JSON: `{ data: … }` on success, `{ error: { code, message } 
 | PUT    | `/api/playlists/:file/entries`            | write  | `{ expectedModifiedAt, name, entries, dryRun? }` → `{ data: { added, removed, moved, renamed, backup } }`                                                                           |
 | POST   | `/api/bulk/playlists`                     | write  | `{ dryRun: true }` → broken lines and suggestions per playlist; `{ items: [{ file, expectedModifiedAt, changes: [{ artist, title, songId \| null }] }] }` → `{ data: { results } }` |
 | POST   | `/api/bulk/merge-instrumental`            | admin  | `{ dryRun: true }` → `{ data: { items } }`; `{ items: [{ id, expectedModifiedAt, targetId, targetExpectedModifiedAt }] }` → `{ data: { results } }`                                 |
+| GET    | `/api/backups`                            | admin  | Backup report: `{ data: { blocked, isLibraryMissing, count, size, oldest, newest, kinds, lastCopies, unknown } }`                                                                   |
+| POST   | `/api/backups/clean`                      | admin  | Clean-up: `{ dryRun: true, rules }` → `{ data: { items, kept } }`; `{ items: [{ path, expected, isLastCopy }] }` → `{ data: { results } }`, permanent                               |
 
 The `Song` and `SongDetails` formats are described by their `@typedef` in
 `src/services/catalogService.js`. Each song has a `warnings` list of
