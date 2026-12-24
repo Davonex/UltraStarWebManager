@@ -158,12 +158,23 @@ export async function replaceFile(source, target, options = {}) {
  * @returns {Promise<string>} Chemin de la sauvegarde, relatif au dossier de sauvegardes.
  */
 export async function deleteFileWithBackup({ file, relativePath, backupDir, retry = {} }) {
-  const { attempts = RENAME_ATTEMPTS, delayMs = RENAME_DELAY_MS, rmFn = rm } = retry;
   const backup = await backupFile({ file, relativePath, backupDir });
+  await removeWithRetry(file, retry);
+  return backup;
+}
+
+/**
+ * Efface un fichier, en réessayant quelques fois s'il est verrouillé.
+ *
+ * @param {string} file
+ * @param {{ attempts?: number, delayMs?: number, rmFn?: (file: string) => Promise<void> }} [retry]
+ */
+export async function removeWithRetry(file, retry = {}) {
+  const { attempts = RENAME_ATTEMPTS, delayMs = RENAME_DELAY_MS, rmFn = rm } = retry;
   for (let attempt = 1; ; attempt++) {
     try {
       await rmFn(file);
-      return backup;
+      return;
     } catch (error) {
       const code = /** @type {NodeJS.ErrnoException} */ (error).code ?? '';
       if (!LOCKED_FILE_CODES.has(code) || attempt >= attempts) throw error;
