@@ -192,7 +192,13 @@
     "INSTRUMENTAL_NOT_DECLARED": "{file} a été créé, mais le fichier de la chanson n’a pas pu être mis à jour. Ajoutez la ligne #INSTRUMENTAL au .txt à la main.",
     "SEPARATION_BUSY": "Une autre séparation est en cours : attendez qu’elle se termine.",
     "SEPARATION_LOST": "Le serveur a redémarré pendant la séparation : le résultat est peut-être dans votre historique sur mvsep.com.",
-    "SEPARATION_SONG_MOVED": "« {song} » a été renommée, déplacée ou supprimée pendant la séparation : l’instrumental n’a pas été enregistré. Le résultat est peut-être dans votre historique sur mvsep.com."
+    "SEPARATION_SONG_MOVED": "« {song} » a été renommée, déplacée ou supprimée pendant la séparation : l’instrumental n’a pas été enregistré. Le résultat est peut-être dans votre historique sur mvsep.com.",
+    "BACKUP_DIR_UNSAFE": "Nettoyage refusé : le dossier de sauvegardes recouvre la bibliothèque, les playlists ou UltraStar.",
+    "BACKUP_CHANGED": "Modifié depuis la simulation : relancez-la.",
+    "BACKUP_NOT_FOUND": "N’est plus dans le dossier de sauvegardes.",
+    "BACKUP_REFUSED": "Ce n’est pas une sauvegarde de l’outil : rien n’a été effacé.",
+    "BACKUP_NOW_LAST_COPY": "Devenu la seule copie restante depuis la simulation : relancez-la.",
+    "BACKUP_PARTLY_DELETED": "Dossier effacé en partie seulement (fichier utilisé ?) : relancez une simulation pour finir."
   },
   "warnings": {
     "MISSING_HEADER": "En-tête #{header} manquant ou invalide",
@@ -1254,5 +1260,99 @@
     },
     "done": "Instrumental créé : {files}. Sauvegarde du fichier chanson : {backup}",
     "notUpdated": "Ces fichiers chanson n’ont pas pu être mis à jour : {files}"
+  },
+  "backups": {
+    "title": "Nettoyer les sauvegardes",
+    "loading": "Lecture des sauvegardes…",
+    "empty": "Aucune sauvegarde pour l’instant.",
+    "count": {
+      "one": "{count} sauvegarde",
+      "other": "{count} sauvegardes"
+    },
+    "dates": "Du {from} au {to}",
+    "lastCopies": {
+      "one": "{count} seule copie restante ({size}) : le fichier n’est plus dans la bibliothèque sous ce nom.",
+      "other": "{count} seules copies restantes ({size}) : ces fichiers ne sont plus dans la bibliothèque sous ce nom."
+    },
+    "unknown": {
+      "one": "{count} fichier que l’outil n’a pas créé ({size}) : jamais effacé.",
+      "other": "{count} fichiers que l’outil n’a pas créés ({size}) : jamais effacés."
+    },
+    "libraryMissing": "Le dossier des chansons est introuvable (disque débranché ?) : la dernière version de chaque fichier de chanson compte comme seule copie.",
+    "blocked": "Nettoyage désactivé : le dossier de sauvegardes (BACKUP_DIR) recouvre {folder}. Choisissez un dossier séparé dans .env.",
+    "dirs": {
+      "songDir": "le dossier des chansons",
+      "playlistDir": "le dossier des playlists",
+      "usdxPlaylistDir": "le dossier des playlists d’UltraStar Deluxe",
+      "categoryCoversDir": "le dossier des pochettes de catégories",
+      "ultrastarDir": "le dossier d’UltraStar Deluxe"
+    },
+    "kind": "Type à nettoyer",
+    "number": "Sauvegardes",
+    "size": "Taille",
+    "kinds": {
+      "txt": "Fichiers chanson (.txt)",
+      "playlists": "Playlists",
+      "audio": "Musiques",
+      "video": "Vidéos",
+      "image": "Pochettes et images",
+      "deleted": "Chansons supprimées (dossiers entiers)"
+    },
+    "minAge": "Plus vieilles que (jours)",
+    "keepVersions": "Dernières versions gardées pour chaque fichier",
+    "keepHint": "Une vidéo ou une musique n’en a souvent qu’une : mettez 0 pour l’inclure.",
+    "includeLastCopies": "Inclure les seules copies restantes",
+    "lastCopiesHint": "Le fichier n’est plus dans la bibliothèque sous ce nom : supprimé, renommé ou converti.",
+    "simulate": "Simuler",
+    "simulateHint": "Rien n’est effacé à cette étape.",
+    "simulating": "Simulation…",
+    "nothing": "Rien à effacer avec ces réglages.",
+    "kept": {
+      "title": "Conservé par ces réglages :",
+      "recent": {
+        "one": "{count} sauvegarde trop récente ({size})",
+        "other": "{count} sauvegardes trop récentes ({size})"
+      },
+      "versions": {
+        "one": "{count} sauvegarde parmi les dernières versions de son fichier ({size})",
+        "other": "{count} sauvegardes parmi les dernières versions de leur fichier ({size})"
+      },
+      "lastCopies": {
+        "one": "{count} seule copie restante ({size})",
+        "other": "{count} seules copies restantes ({size})"
+      }
+    },
+    "listTitle": "Serait effacé",
+    "selectAll": "Tout sélectionner",
+    "rootFiles": "Fichiers à la racine de la bibliothèque",
+    "deletedFolder": {
+      "one": "Dossier supprimé entier ({count} fichier)",
+      "other": "Dossier supprimé entier ({count} fichiers)"
+    },
+    "lastCopy": "seule copie",
+    "usedByUndo": "sert à annuler un renommage",
+    "more": {
+      "one": "Afficher {count} chanson de plus",
+      "other": "Afficher {count} chansons de plus"
+    },
+    "delete": {
+      "one": "Effacer {count} fichier ({size})…",
+      "other": "Effacer {count} fichiers ({size})…"
+    },
+    "confirmTitle": {
+      "one": "Effacer définitivement {count} fichier ({size}) ?",
+      "other": "Effacer définitivement {count} fichiers ({size}) ?"
+    },
+    "confirmLastCopies": {
+      "one": "{count} élément est la seule copie restante.",
+      "other": "{count} éléments sont les seules copies restantes."
+    },
+    "irreversible": "C’est irréversible : les fichiers ne passent pas par la corbeille.",
+    "confirm": "Effacer définitivement",
+    "done": {
+      "one": "{count} sauvegarde effacée, {size} libérés.",
+      "other": "{count} sauvegardes effacées, {size} libérés."
+    },
+    "notDeleted": "Non effacé :"
   }
 }

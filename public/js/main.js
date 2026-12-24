@@ -17,6 +17,7 @@ import {
   syncAllPlaylist,
 } from './api.js';
 import { createAuthView } from './authView.js';
+import { createBackupsView } from './backupsView.js';
 import { createBulkAudioTool } from './bulkAudioTool.js';
 import { createBulkDuplicatesTool } from './bulkDuplicatesTool.js';
 import { createBulkFormatTool } from './bulkFormatTool.js';
@@ -862,6 +863,8 @@ const preferencesView = createPreferencesView({
   modal: byId('preferences-modal'),
   onSaved: loadCatalog,
 });
+/** Nettoyage des sauvegardes (admin). */
+const backupsView = createBackupsView(byId('backups-modal'));
 // Menu ⚙ : « Norme de nommage », « Les sauvegardes » ou « Avertissements » ouvre la fenêtre
 // sur sa partie.
 for (const item of mainMenu.querySelectorAll('[data-preferences-section]')) {
@@ -937,6 +940,7 @@ async function init() {
     renderPlaylistAlert();
     playlistMenu.refresh();
     preferencesView.refresh();
+    backupsView.refresh();
     usdxLogView.refresh();
     inviteView.refresh();
     renderStatus();

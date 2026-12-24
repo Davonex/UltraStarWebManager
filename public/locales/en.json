@@ -192,7 +192,13 @@
     "INSTRUMENTAL_NOT_DECLARED": "{file} was created, but the song file could not be updated. Add the #INSTRUMENTAL line to the .txt by hand.",
     "SEPARATION_BUSY": "Another separation is running: wait for it to finish.",
     "SEPARATION_LOST": "The server restarted during the separation: the result may be in your history on mvsep.com.",
-    "SEPARATION_SONG_MOVED": "“{song}” was renamed, moved or deleted during the separation: the instrumental was not saved. The result may be in your history on mvsep.com."
+    "SEPARATION_SONG_MOVED": "“{song}” was renamed, moved or deleted during the separation: the instrumental was not saved. The result may be in your history on mvsep.com.",
+    "BACKUP_DIR_UNSAFE": "Clean-up refused: the backup folder overlaps the library, the playlists or UltraStar.",
+    "BACKUP_CHANGED": "Changed since the simulation: simulate again.",
+    "BACKUP_NOT_FOUND": "No longer in the backup folder.",
+    "BACKUP_REFUSED": "This is not a backup made by this tool: nothing was deleted.",
+    "BACKUP_NOW_LAST_COPY": "Became the only remaining copy since the simulation: simulate again.",
+    "BACKUP_PARTLY_DELETED": "Only part of the folder was deleted (file in use?): simulate again to finish."
   },
   "warnings": {
     "MISSING_HEADER": "Missing or invalid #{header} header",
@@ -1254,5 +1260,99 @@
     },
     "done": "Instrumental created: {files}. Song file backup: {backup}",
     "notUpdated": "These song files could not be updated: {files}"
+  },
+  "backups": {
+    "title": "Clean up backups",
+    "loading": "Reading the backups…",
+    "empty": "No backups yet.",
+    "count": {
+      "one": "{count} backup",
+      "other": "{count} backups"
+    },
+    "dates": "From {from} to {to}",
+    "lastCopies": {
+      "one": "{count} only remaining copy ({size}): the file is no longer in the library under this name.",
+      "other": "{count} only remaining copies ({size}): these files are no longer in the library under this name."
+    },
+    "unknown": {
+      "one": "{count} file not created by this tool ({size}): never deleted.",
+      "other": "{count} files not created by this tool ({size}): never deleted."
+    },
+    "libraryMissing": "The song folder cannot be found (drive unplugged?): the latest version of every song file counts as an only copy.",
+    "blocked": "Clean-up is disabled: the backup folder (BACKUP_DIR) overlaps {folder}. Choose a separate folder in .env.",
+    "dirs": {
+      "songDir": "the song folder",
+      "playlistDir": "the playlist folder",
+      "usdxPlaylistDir": "the UltraStar Deluxe playlist folder",
+      "categoryCoversDir": "the category cover folder",
+      "ultrastarDir": "the UltraStar Deluxe folder"
+    },
+    "kind": "Type to clean up",
+    "number": "Backups",
+    "size": "Size",
+    "kinds": {
+      "txt": "Song files (.txt)",
+      "playlists": "Playlists",
+      "audio": "Music",
+      "video": "Videos",
+      "image": "Covers and images",
+      "deleted": "Deleted songs (whole folders)"
+    },
+    "minAge": "Older than (days)",
+    "keepVersions": "Latest versions kept for each file",
+    "keepHint": "A video or a music file often has only one: enter 0 to include it.",
+    "includeLastCopies": "Include the only remaining copies",
+    "lastCopiesHint": "The file is no longer in the library under this name: deleted, renamed or converted.",
+    "simulate": "Simulate",
+    "simulateHint": "Nothing is deleted at this step.",
+    "simulating": "Simulating…",
+    "nothing": "Nothing to delete with these settings.",
+    "kept": {
+      "title": "Kept by these settings:",
+      "recent": {
+        "one": "{count} backup that is too recent ({size})",
+        "other": "{count} backups that are too recent ({size})"
+      },
+      "versions": {
+        "one": "{count} backup among the latest versions of its file ({size})",
+        "other": "{count} backups among the latest versions of their file ({size})"
+      },
+      "lastCopies": {
+        "one": "{count} only remaining copy ({size})",
+        "other": "{count} only remaining copies ({size})"
+      }
+    },
+    "listTitle": "Would be deleted",
+    "selectAll": "Select all",
+    "rootFiles": "Files at the library root",
+    "deletedFolder": {
+      "one": "Whole deleted folder ({count} file)",
+      "other": "Whole deleted folder ({count} files)"
+    },
+    "lastCopy": "only copy",
+    "usedByUndo": "used to undo a rename",
+    "more": {
+      "one": "Show {count} more song",
+      "other": "Show {count} more songs"
+    },
+    "delete": {
+      "one": "Delete {count} file ({size})…",
+      "other": "Delete {count} files ({size})…"
+    },
+    "confirmTitle": {
+      "one": "Permanently delete {count} file ({size})?",
+      "other": "Permanently delete {count} files ({size})?"
+    },
+    "confirmLastCopies": {
+      "one": "{count} of them is the only remaining copy.",
+      "other": "{count} of them are the only remaining copies."
+    },
+    "irreversible": "This cannot be undone: the files do not go to the recycle bin.",
+    "confirm": "Delete permanently",
+    "done": {
+      "one": "{count} backup deleted, {size} freed.",
+      "other": "{count} backups deleted, {size} freed."
+    },
+    "notDeleted": "Not deleted:"
   }
 }

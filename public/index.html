@@ -84,6 +84,13 @@
                 <span data-part="count" class="badge rounded-pill text-bg-danger ms-auto" hidden></span>
               </button>
             </li>
+            <li data-requires="admin" hidden>
+              <!-- Nettoyage du dossier de sauvegardes (public/js/backupsView.js) -->
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#backups-modal">
+                <svg class="bi" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#trash3" /></svg>
+                <span data-i18n="backups.title">Clean up backups</span>
+              </button>
+            </li>
             <li><hr class="dropdown-divider" /></li>
             <li><h6 class="dropdown-header" data-i18n="nav.settings">Settings</h6></li>
             <!-- Préférences (admin) : chaque entrée ouvre sa partie (public/js/preferencesView.js) -->
@@ -1610,6 +1617,98 @@
               Default values
             </button>
             <button type="button" class="btn btn-sm btn-primary" data-action="save" data-i18n="preferences.save">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nettoyage des sauvegardes (public/js/backupsView.js), niveau admin -->
+    <div id="backups-modal" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="backups-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="backups-modal-title" class="modal-title h5">
+              <svg class="bi me-1" aria-hidden="true"><use href="/img/vendor/bootstrap-icons/icons.svg#trash3" /></svg>
+              <span data-i18n="backups.title">Clean up backups</span>
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="common.close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div data-part="report"></div>
+            <form data-part="form" hidden>
+              <table class="table table-sm align-middle mb-3">
+                <thead>
+                  <tr class="small text-body-secondary">
+                    <th scope="col" class="fw-normal" data-i18n="backups.kind">Type to clean up</th>
+                    <th scope="col" class="fw-normal text-end" data-i18n="backups.number">Backups</th>
+                    <th scope="col" class="fw-normal text-end" data-i18n="backups.size">Size</th>
+                  </tr>
+                </thead>
+                <tbody data-part="kinds"></tbody>
+              </table>
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="backups-min-age" class="form-label small mb-1" data-i18n="backups.minAge">
+                    Older than (days)
+                  </label>
+                  <input id="backups-min-age" name="minAgeDays" type="number" inputmode="numeric" min="0" max="36500" step="1" value="30" required class="form-control" />
+                </div>
+                <div class="col-sm-6">
+                  <label for="backups-keep" class="form-label small mb-1" data-i18n="backups.keepVersions">
+                    Latest versions kept for each file
+                  </label>
+                  <input id="backups-keep" name="keepVersions" type="number" inputmode="numeric" min="0" max="1000" step="1" value="3" required class="form-control" aria-describedby="backups-keep-hint" />
+                  <div id="backups-keep-hint" class="form-text" data-i18n="backups.keepHint">
+                    A video or a music file often has only one: enter 0 to include it.
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-check mb-0">
+                    <input name="includeLastCopies" type="checkbox" class="form-check-input" />
+                    <span class="form-check-label" data-i18n="backups.includeLastCopies">Include the only remaining copies</span>
+                  </label>
+                  <div class="form-text ms-4" data-i18n="backups.lastCopiesHint">
+                    The file is no longer in the library under this name: deleted, renamed or converted.
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" data-part="simulate" data-i18n="backups.simulate">Simulate</button>
+              <span class="small text-body-secondary ms-2" data-i18n="backups.simulateHint">Nothing is deleted at this step.</span>
+            </form>
+            <p data-part="status" class="mt-3 mb-2" role="status"></p>
+            <progress data-part="progress" class="w-100" hidden></progress>
+            <div data-part="errors-box" class="alert alert-warning py-2 small" hidden>
+              <div data-i18n="backups.notDeleted">Not deleted:</div>
+              <ul data-part="errors" class="mb-0 text-break"></ul>
+            </div>
+            <div data-part="kept" class="small text-body-secondary mb-3"></div>
+            <section data-part="list" hidden>
+              <h3 class="h6" data-i18n="backups.listTitle">Would be deleted</h3>
+              <label class="form-check mb-2">
+                <input data-part="select-all" type="checkbox" class="form-check-input" />
+                <span class="form-check-label" data-i18n="backups.selectAll">Select all</span>
+              </label>
+              <ul data-part="groups" class="list-group"></ul>
+              <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-part="more" hidden></button>
+            </section>
+          </div>
+          <div class="modal-footer" data-part="footer" hidden>
+            <button type="button" class="btn btn-outline-danger" data-part="delete"></button>
+            <div data-part="confirm" class="alert alert-danger w-100 mb-0" role="alert" hidden>
+              <div data-part="confirm-text" class="mb-2"></div>
+              <button type="button" class="btn btn-sm btn-danger me-2" data-part="confirm-delete" data-i18n="backups.confirm">
+                Delete permanently
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-part="confirm-cancel" data-i18n="common.cancel">
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       </div>
