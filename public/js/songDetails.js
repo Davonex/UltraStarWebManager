@@ -29,6 +29,7 @@ import { getLanguage, t } from './i18n.js';
 import { createMusicBrainzDialog } from './musicBrainzPanel.js';
 import { formatTime, videoMimeType } from './previewCore.js';
 import { createRenameDialog } from './renameDialog.js';
+import { createSongDeletePanel } from './songDeletePanel.js';
 import { warningMessageKey, warningType } from './songFilters.js';
 import { sourceLogo } from './sourceLogos.js';
 import { warningIcon } from './warningIcons.js';
@@ -300,6 +301,8 @@ function audioDuration(url) {
  * @param {() => void} handlers.onBeforeApply  Avant un renommage : arrêter la lecture.
  * @param {(songId: string) => Promise<Song | null>} handlers.onRenamed  Après un renommage :
  *   recharge le catalogue et renvoie la chanson (nouvel identifiant), ou null.
+ * @param {() => boolean} [handlers.canDelete]  L'utilisateur a-t-il le niveau admin ?
+ * @param {() => Promise<void>} [handlers.onDeleted]  Après une suppression : recharge le catalogue.
  * @param {(songId: string) => import('./api.js').UsdxSongStats | null | undefined} [handlers.getUltrastarStats]
  *   Passages et scores dans UltraStar Deluxe (undefined : Ultrastar.db indisponible).
  * @param {(song: Song) => import('./difficulty.js').DifficultyRanks | null} [handlers.getDifficultyRanks]
@@ -317,6 +320,8 @@ export function createSongDetailsView(
     onSongUpdated,
     onBeforeApply,
     onRenamed,
+    canDelete = () => false,
+    onDeleted = async () => {},
     getUltrastarStats = () => undefined,
     onLyrics = () => {},
     getDifficultyRanks = () => null,
@@ -332,6 +337,7 @@ export function createSongDetailsView(
   const body = $('.modal-body');
   const playButton = $('[data-action="details-play"]');
   const lyricsButton = $('[data-action="details-lyrics"]');
+  const deleteButton = /** @type {HTMLButtonElement} */ ($('[data-action="details-delete"]'));
   const bootstrapModal = /** @type {any} */ (globalThis).bootstrap.Modal.getOrCreateInstance(modal);
 
   /** @type {Song | null} */
@@ -349,6 +355,13 @@ export function createSongDetailsView(
   /** Dernier message affiché (pour ne le faire défiler à l'écran qu'une fois). */
   let shownMessage = /** @type {typeof message} */ (null);
   let busy = false;
+  /** Chanson supprimée : la fiche ne montre plus que le message de réussite. */
+  let isDeleted = false;
+  /**
+   * Catégories ouvertes, gardées d'une fiche à l'autre jusqu'au rechargement de la page.
+   * @type {Set<string>}
+   */
+  const openSections = new Set(['information']);
   /** Conversion vidéo proposée (confirmation affichée), ou null. */
   /** @type {{ from: string, to: string, replaces: boolean, keepOriginal: boolean } | null} */
   let videoPlan = null;
@@ -421,6 +434,25 @@ export function createSongDetailsView(
       })
     : null;
 
+  /** Suppression de la chanson ou de son dossier : confirmation en haut de la fiche. */
+  const deletePanel = createSongDeletePanel({
+    onChange: () => renderBody(),
+    onBeforeApply,
+    errorText,
+    async onDeleted(song, backup) {
+      if (current?.id === song.id) {
+        isDeleted = true;
+        message = { kind: 'success', text: t('deletion.done', { backup }) };
+        renderHeader();
+        renderBody();
+      }
+      await onDeleted();
+    },
+  });
+  deleteButton.addEventListener('click', () => {
+    if (current && !busy) deletePanel.open(current);
+  });
+
   /** Ferme la fenêtre info puis ouvre la fenêtre de renommage. */
   function openRename() {
     const song = current;
@@ -483,6 +515,38 @@ export function createSongDetailsView(
       list.append(row);
     }
     block.append(h, list);
+    return block;
+  }
+
+  /**
+   * Rend une catégorie repliable : son titre devient un bouton précédé d'un triangle. Le
+   * bouton d'action du titre (« Renommer »…) reste visible quand la catégorie est repliée.
+   * @param {string} key  Identifiant stable, pour retenir l'état.
+   * @param {HTMLElement} block  Section dont le premier enfant est le titre (icône, texte, action).
+   * @returns {HTMLElement}
+   */
+  function collapsible(key, block) {
+    const [heading, ...parts] = /** @type {HTMLElement[]} */ ([...block.children]);
+    const [headingIcon, label] = heading.children;
+    const toggle = /** @type {HTMLButtonElement} */ (el('button', 'details-toggle'));
+    toggle.type = 'button';
+    toggle.append(icon('caret-right-fill', 'bi details-caret'), headingIcon, label);
+    heading.prepend(toggle);
+    const content = el('div');
+    content.id = `details-content-${key}`;
+    content.append(...parts);
+    block.append(content);
+    toggle.setAttribute('aria-controls', content.id);
+    const update = () => {
+      const isOpen = openSections.has(key);
+      content.hidden = !isOpen;
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    };
+    toggle.addEventListener('click', () => {
+      if (!openSections.delete(key)) openSections.add(key);
+      update();
+    });
+    update();
     return block;
   }
 
@@ -567,8 +631,9 @@ export function createSongDetailsView(
     cover.alt = t('songs.coverAlt', { title: song.title ?? '', artist: song.artist ?? '' });
     title.textContent = song.title ?? t('songs.unknownTitle');
     artist.textContent = song.artist ?? t('songs.unknownArtist');
-    playButton.hidden = !song.files.audio;
-    lyricsButton.hidden = !song.files.audio;
+    playButton.hidden = isDeleted || !song.files.audio;
+    lyricsButton.hidden = isDeleted || !song.files.audio;
+    deleteButton.hidden = isDeleted || !canDelete();
     playButton.setAttribute('aria-label', t('player.playSong', { title: title.textContent }));
     playButton.title = playButton.getAttribute('aria-label') ?? '';
 
@@ -1841,6 +1906,11 @@ export function createSongDetailsView(
   function renderBody() {
     if (!current) return;
     const song = current;
+    if (isDeleted) {
+      const done = messageBlock();
+      body.replaceChildren(...(done ? [done] : []));
+      return;
+    }
     if (!details) {
       body.replaceChildren(el('p', 'text-body-secondary', t('details.loading')));
       return;
@@ -1880,7 +1950,12 @@ export function createSongDetailsView(
         ['person-fill', t('details.singer2'), editableValue('P2', singers.p2 ?? '—')],
       );
     }
-    sections.push(section('info-lg', t('details.information'), infoRows, musicBrainzButton()));
+    sections.push(
+      collapsible(
+        'information',
+        section('info-lg', t('details.information'), infoRows, musicBrainzButton()),
+      ),
+    );
 
     /** @type {[string, string, Node | string][]} */
     /** Beat du medley : « 0:42 (beat 395) ». @param {number | null} seconds @param {string} header */
@@ -1935,64 +2010,67 @@ export function createSongDetailsView(
     if (timing.end !== null) {
       timingRows.push(['stopwatch', 'END', editableValue('END', time(timing.end / 1000))]);
     }
-    sections.push(section('stopwatch', t('details.timing'), timingRows));
+    sections.push(collapsible('timing', section('stopwatch', t('details.timing'), timingRows)));
 
     const videoNote =
       song.files.video && !videoMimeType(song.files.video)
         ? t('details.videoNotPlayable')
         : undefined;
     sections.push(
-      section(
-        'folder2-open',
-        t('details.files'),
-        [
+      collapsible(
+        'files',
+        section(
+          'folder2-open',
+          t('details.files'),
           [
-            'folder2-open',
-            t('details.folder'),
-            folderValue(song.folder || '.', details.folderPath),
-          ],
-          ['file-earmark-text', t('details.txtFile'), `${song.txtFile} · ${details.encoding}`],
-          [
-            'file-earmark-code',
-            t('details.formatVersion'),
-            headers.VERSION ? headers.VERSION : t('details.formatLegacy'),
-          ],
-          [
-            'file-earmark-music',
-            t('details.audio'),
-            editableValue('AUDIO', fileState(song.files.audio, headers.AUDIO ?? headers.MP3)),
-          ],
-          ...(song.files.audio
-            ? /** @type {[string, string, Node | string][]} */ ([
-                ['speedometer2', 'ReplayGain', replayGainText(details.replayGain)],
-              ])
-            : []),
-          [
-            'film',
-            t('details.video'),
-            editableValue('VIDEO', fileState(song.files.video, headers.VIDEO, videoNote)),
-          ],
-          ...videoRows(details.video),
-          [
-            'image',
-            t('details.cover'),
-            editableValue(
-              'COVER',
-              fileState(
-                song.files.cover,
-                headers.COVER,
-                song.coverGuessed ? t('details.coverGuessed') : undefined,
+            [
+              'folder2-open',
+              t('details.folder'),
+              folderValue(song.folder || '.', details.folderPath),
+            ],
+            ['file-earmark-text', t('details.txtFile'), `${song.txtFile} · ${details.encoding}`],
+            [
+              'file-earmark-code',
+              t('details.formatVersion'),
+              headers.VERSION ? headers.VERSION : t('details.formatLegacy'),
+            ],
+            [
+              'file-earmark-music',
+              t('details.audio'),
+              editableValue('AUDIO', fileState(song.files.audio, headers.AUDIO ?? headers.MP3)),
+            ],
+            ...(song.files.audio
+              ? /** @type {[string, string, Node | string][]} */ ([
+                  ['speedometer2', 'ReplayGain', replayGainText(details.replayGain)],
+                ])
+              : []),
+            [
+              'film',
+              t('details.video'),
+              editableValue('VIDEO', fileState(song.files.video, headers.VIDEO, videoNote)),
+            ],
+            ...videoRows(details.video),
+            [
+              'image',
+              t('details.cover'),
+              editableValue(
+                'COVER',
+                fileState(
+                  song.files.cover,
+                  headers.COVER,
+                  song.coverGuessed ? t('details.coverGuessed') : undefined,
+                ),
               ),
-            ),
+            ],
+            [
+              'card-image',
+              t('details.background'),
+              editableValue('BACKGROUND', fileState(song.files.background, headers.BACKGROUND)),
+            ],
+            ...separateTrackRows(headers, details.fileChoices.AUDIO),
           ],
-          [
-            'card-image',
-            t('details.background'),
-            editableValue('BACKGROUND', fileState(song.files.background, headers.BACKGROUND)),
-          ],
-          ...separateTrackRows(headers, details.fileChoices.AUDIO),
-        ],
-        renameButton(),
+          renameButton(),
+        ),
       ),
     );
 
@@ -2002,10 +2080,10 @@ export function createSongDetailsView(
     ]);
     const difficulty = difficultyBlock(song);
     if (difficulty) statsSection.append(difficulty);
-    sections.push(statsSection);
+    sections.push(collapsible('stats', statsSection));
 
     const ultrastar = ultrastarSection(song.id);
-    if (ultrastar) sections.push(ultrastar);
+    if (ultrastar) sections.push(collapsible('ultrastar', ultrastar));
 
     if (song.warnings.length > 0) {
       const block = el('section', 'details-section');
@@ -2040,16 +2118,14 @@ export function createSongDetailsView(
         list.append(item);
       }
       block.append(h, list);
-      sections.push(block);
+      sections.push(collapsible('warnings', block));
     }
 
     const others = Object.entries(headers).filter(([key]) => !SHOWN_HEADERS.has(key));
     if (others.length > 0) {
-      const more = /** @type {HTMLDetailsElement} */ (
-        el('details', 'details-section details-more')
-      );
-      const summary = el('summary', 'details-heading');
-      summary.append(
+      const more = el('section', 'details-section');
+      const heading = el('h3', 'details-heading');
+      heading.append(
         icon('list-ul'),
         el('span', '', t('details.otherHeaders', { count: others.length })),
       );
@@ -2059,13 +2135,14 @@ export function createSongDetailsView(
         row.append(el('dt', 'font-monospace', `#${key}`), el('dd', '', value));
         list.append(row);
       }
-      more.append(summary, list);
-      sections.push(more);
+      more.append(heading, list);
+      sections.push(collapsible('otherHeaders', more));
     }
 
     const notice = messageBlock();
     // Panneau MusicBrainz juste après « Informations » (les champs qu'il complète).
-    body.replaceChildren(...(notice ? [notice] : []), ...sections);
+    const deletion = deletePanel.render(song);
+    body.replaceChildren(...(notice ? [notice] : []), ...(deletion ? [deletion] : []), ...sections);
     // Nouveau message (réussite ou erreur d'une action) : on le montre, même si l'utilisateur
     // était en bas de la fenêtre, sur l'avertissement qu'il corrigeait.
     if (notice && message !== shownMessage) notice.scrollIntoView({ block: 'nearest' });
@@ -2143,6 +2220,8 @@ export function createSongDetailsView(
     editing = null;
     pendingValues = null;
     message = notice;
+    isDeleted = false;
+    deletePanel.close();
     videoPlan = null;
     audioPlan = null;
     audioConversion = null;

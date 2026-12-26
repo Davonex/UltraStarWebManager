@@ -675,6 +675,8 @@ const songDetails = createSongDetailsView(
     onBeforeApply: stopPlayback,
     getUltrastarStats: (songId) =>
       state.usdxStats?.available ? (state.usdxStats.songs[songId] ?? null) : undefined,
+    canDelete: () => state.role === 'admin',
+    onDeleted: loadCatalog,
     async onRenamed(songId) {
       await loadCatalog();
       return state.songs.find((s) => s.id === songId) ?? null;

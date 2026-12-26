@@ -133,6 +133,7 @@
     "REPLAYGAIN_NOT_MP3": "ReplayGain can only be written to MP3 files.",
     "FILE_LOCKED": "The file is used by another program or is read-only (player, UltraStar, synchronisation, antivirus…): nothing was changed. Close it and try again.",
     "INVALID_SETTINGS": "Invalid preferences.",
+    "FOLDER_DELETE_REFUSED": "This folder cannot be deleted: it is the root of the library or contains other song folders.",
     "FOLDER_CHANGED": "The folder changed since the simulation: the list was computed again, check it and try again.",
     "RENAME_CONFLICT": "Some names are invalid.",
     "PLAYLIST_EXISTS": "The file “{name}” already exists.",
@@ -940,6 +941,26 @@
     "detect": "Detect",
     "missingFile": "File not found (audio, video, cover, background…)",
     "duplicateHeader": "Duplicate header (#TITLE, #MP3…)"
+  },
+  "deletion": {
+    "open": "Delete…",
+    "title": "Delete this song?",
+    "scopeFolder": "The whole folder “{folder}”",
+    "scopeSong": "Only the song file “{file}”",
+    "scopeSongHint": "The other files of the folder (music, video, cover…) are kept.",
+    "files": {
+      "one": "{count} file ({size})",
+      "other": "{count} files ({size})"
+    },
+    "otherSongs": "This folder also contains other songs, which would be deleted too: {songs}",
+    "blocked": {
+      "LIBRARY_ROOT": "The whole folder cannot be deleted: it is the root of the library.",
+      "NESTED_SONGS": "The whole folder cannot be deleted: it contains other song folders."
+    },
+    "backupHint": "Nothing is lost: everything is kept in the backup folder, where you can take it back. The disk space is only freed once you empty that folder. Playlists are not changed.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "done": "Song deleted. Backup: {backup}"
   },
   "rename": {
     "open": "Rename to the naming rules",

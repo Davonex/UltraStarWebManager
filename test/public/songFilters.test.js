@@ -101,6 +101,12 @@ describe('normalizeText', () => {
     assert.equal(normalizeText('  Idées   NOIRES '), 'idees noires');
     assert.equal(normalizeText(null), '');
   });
+
+  it('unifie les variantes d’apostrophe', () => {
+    for (const variant of ['’', '‘', 'ʼ', '′', '´', '`']) {
+      assert.equal(normalizeText(`Can${variant}t`), "can't", variant);
+    }
+  });
 });
 
 describe('filterSongs', () => {
@@ -110,6 +116,14 @@ describe('filterSongs', () => {
       'Idées noires',
     ]);
     assert.deepEqual(titles(filterSongs(SONGS, criteria({ q: 'zen amir' }))), []);
+  });
+
+  it('recherche sans distinguer apostrophe droite et typographique', () => {
+    const typographic = { ...SONGS[0], artist: 'Macklemore', title: 'Can’t Hold Us' };
+    const straight = { ...SONGS[0], artist: 'Queen', title: "Don't Stop Me Now" };
+    const songs = [typographic, straight];
+    assert.deepEqual(titles(filterSongs(songs, criteria({ q: "can't more" }))), ['Can’t Hold Us']);
+    assert.deepEqual(titles(filterSongs(songs, criteria({ q: 'don’t' }))), ["Don't Stop Me Now"]);
   });
 
   it('plusieurs valeurs d’une facette : OU', () => {

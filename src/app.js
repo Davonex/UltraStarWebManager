@@ -25,6 +25,7 @@ import { createPlaylists } from './services/playlistService.js';
 import { createRenamer } from './services/renameService.js';
 import { createReplayGainTool } from './services/replayGainService.js';
 import { createSettings } from './services/settingsService.js';
+import { createSongDeleter } from './services/songDeleteService.js';
 import { createSongEditor } from './services/songEditService.js';
 import { createUsdx } from './services/usdxService.js';
 import { createVideoConverter } from './services/videoConvertService.js';
@@ -101,6 +102,7 @@ export function createApp(config, deps) {
     backupDir: config.backupDir,
     getNaming: () => settings.get().naming,
   });
+  const deleter = createSongDeleter({ catalog: deps.catalog, backupDir: config.backupDir });
   // Fusion des .txt instrumentaux dans la version normale (#INSTRUMENTAL)
   const instrumentals = createInstrumentalMerger({
     catalog: deps.catalog,
@@ -148,6 +150,7 @@ export function createApp(config, deps) {
       replayGain,
       settings,
       renamer,
+      deleter,
       instrumentals,
       audio,
       usdx,

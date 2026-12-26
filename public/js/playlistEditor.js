@@ -17,6 +17,7 @@
  */
 import { ApiError, getPlaylistEntries, savePlaylistEntries } from './api.js';
 import { t } from './i18n.js';
+import { normalizeText } from './songFilters.js';
 
 /** @typedef {import('./api.js').Song} Song */
 /** @typedef {import('./api.js').PlaylistEditorEntry} PlaylistEditorEntry */
@@ -194,14 +195,14 @@ export function createPlaylistEditor({ modal, getSongs, onClosed }) {
 
   /** Lignes visibles selon le filtre et la recherche, avec leur position réelle. */
   function visible() {
-    const query = looseKey(searchInput.value);
+    const query = normalizeText(searchInput.value);
     const onlyProblems = filterSelect.value === 'problems';
     return state.entries
       .map((entry, index) => ({ entry, index }))
       .filter(
         ({ entry }) =>
           (!onlyProblems || entry.status !== 'ok') &&
-          (!query || looseKey(label(entry)).includes(query)),
+          (!query || normalizeText(label(entry)).includes(query)),
       );
   }
 

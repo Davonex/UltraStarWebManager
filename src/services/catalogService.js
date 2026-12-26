@@ -764,6 +764,16 @@ export function createCatalog({
     },
 
     /**
+     * Retire du catalogue les chansons d'un dossier supprimé (sans accès disque).
+     * @param {string} folder  Dossier relatif, séparateur « / ».
+     */
+    removeFolder(folder) {
+      songs = songs.filter((s) => s.folder !== folder);
+      songsById = new Map(songs.map((song) => [song.id, song]));
+      status = { ...status, count: songs.length };
+    },
+
+    /**
      * Dossier absolu d'une chanson, garanti à l'intérieur de SONG_DIR (sinon null).
      * @param {Song} song
      * @returns {string | null}
