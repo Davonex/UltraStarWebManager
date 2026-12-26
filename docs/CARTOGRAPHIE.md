@@ -11,70 +11,72 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 | Verbe | URL | Accès | Contrôleur | Ligne |
 | --- | --- | --- | --- | --- |
-| GET | `/api/health` | public | `getHealth` | 97 |
-| GET | `/api/auth/me` | public | `session.me` | 98 |
-| POST | `/api/auth/login` | public | `session.login` | 99 |
-| POST | `/api/auth/logout` | public | `session.logout` | 100 |
-| GET | `/api/songs` | read | `songs.listSongs` | 103 |
-| GET | `/api/songs/:id` | read | `songs.getSong` | 104 |
-| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 105 |
-| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 106 |
-| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 107 |
-| GET | `/api/songs/:id/instrumental` | read | `songs.getInstrumental` | 108 |
-| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 109 |
-| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 110 |
-| GET | `/api/facet-images` | read | `images.listImages` | 111 |
-| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 112 |
-| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 113 |
-| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 114 |
-| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 115 |
-| GET | `/api/settings` | read | `preferences.get` | 116 |
-| GET | `/api/network/addresses` | read | `networkCtl.getAddresses` | 118 |
-| POST | `/api/catalog/rescan` | write | `songs.rescan` | 122 |
-| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 123 |
-| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 124 |
-| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 125 |
-| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 126 |
-| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 127 |
-| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 129 |
-| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 130 |
-| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 133 |
-| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 134 |
-| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 136 |
-| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 137 |
-| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 138 |
-| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 139 |
-| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 140 |
-| POST | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.create` | 142 |
-| GET | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.getJob` | 143 |
-| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 144 |
-| POST | `/api/songs/:id/rename` | write | `renames.rename` | 145 |
-| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 146 |
-| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 148 |
-| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 150 |
-| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 151 |
-| GET | `/api/songs/:id/discogs` | write | `dg.search` | 152 |
-| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 153 |
-| GET | `/api/cover-preview` | write | `coverCtl.preview` | 155 |
-| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 156 |
-| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 159 |
-| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 160 |
-| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 161 |
-| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 162 |
-| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 163 |
-| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 164 |
-| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 165 |
-| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 166 |
-| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 167 |
-| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 168 |
-| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 169 |
-| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 170 |
-| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 171 |
-| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 172 |
-| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 173 |
-| PUT | `/api/settings` | admin | `preferences.update` | 176 |
-| POST | `/api/songs/:id/delete` | admin | `deletion.remove` | 178 |
-| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 180 |
+| GET | `/api/health` | public | `getHealth` | 101 |
+| GET | `/api/auth/me` | public | `session.me` | 102 |
+| POST | `/api/auth/login` | public | `session.login` | 103 |
+| POST | `/api/auth/logout` | public | `session.logout` | 104 |
+| GET | `/api/songs` | read | `songs.listSongs` | 107 |
+| GET | `/api/songs/:id` | read | `songs.getSong` | 108 |
+| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 109 |
+| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 110 |
+| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 111 |
+| GET | `/api/songs/:id/instrumental` | read | `songs.getInstrumental` | 112 |
+| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 113 |
+| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 114 |
+| GET | `/api/facet-images` | read | `images.listImages` | 115 |
+| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 116 |
+| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 117 |
+| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 118 |
+| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 119 |
+| GET | `/api/settings` | read | `preferences.get` | 120 |
+| GET | `/api/network/addresses` | read | `networkCtl.getAddresses` | 122 |
+| POST | `/api/catalog/rescan` | write | `songs.rescan` | 126 |
+| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 127 |
+| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 128 |
+| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 129 |
+| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 130 |
+| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 131 |
+| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 133 |
+| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 134 |
+| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 137 |
+| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 138 |
+| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 140 |
+| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 141 |
+| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 142 |
+| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 143 |
+| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 144 |
+| POST | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.create` | 146 |
+| GET | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.getJob` | 147 |
+| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 148 |
+| POST | `/api/songs/:id/rename` | write | `renames.rename` | 149 |
+| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 150 |
+| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 152 |
+| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 154 |
+| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 155 |
+| GET | `/api/songs/:id/discogs` | write | `dg.search` | 156 |
+| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 157 |
+| GET | `/api/cover-preview` | write | `coverCtl.preview` | 159 |
+| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 160 |
+| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 163 |
+| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 164 |
+| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 165 |
+| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 166 |
+| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 167 |
+| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 168 |
+| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 169 |
+| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 170 |
+| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 171 |
+| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 172 |
+| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 173 |
+| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 174 |
+| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 175 |
+| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 176 |
+| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 177 |
+| PUT | `/api/settings` | admin | `preferences.update` | 180 |
+| POST | `/api/songs/:id/delete` | admin | `deletion.remove` | 182 |
+| GET | `/api/backups` | admin | `backupsCtl.getReport` | 184 |
+| POST | `/api/backups/clean` | admin | `backupsCtl.clean` | 185 |
+| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 187 |
 
 ## src
 
@@ -82,8 +84,8 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 Construction de l'application Express (sans démarrer le serveur, pour pouvoir la tester).
 
-- **createApp()** :63
-- errorHandler() :197 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
+- **createApp()** :64
+- errorHandler() :208 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
 
 ### [src/config/index.js](../src/config/index.js)
 
@@ -116,6 +118,21 @@ Connexion / déconnexion par clé d'accès.
     - login() :72 — POST /api/auth/login — `{ key }` → cookie de session.
     - logout() :86 — POST /api/auth/logout — supprime le cookie de session.
     - loginLink() :97 — GET /login?key=… — lien de connexion à ouvrir une fois (ex.
+
+### [src/controllers/backupsController.js](../src/controllers/backupsController.js)
+
+Évaluation et nettoyage des sauvegardes (niveau admin).
+
+- MAX_ITEMS :10 — Nombre maximal d'éléments effacés par requête.
+- MAX_AGE_DAYS :12 — Bornes des règles : un siècle, mille versions.
+- MAX_VERSIONS :13
+- INVALID_REQUEST :15
+- isCount() :23
+- isValidRules() :27
+- isValidItems() :39
+- **createBackupsController()** :54
+    - getReport() :61 — GET /api/backups → `{ data: BackupReport }`.
+    - clean() :72 — POST /api/backups/clean - `{ dryRun: true, rules }` → `{ data: { items, kept } }` (rien n'est effacé) ; - `{ …
 
 ### [src/controllers/bulkController.js](../src/controllers/bulkController.js)
 
@@ -348,6 +365,28 @@ En-têtes de sécurité ajoutés à toutes les réponses.
 - **CONTENT_SECURITY_POLICY** :12 — Politique de contenu : seuls les fichiers de ce serveur peuvent être chargés et exécutés (pas de script en li…
 - HEADERS :26
 - **securityHeaders()** :41
+
+### [src/parsers/backupFiles.js](../src/parsers/backupFiles.js)
+
+Sauvegardes de l'outil : reconnaître un fichier d'après son chemin, et choisir celles qu'une règle de nettoya…
+
+- **BACKUP_FILE_KINDS** :38 — Types, dans l'ordre d'affichage.
+- DELETED_DIR :42
+- PLAYLISTS_DIR :43
+- MS_PER_DAY :44
+- OTHER_VIDEO_EXTENSIONS :47 — Vidéos qu'un `.txt` peut citer et que l'outil convertit, en plus des formats lisibles.
+- KIND_BY_EXTENSION :63 — Extension → type.
+- STAMP :74 — Horodatage de `fileTimestamp()` : « 2026-11-21T10-30-00-123Z ».
+- STAMPED_FILE :75
+- STAMPED_FOLDER :76
+- RENAME_JOURNAL :77
+- stampDate() :84 — Date d'un horodatage reconnu, ou null si elle n'existe pas (mois 13…).
+- parseDeletedFolder() :94 — Dossier d'une chanson supprimée : premier dossier daté sous `deleted/`.
+- **parseBackupPath()** :115 — Reconnaît une sauvegarde de l'outil.
+- **isRenameJournal()** :139 — Journal de renommage (`renameService.js`) : sert à annuler, toujours conservé.
+- **versionKey()** :147 — Clé commune à toutes les versions d'un même fichier (Windows : casse ignorée).
+- **addTo()** :153
+- **selectBackups()** :168 — Applique la règle de nettoyage.
 
 ### [src/parsers/coverImage.js](../src/parsers/coverImage.js)
 
@@ -692,7 +731,7 @@ Types d'avertissement réglables dans les préférences (« Avertissements ») :
 
 Routes de l'API.
 
-- **createApiRouter()** :53
+- **createApiRouter()** :55
 
 ### [src/server.js](../src/server.js)
 
@@ -737,6 +776,33 @@ Authentification par clé d'accès et sessions signées.
     - isBlocked() :118 — Indique si une adresse est bloquée après trop d'échecs.
     - recordFailure() :129
     - clearFailures() :139
+
+### [src/services/backupCleanService.js](../src/services/backupCleanService.js)
+
+Évaluation et nettoyage du dossier de sauvegardes (niveau admin).
+
+- DISK_CONCURRENCY :73 — Lectures simultanées sur le disque.
+- skip() :76
+- codeOf() :79
+- isDirectory() :82
+- fingerprint() :92 — Empreinte du contenu d'une sauvegarde (détecte tout changement depuis la simulation).
+- **createBackupCleaner()** :109
+  - realDir() :121 — Chemin réel (liens résolus), ou chemin absolu si le dossier n'existe pas.
+  - findOverlap() :129 — Dossier protégé que `BACKUP_DIR` recouvre.
+  - safeRoot() :147 — Dossier de sauvegardes, ou erreur s'il est mal placé.
+  - listFiles() :162 — Fichiers d'un dossier, sous-dossiers compris, sans suivre les liens.
+  - hasOriginal() :184 — L'original est-il encore à sa place ? Un doute (disque injoignable…) compte comme « non ».
+  - findUndoBackups() :196 — Sauvegardes que les journaux de renommage non annulés utiliseraient.
+  - classify() :215 — Répartit les fichiers : sauvegardes reconnues (dossiers supprimés regroupés) et inconnus.
+  - scan() :241
+  - isLastCopyNow() :272 — Seule copie restante au moment d'effacer : original absent, aucune version plus récente.
+  - resolveItem() :288 — Reconnaît l'élément demandé et vérifie qu'aucun lien n'est sur son chemin.
+  - removeEmptyFolders() :311 — Retire un dossier et ses parents s'ils sont vides (jamais la racine des sauvegardes).
+  - removeItem() :326
+    - report() :371 — Évaluation : nombre, place et répartition.
+    - preview() :404 — Simulation : ce que la règle effacerait, et ce qu'elle conserve.
+    - apply() :415 — Efface définitivement les éléments demandés, s'ils n'ont pas changé depuis la simulation.
+      - dateOf() :418 — La plus récente en dernier : tant qu'elle est là, les autres ne sont pas « seule copie ».
 
 ### [src/services/catalogService.js](../src/services/catalogService.js)
 
@@ -861,6 +927,7 @@ Appel de ffmpeg / ffprobe, programmes externes (pas une dépendance npm).
 - **renameWithRetry()** :85 — Renomme un fichier ou un dossier, en réessayant quelques fois s'il est verrouillé (antivirus, synchronisation…
 - **replaceFile()** :121 — Remplace `target` par `source` (même dossier).
 - **deleteFileWithBackup()** :160 — Efface un fichier de la bibliothèque après l'avoir copié dans le dossier de sauvegardes (même emplacement que…
+- **removeWithRetry()** :172 — Efface un fichier, en réessayant quelques fois s'il est verrouillé.
 
 ### [src/services/instrumentalCreateService.js](../src/services/instrumentalCreateService.js)
 
@@ -1253,15 +1320,18 @@ Accès à l'API du serveur.
 - **undoRename()** :983 — Annule un renommage.
 - **previewSongDelete()** :1000 — Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
 - **deleteSong()** :1010 — Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
-- **rescanCatalog()** :1017 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
-- **videoUrl()** :1024 — URL du fichier vidéo d'une chanson.
-- **backgroundUrl()** :1035 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
-- **audioUrl()** :1045 — URL du fichier audio d'une chanson.
-- **instrumentalUrl()** :1054 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
-- **coverPreviewUrl()** :1063 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :1073 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :1086 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :1094 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **getBackupReport()** :1056 — Évaluation des sauvegardes (niveau admin).
+- **previewBackupCleanup()** :1064 — Simulation du nettoyage (niveau admin) : rien n'est effacé.
+- **cleanBackups()** :1071 — Efface définitivement des sauvegardes vues dans la simulation (niveau admin).
+- **rescanCatalog()** :1080 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
+- **videoUrl()** :1087 — URL du fichier vidéo d'une chanson.
+- **backgroundUrl()** :1098 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+- **audioUrl()** :1108 — URL du fichier audio d'une chanson.
+- **instrumentalUrl()** :1117 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
+- **coverPreviewUrl()** :1126 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :1136 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :1149 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :1157 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1272,6 +1342,52 @@ Connexion par clé d'accès : badge du rôle dans la barre, bouton de déconnexi
   - render() :47
     - setState() :103
     - showLogin() :112 — Affiche la fenêtre de connexion (avec éventuellement un message d'erreur).
+
+### [public/js/backupsCore.js](../public/js/backupsCore.js)
+
+Logique pure du nettoyage des sauvegardes (sans DOM, testée dans test/public/).
+
+- UNITS :19 — Unités, de la plus grande à la plus petite (préfixes décimaux, comme les tailles affichées ailleurs).
+- MIN_KILOBYTES :25 — Plus petite taille affichée (ko) : un fichier non vide n'est jamais « 0 ».
+- **formatSize()** :32 — Taille lisible, dans la langue de l'interface (« 18,4 Go »).
+- groupOf() :45
+- **groupBackups()** :57 — Réunit les sauvegardes par chanson, les groupes les plus lourds d'abord.
+- **summarizeSelection()** :79 — Bilan de ce qui est coché.
+- **deletionOrder()** :96 — Ordre d'effacement : la plus récente en dernier.
+
+### [public/js/backupsView.js](../public/js/backupsView.js)
+
+Fenêtre « Nettoyer les sauvegardes » (niveau admin) : 1.
+
+- GROUPS_PER_PAGE :24 — Chansons affichées à la fois (la sélection porte toujours sur toute la liste).
+- codeOf() :27
+- sizeText() :30
+- dateText() :33
+- el() :42
+- alertBox() :50
+- **createBackupsView()** :53
+  - part() :55
+  - defaultRules() :78
+  - isBusy() :119
+  - clearSimulation() :122 — Oublie la simulation : la règle ou le contenu du dossier a changé.
+  - renderReport() :128 — Évaluation : totaux, dates et mises en garde.
+  - renderKinds() :178 — Tableau des types : case à cocher, nombre et place.
+  - itemRow() :207
+  - groupName() :239
+  - groupRow() :245
+  - renderGroups() :277
+  - renderKept() :286 — Ce que la règle conserve, et pourquoi.
+  - statusText() :302
+  - renderErrors() :325 — Éléments non effacés, avec la raison.
+  - renderActions() :335 — Boutons, sélection et confirmation (sans redessiner la liste).
+  - isKindSelected() :361
+  - render() :363
+  - toggle() :380
+  - onRulesChange() :389
+  - loadReport() :396 — Relit l'évaluation.
+  - simulate() :408
+  - apply() :435
+    - refresh() :511 — Retraduit la fenêtre ouverte après un changement de langue.
 
 ### [public/js/bulkAudioTool.js](../public/js/bulkAudioTool.js)
 
@@ -1786,68 +1902,68 @@ Fenêtre « Paroles » : toutes les phrases de la chanson, et pendant la lecture
 
 Point d'entrée du navigateur : assemble i18n, état du serveur, filtres et grille.
 
-- byId() :67
-- ROLE_ORDER :87 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
-- renderPlayerBar() :93 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
-  - onChange() :105
-  - onChange() :121
-  - onToggle() :132
-  - onExit() :136
-- stopPlayback() :145 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
-- previewSong() :154 — Aperçu d'une chanson (vignette, fiche).
-  - onToggle() :160
-  - onModeToggle() :167
-  - onFullscreen() :170
-  - onToggleVideo() :177
-  - onPreview() :190
-  - onInfo() :194
-  - onPlaylists() :198
-  - onSort() :203 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
-- setupViewToggle() :213 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
-  - show() :216
-  - onChanged() :251
-  - onCreated() :256
-    - onChange() :265
-    - onCreate() :281
-    - getOptionAlert() :292 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
-    - onOptionAlert() :298
-- hasWriteAccess() :310 — Niveau écriture (ou admin) ?
-- allPlaylistAction() :327
-    - run() :350
-- errorCodeOf() :391 — Code d'erreur traduisible d'une exception.
-- renderStatus() :396 — Affiche l'état du serveur dans la langue courante.
-- syncUrl() :413 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
-- applyFilters() :419 — Filtre, trie et affiche les chansons.
-- checkServer() :448
-- loadCatalog() :459
-- loadUltrastar() :485 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
-  - lineKey() :502
-- logAndNull() :526
-- loadPlaylists() :535 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
-- linkSongsToPlaylists() :551 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
-- renderPlaylistAlert() :566 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
-- playlistProblems() :584 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
-- renderMenuAlert() :589 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
-    - onChanged() :601
-    - onCreated() :606
-- playlistCovers() :618 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
-- imageUrlFor() :633 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
-- imageKey() :643 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
-    - onSongUpdated() :658
-    - onRenamed() :680
-  - onCreated() :692
-  - onStart() :707
-  - onSongUpdated() :720
-  - onClosed() :734
-- suggestionsFor() :744 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
-    - getSongLabel() :790
-    - onOpenSong() :794
-  - onOpenSong() :816
-  - onEdit() :821
-  - onClosed() :840
-  - onOpenSong() :851
-- loadFacetImages() :900 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
-- init() :911
+- byId() :68
+- ROLE_ORDER :88 — Niveaux d'accès, du plus faible au plus fort (comme côté serveur).
+- renderPlayerBar() :94 — Met à jour la barre de lecture (avec l'état du bouton vidéo).
+  - onChange() :106
+  - onChange() :122
+  - onToggle() :133
+  - onExit() :137
+- stopPlayback() :146 — Arrête ce qui joue : le Juke box s'il tourne, sinon l'aperçu en cours.
+- previewSong() :155 — Aperçu d'une chanson (vignette, fiche).
+  - onToggle() :161
+  - onModeToggle() :168
+  - onFullscreen() :171
+  - onToggleVideo() :178
+  - onPreview() :191
+  - onInfo() :195
+  - onPlaylists() :199
+  - onSort() :204 — En-têtes du tableau : même effet que le menu Tri (critère sort, URL, menu à jour).
+- setupViewToggle() :214 — Bouton Vignettes / Tableau : applique le mode mémorisé, puis l'enregistre à chaque clic.
+  - show() :217
+  - onChanged() :252
+  - onCreated() :257
+    - onChange() :266
+    - onCreate() :282
+    - getOptionAlert() :293 — Playlist avec des lignes à réparer : petit bouton sur sa tuile (niveau écriture).
+    - onOptionAlert() :299
+- hasWriteAccess() :311 — Niveau écriture (ou admin) ?
+- allPlaylistAction() :328
+    - run() :351
+- errorCodeOf() :392 — Code d'erreur traduisible d'une exception.
+- renderStatus() :397 — Affiche l'état du serveur dans la langue courante.
+- syncUrl() :414 — Garde les critères dans l'URL : un rechargement ou un favori conserve les filtres.
+- applyFilters() :420 — Filtre, trie et affiche les chansons.
+- checkServer() :449
+- loadCatalog() :460
+- loadUltrastar() :486 — Lit Ultrastar.db et Error.log (ULTRASTAR_DIR) : chaque chanson reçoit son nombre de passages et son meilleur …
+  - lineKey() :503
+- logAndNull() :527
+- loadPlaylists() :536 — Charge les playlists et indique à chaque chanson celles qui la contiennent (facette « Playlists »).
+- linkSongsToPlaylists() :552 — Indique à chaque chanson les playlists qui la contiennent (facette « Playlists »).
+- renderPlaylistAlert() :567 — Pastille « outils n » à côté du filtre Playlists : lignes de playlist sans chanson (niveau écriture) ; un cli…
+- playlistProblems() :585 — Lignes d'une playlist à réparer (introuvables ou d'écriture différente).
+- renderMenuAlert() :590 — Point rouge sur le menu : serveur injoignable, ou playlists à réparer (écriture).
+    - onChanged() :602
+    - onCreated() :607
+- playlistCovers() :619 — Pochettes de la mosaïque d'une playlist (ses premières chansons avec pochette).
+- imageUrlFor() :634 — URL de l'image d'une valeur de facette, si UltraStar en fournit une.
+- imageKey() :644 — Clé de comparaison des images : sans casse ni accents, « _ » = espace (« Love Song », « LOVE_SONG » et « love…
+    - onSongUpdated() :659
+    - onRenamed() :681
+  - onCreated() :693
+  - onStart() :708
+  - onSongUpdated() :721
+  - onClosed() :735
+- suggestionsFor() :745 — Valeurs existantes dans la bibliothèque, proposées lors d'une modification.
+    - getSongLabel() :791
+    - onOpenSong() :795
+  - onOpenSong() :817
+  - onEdit() :822
+  - onClosed() :841
+  - onOpenSong() :852
+- loadFacetImages() :903 — Charge la liste des images de catégories (facultatif : sans elle, tuiles avec initiales).
+- init() :914
 
 ### [public/js/musicBrainzPanel.js](../public/js/musicBrainzPanel.js)
 

@@ -1010,6 +1010,69 @@ export const previewSongDelete = (id) =>
 export const deleteSong = (id, scope, expected) =>
   postJson(`/songs/${encodeURIComponent(id)}/delete`, { scope, expected });
 
+/** @typedef {'txt' | 'playlists' | 'audio' | 'video' | 'image' | 'deleted'} BackupKind */
+/** @typedef {{ count: number, size: number }} BackupTally */
+
+/**
+ * @typedef {object} BackupReport  Évaluation du dossier de sauvegardes.
+ * @property {string | null} blocked  Dossier que les sauvegardes recouvrent : nettoyage refusé.
+ * @property {boolean} isLibraryMissing
+ * @property {number} count
+ * @property {number} size
+ * @property {number | null} oldest
+ * @property {number | null} newest
+ * @property {({ kind: BackupKind } & BackupTally)[]} kinds
+ * @property {BackupTally} lastCopies
+ * @property {BackupTally} unknown  Fichiers étrangers à l'outil (jamais effacés).
+ */
+
+/**
+ * @typedef {object} BackupItem  Sauvegarde que la règle effacerait.
+ * @property {string} path
+ * @property {BackupKind} kind
+ * @property {string} original  Fichier ou dossier d'origine, relatif à la bibliothèque.
+ * @property {number} date
+ * @property {number} size
+ * @property {number} files     Nombre de fichiers (dossier d'une chanson supprimée).
+ * @property {boolean} isLastCopy
+ * @property {boolean} isUsedByUndo
+ * @property {string} expected
+ */
+
+/** @typedef {{ recent: BackupTally, versions: BackupTally, lastCopies: BackupTally }} BackupsKept */
+
+/**
+ * @typedef {object} BackupCleanResult
+ * @property {string} path
+ * @property {'deleted' | 'skipped' | 'error'} status
+ * @property {string} [code]
+ * @property {number} freed
+ */
+
+/**
+ * Évaluation des sauvegardes (niveau admin).
+ * @returns {Promise<{ data: BackupReport }>}
+ */
+export const getBackupReport = () => getJson('/backups');
+
+/**
+ * Simulation du nettoyage (niveau admin) : rien n'est effacé.
+ * @param {{ minAgeDays: number, keepVersions: number, kinds: BackupKind[],
+ *   includeLastCopies: boolean }} rules
+ * @returns {Promise<{ data: { items: BackupItem[], kept: BackupsKept } }>}
+ */
+export const previewBackupCleanup = (rules) => postJson('/backups/clean', { dryRun: true, rules });
+
+/**
+ * Efface définitivement des sauvegardes vues dans la simulation (niveau admin).
+ * @param {BackupItem[]} items
+ * @returns {Promise<{ data: { results: BackupCleanResult[] } }>}
+ */
+export const cleanBackups = (items) =>
+  postJson('/backups/clean', {
+    items: items.map(({ path, expected, isLastCopy }) => ({ path, expected, isLastCopy })),
+  });
+
 /**
  * Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
  * @returns {Promise<{ data: { count: number, durationMs: number, skipped: number, errors: number } }>}

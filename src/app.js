@@ -15,6 +15,7 @@ import { securityHeaders } from './middlewares/securityHeaders.js';
 import { createApiRouter } from './routes/api.js';
 import { createAudioConverter } from './services/audioConvertService.js';
 import { createAuth } from './services/authService.js';
+import { createBackupCleaner } from './services/backupCleanService.js';
 import { createCovers } from './services/coverService.js';
 import { createDiscogs } from './services/discogsService.js';
 import { createFfmpeg } from './services/ffmpegService.js';
@@ -106,6 +107,15 @@ export function createApp(config, deps) {
     getNaming: () => settings.get().naming,
   });
   const deleter = createSongDeleter({ catalog: deps.catalog, backupDir: config.backupDir });
+  // Évaluation et nettoyage des sauvegardes (jamais dans les dossiers de l'utilisateur)
+  const backups = createBackupCleaner({
+    backupDir: config.backupDir,
+    songDir: config.songDir,
+    playlistDir: config.playlistDir,
+    usdxPlaylistDir: config.usdxPlaylistDir,
+    categoryCoversDir: config.categoryCoversDir,
+    ultrastarDir: config.ultrastarDir,
+  });
   // Fusion des .txt instrumentaux dans la version normale (#INSTRUMENTAL)
   const instrumentals = createInstrumentalMerger({
     catalog: deps.catalog,
@@ -162,6 +172,7 @@ export function createApp(config, deps) {
       settings,
       renamer,
       deleter,
+      backups,
       instrumentals,
       instrumentalCreator,
       audio,

@@ -10,6 +10,7 @@
 import { Router } from 'express';
 import { createAudioController } from '../controllers/audioController.js';
 import { createAuthController } from '../controllers/authController.js';
+import { createBackupsController } from '../controllers/backupsController.js';
 import { createBulkController } from '../controllers/bulkController.js';
 import { createCoverController } from '../controllers/coverController.js';
 import { createDiscogsController } from '../controllers/discogsController.js';
@@ -43,6 +44,7 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {import('../services/settingsService.js').SettingsStore} deps.settings
  * @param {import('../services/renameService.js').Renamer} deps.renamer
  * @param {import('../services/songDeleteService.js').SongDeleter} deps.deleter
+ * @param {import('../services/backupCleanService.js').BackupCleaner} deps.backups
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} deps.instrumentals
  * @param {import('../services/instrumentalCreateService.js').InstrumentalCreator} deps.instrumentalCreator
  * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
@@ -64,6 +66,7 @@ export function createApiRouter({
   settings,
   renamer,
   deleter,
+  backups,
   instrumentals,
   instrumentalCreator,
   audio,
@@ -86,6 +89,7 @@ export function createApiRouter({
   const preferences = createSettingsController(catalog, settings);
   const renames = createRenameController(catalog, renamer);
   const deletion = createSongDeleteController(catalog, deleter);
+  const backupsCtl = createBackupsController(backups);
   const audioCtl = createAudioController(catalog, audio);
   const usdxCtl = createUsdxController(usdx);
   const instrumentalCtl = createInstrumentalController(catalog, instrumentals, instrumentalCreator);
@@ -176,6 +180,9 @@ export function createApiRouter({
   router.put('/settings', requireRole('admin'), preferences.update);
   // Suppression d'une chanson ou de son dossier (déplacés dans les sauvegardes)
   router.post('/songs/:id/delete', requireRole('admin'), deletion.remove);
+  // Sauvegardes : évaluation, puis nettoyage (simulation, puis effacement définitif)
+  router.get('/backups', requireRole('admin'), backupsCtl.getReport);
+  router.post('/backups/clean', requireRole('admin'), backupsCtl.clean);
   // Fusion des .txt instrumentaux : un .txt est effacé (après sauvegarde)
   router.post('/bulk/merge-instrumental', requireRole('admin'), instrumentalCtl.merge);
 
