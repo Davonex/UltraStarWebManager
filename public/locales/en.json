@@ -25,6 +25,7 @@
     "allUpToDate": "Already up to date",
     "toggle": "Filters",
     "search": "Search artist or title…",
+    "artist": "Artist",
     "decade": "Decade",
     "decadeLabel": "{decade}s",
     "genre": "Genre",

@@ -19,7 +19,7 @@ no build step).
   year, icons, actions), sorted by clicking the column headers; the choice is remembered.
 - **Fast filters** (in the browser): search by artist/title (accents and
   apostrophe style, `'` or `’`, are ignored), then
-  multiple-choice **Language, Decade, Genre, Edition, Tags** windows with song counts and
+  multiple-choice **Artist, Language, Decade, Genre, Edition, Tags** windows with song counts and
   UltraStar category images, plus **Duets**, **Instrumental** (songs with an `#INSTRUMENTAL` track),
   **Difficulty** (Easy / Medium / Hard: thirds of your library by singing difficulty) and
   **Warnings** (by type) filters. Filters are kept in the URL.
@@ -179,6 +179,9 @@ The search field sits in the middle.
 
 **Filters** — The chips open a window of tiles (tap to select several values). Several values of
 the same chip are combined with OR, different chips with AND: _French OR English, AND 1990s_.
+The **Artist** window lists the artists alphabetically, with a search box for long lists; spellings
+that differ only by case, accents or spaces count as one artist (a duet such as _A & B_ stays a
+separate one).
 **Duets**, **Instrumental** and **Warnings** are on/off toggles; **Reset** clears everything but
 the sort. Next to the sort menu: the **Thumbnails | Table** switch, the **Videos** switch, the
 **Juke box** button and the **Refresh** button (write access).

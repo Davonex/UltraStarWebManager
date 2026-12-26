@@ -14,11 +14,12 @@
 
 /** @typedef {'artist' | 'title' | 'year-desc' | 'year-asc' | 'added' | 'recent' | 'played'} SortKey */
 
-/** @typedef {'language' | 'decade' | 'genre' | 'edition' | 'tag' | 'playlist' | 'difficulty' | 'warning'} FacetKey */
+/** @typedef {'artist' | 'language' | 'decade' | 'genre' | 'edition' | 'tag' | 'playlist' | 'difficulty' | 'warning'} FacetKey */
 
 /**
  * @typedef {object} FilterCriteria
  * @property {string} q            Recherche libre (artiste ou titre).
+ * @property {string[]} artist     Noms complets (#ARTIST), sans découpage des duos.
  * @property {string[]} language
  * @property {string[]} decade     « 1990 »…
  * @property {string[]} genre
@@ -42,6 +43,7 @@
 /** Facettes dans l'ordre d'affichage. */
 /** @type {readonly FacetKey[]} */
 export const FACET_KEYS = Object.freeze([
+  'artist',
   'language',
   'decade',
   'genre',
@@ -67,6 +69,7 @@ export const SORT_KEYS = Object.freeze([
 export function defaultCriteria() {
   return {
     q: '',
+    artist: [],
     language: [],
     decade: [],
     genre: [],
@@ -86,7 +89,7 @@ const NUMERIC_FACETS = new Set(['decade']);
 /** Niveaux de difficulté, dans l'ordre d'affichage (du plus facile au plus difficile). */
 const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
 /** Facettes triées par ordre alphabétique (trop de valeurs pour un tri par popularité). */
-const ALPHABETICAL_FACETS = new Set(['edition', 'playlist']);
+const ALPHABETICAL_FACETS = new Set(['artist', 'edition', 'playlist']);
 
 /** Variantes d'apostrophe rencontrées dans les fichiers : ` ´ ‘ ’ ‛ ʹ ʼ ′ */
 const APOSTROPHES = /[\u0060\u00B4\u2018\u2019\u201B\u02B9\u02BC\u2032]/g;
@@ -163,6 +166,8 @@ function warningTypes(song) {
  */
 export function facetValues(song, key) {
   switch (key) {
+    case 'artist':
+      return song.artist ? [song.artist] : [];
     case 'language':
       return song.languages;
     case 'genre':
@@ -344,6 +349,7 @@ export function criteriaFromParams(params) {
   ];
 
   criteria.q = params.get('q') ?? '';
+  criteria.artist = list('artist');
   criteria.language = list('language');
   criteria.decade = list('decade').filter((v) => /^\d{4}$/.test(v));
   criteria.genre = list('genre');

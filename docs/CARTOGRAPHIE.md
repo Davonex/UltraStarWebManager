@@ -1546,28 +1546,28 @@ Comparaison des exemplaires d'une chanson en double : laquelle garder ? Fonction
 
 ### [public/js/filtersView.js](../public/js/filtersView.js)
 
-Barre de filtres compacte (adaptée au mobile) : - une recherche, puis une « pastille » par facette (Langue, D…
+Barre de filtres compacte (adaptée au mobile) : - une recherche, puis une « pastille » par facette (Artiste, …
 
 - ICONS :16
 - SEARCH_DEBOUNCE_MS :19 — Délai avant de filtrer pendant la frappe (ms).
 - SEARCH_THRESHOLD :21 — Au-delà de ce nombre de valeurs, une recherche est proposée dans la fenêtre.
 - FACET_LABEL_KEYS :28 — Clé de traduction du titre de chaque facette.
-- IMAGE_FACETS :40 — Facettes dont les tuiles ont une vignette (image ou initiales).
-- SHORT_WORD_LENGTH :42 — Un mot court s'affiche en entier dans la vignette (« OTHER »), sinon ses initiales.
-- **placeholderText()** :50 — Texte de remplacement d'une vignette sans image : « Breton » → « BR », « Other » → « OTHER », « Alain Souchon…
-- valueLabel() :69 — Libellé affiché pour une valeur de facette.
-- warningLabel() :80 — Libellé d'un type d'avertissement (« MISSING_HEADER:YEAR » → « En-tête #YEAR manquant »).
-- **createFiltersView()** :118
-  - emit() :168
-  - renderChips() :203
-  - createOption() :251
-  - warningIconElement() :296
-  - createThumbnail() :313 — Vignette d'une tuile : image d'UltraStar, ou initiales si elle n'existe pas.
-  - renderModal() :348
-    - update() :436 — Met à jour l'affichage (pastilles, fenêtre ouverte) après un changement de critères.
-    - isOpen() :444 — Indique si la fenêtre de choix est ouverte.
-    - open() :452 — Ouvre la fenêtre de choix d'une facette (retour après une autre fenêtre).
-    - refresh() :460 — Re-rendu de la fenêtre ouverte (état d'une action changé ailleurs).
+- IMAGE_FACETS :41 — Facettes dont les tuiles ont une vignette (image ou initiales).
+- SHORT_WORD_LENGTH :43 — Un mot court s'affiche en entier dans la vignette (« OTHER »), sinon ses initiales.
+- **placeholderText()** :51 — Texte de remplacement d'une vignette sans image : « Breton » → « BR », « Other » → « OTHER », « Alain Souchon…
+- valueLabel() :70 — Libellé affiché pour une valeur de facette.
+- warningLabel() :81 — Libellé d'un type d'avertissement (« MISSING_HEADER:YEAR » → « En-tête #YEAR manquant »).
+- **createFiltersView()** :119
+  - emit() :169
+  - renderChips() :204
+  - createOption() :252
+  - warningIconElement() :297
+  - createThumbnail() :314 — Vignette d'une tuile : image d'UltraStar, ou initiales si elle n'existe pas.
+  - renderModal() :349
+    - update() :437 — Met à jour l'affichage (pastilles, fenêtre ouverte) après un changement de critères.
+    - isOpen() :445 — Indique si la fenêtre de choix est ouverte.
+    - open() :453 — Ouvre la fenêtre de choix d'une facette (retour après une autre fenêtre).
+    - refresh() :461 — Re-rendu de la fenêtre ouverte (état d'une action changé ailleurs).
 
 ### [public/js/i18n.js](../public/js/i18n.js)
 
@@ -2229,33 +2229,33 @@ Chansons en double dans la bibliothèque : même artiste et même titre, en comp
 
 Filtrage, facettes et tri des chansons côté navigateur : fonctions pures, sans DOM.
 
-- **FACET_KEYS** :44
-- **SORT_KEYS** :56
-- **defaultCriteria()** :67
-- NUMERIC_FACETS :85 — Facettes numériques : triées par valeur décroissante plutôt que par nombre de chansons.
-- DIFFICULTY_ORDER :87 — Niveaux de difficulté, dans l'ordre d'affichage (du plus facile au plus difficile).
-- ALPHABETICAL_FACETS :89 — Facettes triées par ordre alphabétique (trop de valeurs pour un tri par popularité).
-- APOSTROPHES :92 — Variantes d'apostrophe rencontrées dans les fichiers : ` ´ ‘ ’ ‛ ʹ ʼ ′
-- **normalizeText()** :99 — Texte de comparaison : minuscules, sans accents, espaces réduits, apostrophes unifiées (').
-- **ANY_WARNING** :110 — Valeur de la facette « warning » qui retient toute chanson ayant un avertissement.
-- WARNING_TYPE_PARAMS :112 — Avertissements dont le type précise un paramètre (« MISSING_HEADER:YEAR »…).
-- **NAMING_WARNING** :119 — Type unique regroupant tous les avertissements de nommage (NAMING_FOLDER, NAMING_TXT…).
-- **warningType()** :128 — Type d'un avertissement, pour le filtre : son code, précisé pour certains (« MISSING_HEADER:YEAR », « MISSING…
-- **warningMessageKey()** :141 — Clé de traduction du message d'un avertissement.
-- warningTypes() :153 — Types d'avertissement d'une chanson, plus « * » si elle en a au moins un.
-- **facetValues()** :164 — Valeurs d'une chanson pour une facette.
-- matchesFacet() :193
-- **matchesCriteria()** :206 — Indique si une chanson correspond aux critères.
-- **filterSongs()** :222
-- **facetOptions()** :239 — Valeurs d'une facette avec leur nombre de chansons.
-- **toggleFacetValue()** :280 — Ajoute ou retire une valeur d'une facette (renvoie de nouveaux critères).
-- **sortSongs()** :296 — Trie une copie de la liste.
-  - byArtist() :299
-  - byTitle() :301
-- **criteriaFromParams()** :333 — Lit les critères depuis l'URL.
-  - list() :337
-- **criteriaToParams()** :373 — Écrit les critères dans des paramètres d'URL (seulement ceux qui diffèrent du défaut).
-- **hasActiveFilter()** :390 — Indique si au moins un filtre est actif (le tri n'est pas un filtre).
+- **FACET_KEYS** :45
+- **SORT_KEYS** :58
+- **defaultCriteria()** :69
+- NUMERIC_FACETS :88 — Facettes numériques : triées par valeur décroissante plutôt que par nombre de chansons.
+- DIFFICULTY_ORDER :90 — Niveaux de difficulté, dans l'ordre d'affichage (du plus facile au plus difficile).
+- ALPHABETICAL_FACETS :92 — Facettes triées par ordre alphabétique (trop de valeurs pour un tri par popularité).
+- APOSTROPHES :95 — Variantes d'apostrophe rencontrées dans les fichiers : ` ´ ‘ ’ ‛ ʹ ʼ ′
+- **normalizeText()** :102 — Texte de comparaison : minuscules, sans accents, espaces réduits, apostrophes unifiées (').
+- **ANY_WARNING** :113 — Valeur de la facette « warning » qui retient toute chanson ayant un avertissement.
+- WARNING_TYPE_PARAMS :115 — Avertissements dont le type précise un paramètre (« MISSING_HEADER:YEAR »…).
+- **NAMING_WARNING** :122 — Type unique regroupant tous les avertissements de nommage (NAMING_FOLDER, NAMING_TXT…).
+- **warningType()** :131 — Type d'un avertissement, pour le filtre : son code, précisé pour certains (« MISSING_HEADER:YEAR », « MISSING…
+- **warningMessageKey()** :144 — Clé de traduction du message d'un avertissement.
+- warningTypes() :156 — Types d'avertissement d'une chanson, plus « * » si elle en a au moins un.
+- **facetValues()** :167 — Valeurs d'une chanson pour une facette.
+- matchesFacet() :198
+- **matchesCriteria()** :211 — Indique si une chanson correspond aux critères.
+- **filterSongs()** :227
+- **facetOptions()** :244 — Valeurs d'une facette avec leur nombre de chansons.
+- **toggleFacetValue()** :285 — Ajoute ou retire une valeur d'une facette (renvoie de nouveaux critères).
+- **sortSongs()** :301 — Trie une copie de la liste.
+  - byArtist() :304
+  - byTitle() :306
+- **criteriaFromParams()** :338 — Lit les critères depuis l'URL.
+  - list() :342
+- **criteriaToParams()** :379 — Écrit les critères dans des paramètres d'URL (seulement ceux qui diffèrent du défaut).
+- **hasActiveFilter()** :396 — Indique si au moins un filtre est actif (le tri n'est pas un filtre).
 
 ### [public/js/songGrid.js](../public/js/songGrid.js)
 

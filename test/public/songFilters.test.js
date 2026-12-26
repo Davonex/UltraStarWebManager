@@ -460,3 +460,58 @@ describe('facette « difficulty »', () => {
     );
   });
 });
+
+describe('facette « artist »', () => {
+  const songs = [
+    song({ title: 'Zen', artist: 'Zazie', languages: ['French'], decade: 1990 }),
+    song({ title: 'Chandelier', artist: 'Sia', languages: ['English'], decade: 2010 }),
+    song({ title: 'Titanium', artist: ' SIA ', languages: ['English'], decade: 2010 }),
+    song({ title: 'Hymne', artist: 'Céline  Dion', languages: ['French'], decade: 1990 }),
+    song({ title: 'Titanic', artist: 'Celine Dion', languages: ['English'], decade: 1990 }),
+    song({ title: 'Mrs. Robinson', artist: 'Simon & Garfunkel', languages: ['English'] }),
+    song({ title: 'Sans artiste', artist: null }),
+    song({ title: 'Artiste vide', artist: '  ' }),
+  ];
+  /** @param {Partial<import('../../public/js/songFilters.js').FilterCriteria>} c */
+  const found = (c) => titles(filterSongs(songs, criteria(c)));
+  /** @param {Partial<import('../../public/js/songFilters.js').FilterCriteria>} c */
+  const options = (c) =>
+    facetOptions(songs, criteria(c), 'artist', 'fr').map((o) => `${o.value}:${o.count}`);
+
+  it('retient l’artiste sans distinguer casse, accents ni espaces', () => {
+    assert.deepEqual(found({ artist: ['sia'] }), ['Chandelier', 'Titanium']);
+    assert.deepEqual(found({ artist: ['Céline Dion'] }), ['Hymne', 'Titanic']);
+  });
+
+  it('compare le nom entier, pas une partie', () => {
+    assert.deepEqual(found({ artist: ['Simon'] }), []);
+  });
+
+  it('plusieurs artistes : OU ; avec les autres filtres : ET', () => {
+    assert.deepEqual(found({ artist: ['Zazie', 'Sia'] }), ['Zen', 'Chandelier', 'Titanium']);
+    assert.deepEqual(found({ artist: ['Celine Dion'], language: ['English'] }), ['Titanic']);
+    assert.deepEqual(found({ artist: ['Celine Dion'], decade: ['2010'] }), []);
+  });
+
+  it('options par ordre alphabétique, variantes regroupées, artistes vides ignorés', () => {
+    assert.deepEqual(options({}), ['Céline  Dion:2', 'Sia:2', 'Simon & Garfunkel:1', 'Zazie:1']);
+  });
+
+  it('les compteurs suivent les autres filtres, pas le choix d’artiste', () => {
+    assert.deepEqual(options({ language: ['English'], artist: ['Sia'] }), [
+      'Céline  Dion:1',
+      'Sia:2',
+      'Simon & Garfunkel:1',
+      'Zazie:0',
+    ]);
+  });
+
+  it('gardée dans l’URL, compte comme filtre actif et se réinitialise', () => {
+    const selected = criteria({ artist: ['Simon & Garfunkel', 'Sia'] });
+    const params = criteriaToParams(selected);
+    assert.equal(params.toString(), 'artist=Simon+%26+Garfunkel&artist=Sia');
+    assert.deepEqual(criteriaFromParams(params), selected);
+    assert.equal(hasActiveFilter(selected), true);
+    assert.deepEqual(defaultCriteria().artist, []);
+  });
+});

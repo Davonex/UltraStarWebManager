@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Barre de filtres compacte (adaptée au mobile) :
- * - une recherche, puis une « pastille » par facette (Langue, Décennie…) ;
+ * - une recherche, puis une « pastille » par facette (Artiste, Langue…) ;
  * - un clic sur une pastille ouvre une fenêtre avec les valeurs en tuiles, à choix multiples,
  *   chacune avec son nombre de chansons. Le résultat se met à jour à chaque clic.
  *
@@ -26,6 +26,7 @@ const SEARCH_THRESHOLD = 12;
 
 /** Clé de traduction du titre de chaque facette. */
 const FACET_LABEL_KEYS = Object.freeze({
+  artist: 'filters.artist',
   language: 'filters.language',
   decade: 'filters.decade',
   genre: 'filters.genre',
