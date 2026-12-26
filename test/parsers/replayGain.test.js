@@ -6,6 +6,7 @@ import {
   buildId3WithReplayGain,
   formatGain,
   id3TagSize,
+  isMp3Data,
   locateApeTag,
   parseApeReplayGain,
   parseGainValue,
@@ -213,6 +214,14 @@ describe('buildId3WithReplayGain (écriture)', () => {
     const long = Uint8Array.from(old);
     long[17] = 200; // TIT2 annonce 200 octets
     assert.throws(() => buildId3WithReplayGain(long, values), { kind: 'DAMAGED' });
+  });
+
+  it('isMp3Data : tag ID3 ou synchronisation MPEG seulement', () => {
+    assert.equal(isMp3Data(Buffer.from('ID3 suite')), true);
+    assert.equal(isMp3Data(Uint8Array.from([0xff, 0xfb, 0x90, 0x64])), true);
+    assert.equal(isMp3Data(Buffer.from('<html>')), false);
+    assert.equal(isMp3Data(Buffer.from('RIFF....WAVE')), false);
+    assert.equal(isMp3Data(new Uint8Array()), false);
   });
 
   it('faux MP3 : WAV (RIFF) après le tag ID3 reconnu', () => {

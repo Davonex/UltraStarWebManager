@@ -44,6 +44,7 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {import('../services/renameService.js').Renamer} deps.renamer
  * @param {import('../services/songDeleteService.js').SongDeleter} deps.deleter
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} deps.instrumentals
+ * @param {import('../services/instrumentalCreateService.js').InstrumentalCreator} deps.instrumentalCreator
  * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
  * @param {import('../services/usdxService.js').Usdx} deps.usdx
  * @param {import('../services/networkService.js').Network} deps.network
@@ -64,12 +65,16 @@ export function createApiRouter({
   renamer,
   deleter,
   instrumentals,
+  instrumentalCreator,
   audio,
   usdx,
   network,
 }) {
   const router = Router();
-  const songs = createSongsController(catalog, editor, videos, { facetImages });
+  const songs = createSongsController(catalog, editor, videos, {
+    facetImages,
+    canCreateInstrumental: instrumentalCreator.isAvailable,
+  });
   const video = createVideoController(catalog, videos);
   const bulk = createBulkController(catalog, editor, videos, replayGain, playlists, usdx, audio);
   const images = createFacetImagesController(facetImages);
@@ -83,7 +88,7 @@ export function createApiRouter({
   const deletion = createSongDeleteController(catalog, deleter);
   const audioCtl = createAudioController(catalog, audio);
   const usdxCtl = createUsdxController(usdx);
-  const instrumentalCtl = createInstrumentalController(catalog, instrumentals);
+  const instrumentalCtl = createInstrumentalController(catalog, instrumentals, instrumentalCreator);
   const session = createAuthController(auth);
   const networkCtl = createNetworkController(network);
   const read = requireRole('read');
@@ -133,6 +138,9 @@ export function createApiRouter({
   router.get('/songs/:id/convert-video', write, video.getJob);
   router.post('/songs/:id/extract-audio', write, video.extractAudio);
   router.post('/songs/:id/convert-audio', write, audioCtl.convert);
+  // Piste instrumentale créée par MVSEP (service en ligne) : simulation, lancement, suivi
+  router.post('/songs/:id/create-instrumental', write, instrumentalCtl.create);
+  router.get('/songs/:id/create-instrumental', write, instrumentalCtl.getJob);
   router.post('/songs/:id/replaygain', write, gain.replayGain);
   router.post('/songs/:id/rename', write, renames.rename);
   router.post('/renames/:journal/undo', write, renames.undo);

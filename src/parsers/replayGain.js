@@ -254,6 +254,16 @@ export function audioContainer(head) {
 }
 
 /**
+ * Vrai début de MP3 : tag ID3v2, ou synchronisation d'une trame MPEG (11 bits à 1). Contrôle
+ * strict d'un fichier reçu d'un service externe (page HTML, fichier vide… refusés).
+ * @param {Uint8Array} head  Premiers octets du fichier.
+ */
+export function isMp3Data(head) {
+  const isTagged = String.fromCharCode(...head.subarray(0, 3)) === 'ID3';
+  return isTagged || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0);
+}
+
+/**
  * « -2.54 dB », « +1.20 dB » (format des tags REPLAYGAIN_*_GAIN).
  * @param {number} gain
  */

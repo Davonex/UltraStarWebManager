@@ -18,8 +18,10 @@ import { createAuth } from './services/authService.js';
 import { createCovers } from './services/coverService.js';
 import { createDiscogs } from './services/discogsService.js';
 import { createFfmpeg } from './services/ffmpegService.js';
+import { createInstrumentalCreator } from './services/instrumentalCreateService.js';
 import { createInstrumentalMerger } from './services/instrumentalMergeService.js';
 import { createMusicBrainz } from './services/musicBrainzService.js';
+import { createMvsep } from './services/mvsepService.js';
 import { createNetwork } from './services/networkService.js';
 import { createPlaylists } from './services/playlistService.js';
 import { createRenamer } from './services/renameService.js';
@@ -45,6 +47,7 @@ const bootstrapDir = path.join(
  * @property {import('./services/playlistService.js').Playlists} [playlists]  Par défaut : PLAYLIST_DIR.
  * @property {import('./services/musicBrainzService.js').MusicBrainz} [musicBrainz]  Par défaut : API publique.
  * @property {import('./services/discogsService.js').Discogs} [discogs]  Par défaut : DISCOGS_TOKEN.
+ * @property {import('./services/mvsepService.js').Mvsep} [mvsep]  Par défaut : MVSEP_TOKEN.
  * @property {typeof fetch} [coverFetch]  Téléchargement des pochettes (remplaçable en test).
  * @property {import('./services/networkService.js').Network} [network]  Par défaut : HOST et PORT.
  * @property {import('./services/usdxService.js').Usdx} [usdx]  Par défaut : fichiers de ULTRASTAR_DIR.
@@ -109,6 +112,14 @@ export function createApp(config, deps) {
     editor,
     backupDir: config.backupDir,
   });
+  // Création de la piste instrumentale par MVSEP (service en ligne, clé facultative)
+  const instrumentalCreator = createInstrumentalCreator({
+    catalog: deps.catalog,
+    editor,
+    mvsep: deps.mvsep ?? createMvsep({ token: config.mvsepToken }),
+    ffmpeg,
+    getNaming: () => settings.get().naming,
+  });
   const covers = createCovers({
     catalog: deps.catalog,
     editor,
@@ -152,6 +163,7 @@ export function createApp(config, deps) {
       renamer,
       deleter,
       instrumentals,
+      instrumentalCreator,
       audio,
       usdx,
       covers,

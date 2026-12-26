@@ -11,68 +11,70 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 | Verbe | URL | Accès | Contrôleur | Ligne |
 | --- | --- | --- | --- | --- |
-| GET | `/api/health` | public | `getHealth` | 92 |
-| GET | `/api/auth/me` | public | `session.me` | 93 |
-| POST | `/api/auth/login` | public | `session.login` | 94 |
-| POST | `/api/auth/logout` | public | `session.logout` | 95 |
-| GET | `/api/songs` | read | `songs.listSongs` | 98 |
-| GET | `/api/songs/:id` | read | `songs.getSong` | 99 |
-| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 100 |
-| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 101 |
-| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 102 |
-| GET | `/api/songs/:id/instrumental` | read | `songs.getInstrumental` | 103 |
-| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 104 |
-| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 105 |
-| GET | `/api/facet-images` | read | `images.listImages` | 106 |
-| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 107 |
-| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 108 |
-| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 109 |
-| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 110 |
-| GET | `/api/settings` | read | `preferences.get` | 111 |
-| GET | `/api/network/addresses` | read | `networkCtl.getAddresses` | 113 |
-| POST | `/api/catalog/rescan` | write | `songs.rescan` | 117 |
-| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 118 |
-| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 119 |
-| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 120 |
-| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 121 |
-| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 122 |
-| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 124 |
-| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 125 |
-| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 128 |
-| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 129 |
-| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 131 |
-| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 132 |
-| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 133 |
-| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 134 |
-| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 135 |
-| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 136 |
-| POST | `/api/songs/:id/rename` | write | `renames.rename` | 137 |
-| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 138 |
-| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 140 |
-| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 142 |
-| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 143 |
-| GET | `/api/songs/:id/discogs` | write | `dg.search` | 144 |
-| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 145 |
-| GET | `/api/cover-preview` | write | `coverCtl.preview` | 147 |
-| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 148 |
-| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 151 |
-| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 152 |
-| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 153 |
-| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 154 |
-| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 155 |
-| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 156 |
-| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 157 |
-| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 158 |
-| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 159 |
-| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 160 |
-| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 161 |
-| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 162 |
-| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 163 |
-| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 164 |
-| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 165 |
-| PUT | `/api/settings` | admin | `preferences.update` | 168 |
-| POST | `/api/songs/:id/delete` | admin | `deletion.remove` | 170 |
-| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 172 |
+| GET | `/api/health` | public | `getHealth` | 97 |
+| GET | `/api/auth/me` | public | `session.me` | 98 |
+| POST | `/api/auth/login` | public | `session.login` | 99 |
+| POST | `/api/auth/logout` | public | `session.logout` | 100 |
+| GET | `/api/songs` | read | `songs.listSongs` | 103 |
+| GET | `/api/songs/:id` | read | `songs.getSong` | 104 |
+| GET | `/api/songs/:id/cover` | read | `songs.getCover` | 105 |
+| GET | `/api/songs/:id/background` | read | `songs.getBackground` | 106 |
+| GET | `/api/songs/:id/audio` | read | `songs.getAudio` | 107 |
+| GET | `/api/songs/:id/instrumental` | read | `songs.getInstrumental` | 108 |
+| GET | `/api/songs/:id/video` | read | `songs.getVideo` | 109 |
+| GET | `/api/songs/:id/lyrics` | read | `songs.getLyrics` | 110 |
+| GET | `/api/facet-images` | read | `images.listImages` | 111 |
+| GET | `/api/usdx/stats` | read | `usdxCtl.getStats` | 112 |
+| GET | `/api/usdx/log` | read | `usdxCtl.getLog` | 113 |
+| GET | `/api/facet-images/:facet/:value` | read | `images.getImage` | 114 |
+| GET | `/api/playlists` | read | `playlistsCtl.listPlaylists` | 115 |
+| GET | `/api/settings` | read | `preferences.get` | 116 |
+| GET | `/api/network/addresses` | read | `networkCtl.getAddresses` | 118 |
+| POST | `/api/catalog/rescan` | write | `songs.rescan` | 122 |
+| PATCH | `/api/songs/:id/headers` | write | `songs.editHeaders` | 123 |
+| POST | `/api/songs/:id/convert-utf8` | write | `songs.convertToUtf8` | 124 |
+| POST | `/api/songs/:id/repair-text` | write | `songs.repairText` | 125 |
+| POST | `/api/songs/:id/migrate-format` | write | `songs.migrateFormat` | 126 |
+| POST | `/api/songs/:id/convert-video` | write | `video.convert` | 127 |
+| POST | `/api/playlists/:file/songs` | write | `playlistsCtl.addSong` | 129 |
+| DELETE | `/api/playlists/:file/songs` | write | `playlistsCtl.removeSong` | 130 |
+| POST | `/api/playlists` | write | `playlistsCtl.createPlaylist` | 133 |
+| POST | `/api/playlists/all` | write | `playlistsCtl.syncAll` | 134 |
+| GET | `/api/playlists/:file/entries` | write | `playlistsCtl.getEntries` | 136 |
+| PUT | `/api/playlists/:file/entries` | write | `playlistsCtl.saveEntries` | 137 |
+| GET | `/api/songs/:id/convert-video` | write | `video.getJob` | 138 |
+| POST | `/api/songs/:id/extract-audio` | write | `video.extractAudio` | 139 |
+| POST | `/api/songs/:id/convert-audio` | write | `audioCtl.convert` | 140 |
+| POST | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.create` | 142 |
+| GET | `/api/songs/:id/create-instrumental` | write | `instrumentalCtl.getJob` | 143 |
+| POST | `/api/songs/:id/replaygain` | write | `gain.replayGain` | 144 |
+| POST | `/api/songs/:id/rename` | write | `renames.rename` | 145 |
+| POST | `/api/renames/:journal/undo` | write | `renames.undo` | 146 |
+| POST | `/api/bulk/rename` | write | `renames.bulkRename` | 148 |
+| GET | `/api/songs/:id/musicbrainz` | write | `mb.search` | 150 |
+| GET | `/api/songs/:id/musicbrainz/:recordingId` | write | `mb.suggest` | 151 |
+| GET | `/api/songs/:id/discogs` | write | `dg.search` | 152 |
+| GET | `/api/songs/:id/discogs/:resultId` | write | `dg.suggest` | 153 |
+| GET | `/api/cover-preview` | write | `coverCtl.preview` | 155 |
+| POST | `/api/songs/:id/cover` | write | `coverCtl.setCover` | 156 |
+| POST | `/api/bulk/convert-utf8` | write | `bulk.convertToUtf8` | 159 |
+| POST | `/api/bulk/migrate-format` | write | `bulk.migrateFormat` | 160 |
+| POST | `/api/bulk/playlists` | write | `bulk.repairPlaylists` | 161 |
+| POST | `/api/bulk/convert-video` | write | `bulk.convertVideos` | 162 |
+| GET | `/api/bulk/convert-video` | write | `bulk.getVideoBatch` | 163 |
+| POST | `/api/bulk/convert-video/stop` | write | `bulk.stopVideoBatch` | 164 |
+| POST | `/api/bulk/extract-audio` | write | `bulk.extractAudio` | 165 |
+| GET | `/api/bulk/extract-audio` | write | `bulk.getAudioBatch` | 166 |
+| POST | `/api/bulk/extract-audio/stop` | write | `bulk.stopAudioBatch` | 167 |
+| POST | `/api/bulk/convert-mp3` | write | `bulk.convertMp3` | 168 |
+| GET | `/api/bulk/convert-mp3` | write | `bulk.getMp3Batch` | 169 |
+| POST | `/api/bulk/convert-mp3/stop` | write | `bulk.stopMp3Batch` | 170 |
+| POST | `/api/bulk/replaygain` | write | `bulk.replayGain` | 171 |
+| GET | `/api/bulk/replaygain` | write | `bulk.getReplayGainBatch` | 172 |
+| POST | `/api/bulk/replaygain/stop` | write | `bulk.stopReplayGainBatch` | 173 |
+| PUT | `/api/settings` | admin | `preferences.update` | 176 |
+| POST | `/api/songs/:id/delete` | admin | `deletion.remove` | 178 |
+| POST | `/api/bulk/merge-instrumental` | admin | `instrumentalCtl.merge` | 180 |
 
 ## src
 
@@ -80,8 +82,8 @@ Une route `bulk.x` ou `songs.x` désigne la méthode `x` du contrôleur correspo
 
 Construction de l'application Express (sans démarrer le serveur, pour pouvoir la tester).
 
-- **createApp()** :60
-- errorHandler() :185 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
+- **createApp()** :63
+- errorHandler() :197 — Gestionnaire d'erreurs central : journalise, puis répond sans détail technique.
 
 ### [src/config/index.js](../src/config/index.js)
 
@@ -91,10 +93,10 @@ Configuration de l'application, lue depuis les variables d'environnement (fichie
 - **APP_VERSION** :19 — Version de l'application (package.json), affichée et envoyée à MusicBrainz.
 - **MIN_KEY_LENGTH** :24 — Longueur minimale d'une clé d'accès.
 - LOOPBACK_HOSTS :26 — Noms d'hôte qui désignent ce PC uniquement.
-- **isLoopbackHost()** :54
-- usdxSongDir() :64 — Premier dossier de chansons déclaré dans le config.ini d'UltraStar Deluxe (null s'il est absent ou illisible).
-- **loadConfig()** :79
-  - inUltrastar() :114
+- **isLoopbackHost()** :55
+- usdxSongDir() :65 — Premier dossier de chansons déclaré dans le config.ini d'UltraStar Deluxe (null s'il est absent ou illisible).
+- **loadConfig()** :80
+  - inUltrastar() :115
 
 ### [src/controllers/audioController.js](../src/controllers/audioController.js)
 
@@ -176,15 +178,19 @@ Images des catégories (tuiles des filtres).
 
 ### [src/controllers/instrumentalController.js](../src/controllers/instrumentalController.js)
 
-Fusion des `.txt` instrumentaux (correction en masse, niveau admin : un fichier est effacé).
+Pistes instrumentales : fusion des `.txt` instrumentaux (correction en masse, niveau admin : un fichier est e…
 
-- INVALID_REQUEST :10
-- NOT_READY :14
-- isId() :20
-- isValidItems() :28 — Paires à fusionner : 1 à MAX_BULK_ITEMS objets aux 4 champs attendus.
-- errorResult() :54 — Résultat en erreur d'une paire.
-- **createInstrumentalController()** :77
-    - merge() :89 — POST /api/bulk/merge-instrumental  - `{ dryRun: true }` → `{ data: { items: MergeCandidate[] } }` : rien n'es…
+- INVALID_REQUEST :12
+- INVALID_CREATION :16
+- NOT_READY :20
+- isOptionalBoolean() :23
+- isId() :29
+- isValidItems() :37 — Paires à fusionner : 1 à MAX_BULK_ITEMS objets aux 4 champs attendus.
+- errorResult() :63 — Résultat en erreur d'une paire.
+- **createInstrumentalController()** :87
+    - merge() :99 — POST /api/bulk/merge-instrumental  - `{ dryRun: true }` → `{ data: { items: MergeCandidate[] } }` : rien n'es…
+    - create() :135 — POST /api/songs/:id/create-instrumental — crée la piste instrumentale avec MVSEP.
+    - getJob() :171 — GET /api/songs/:id/create-instrumental — état de la dernière création : `{ data: { job } }` (job null si aucu…
 
 ### [src/controllers/musicBrainzController.js](../src/controllers/musicBrainzController.js)
 
@@ -277,22 +283,22 @@ Contrôleur des chansons.
 - VIDEO_NOT_FOUND :27
 - INSTRUMENTAL_NOT_FOUND :28
 - **SLOW_DETAILS_MS** :36 — Au-delà (ms), l'ouverture d'une fiche est signalée dans le journal avec ses étapes.
-- **createSongsController()** :48
-  - ensureReady() :59 — Répond 503 si le catalogue n'est pas prêt.
-  - sendSongFile() :77 — Envoie un fichier de la chanson (pochette, audio…) depuis son dossier.
-    - listSongs() :113 — GET /api/songs — liste complète des chansons (le filtrage se fait côté navigateur).
-    - getLyrics() :136 — GET /api/songs/:id/lyrics — paroles et moment de chaque syllabe (relit le .txt) : `{ data: { bpm, gap, relati…
-    - getSong() :154 — GET /api/songs/:id — détail complet d'une chanson (relit son .txt).
-    - editHeaders() :203 — PATCH /api/songs/:id/headers — modifie des en-têtes (EDITION, TAGS, CREATOR).
-    - convertToUtf8() :246 — POST /api/songs/:id/convert-utf8 — convertit le fichier en UTF-8 sans BOM.
-    - repairText() :282 — POST /api/songs/:id/repair-text — répare les caractères mal encodés (« Ã© » → « é »).
-    - migrateFormat() :319 — POST /api/songs/:id/migrate-format — passage au format 1.1.0 (UTF-8 sans BOM).
-    - rescan() :349 — POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR, et les pochettes des catégories (décenni…
-    - getCover() :373 — GET /api/songs/:id/cover — image de pochette d'une chanson.
-    - getBackground() :389 — GET /api/songs/:id/background — image de fond (#BACKGROUND), affichée par l'écran « Soirée » du Juke box quan…
-    - getAudio() :405 — GET /api/songs/:id/audio — fichier audio complet.
-    - getInstrumental() :421 — GET /api/songs/:id/instrumental — piste instrumentale (#INSTRUMENTAL), requêtes partielles (Range) gérées : l…
-    - getVideo() :437 — GET /api/songs/:id/video — fichier vidéo (lu sans le son par l'interface), requêtes partielles (Range) gérées…
+- **createSongsController()** :49
+  - ensureReady() :65 — Répond 503 si le catalogue n'est pas prêt.
+  - sendSongFile() :83 — Envoie un fichier de la chanson (pochette, audio…) depuis son dossier.
+    - listSongs() :119 — GET /api/songs — liste complète des chansons (le filtrage se fait côté navigateur).
+    - getLyrics() :142 — GET /api/songs/:id/lyrics — paroles et moment de chaque syllabe (relit le .txt) : `{ data: { bpm, gap, relati…
+    - getSong() :160 — GET /api/songs/:id — détail complet d'une chanson (relit son .txt).
+    - editHeaders() :216 — PATCH /api/songs/:id/headers — modifie des en-têtes (EDITION, TAGS, CREATOR).
+    - convertToUtf8() :259 — POST /api/songs/:id/convert-utf8 — convertit le fichier en UTF-8 sans BOM.
+    - repairText() :295 — POST /api/songs/:id/repair-text — répare les caractères mal encodés (« Ã© » → « é »).
+    - migrateFormat() :332 — POST /api/songs/:id/migrate-format — passage au format 1.1.0 (UTF-8 sans BOM).
+    - rescan() :362 — POST /api/catalog/rescan — relit tous les fichiers .txt de SONG_DIR, et les pochettes des catégories (décenni…
+    - getCover() :386 — GET /api/songs/:id/cover — image de pochette d'une chanson.
+    - getBackground() :402 — GET /api/songs/:id/background — image de fond (#BACKGROUND), affichée par l'écran « Soirée » du Juke box quan…
+    - getAudio() :418 — GET /api/songs/:id/audio — fichier audio complet.
+    - getInstrumental() :434 — GET /api/songs/:id/instrumental — piste instrumentale (#INSTRUMENTAL), requêtes partielles (Range) gérées : l…
+    - getVideo() :450 — GET /api/songs/:id/video — fichier vidéo (lu sans le son par l'interface), requêtes partielles (Range) gérées…
 
 ### [src/controllers/usdxController.js](../src/controllers/usdxController.js)
 
@@ -468,6 +474,22 @@ Réponses de l'API MusicBrainz (https://musicbrainz.org/doc/MusicBrainz_API), fo
 - **genresOf()** :195 — Genres d'une entité (inc=genres), du plus voté au moins voté.
 - **buildSuggestion()** :212 — Valeurs proposées à partir du détail d'un enregistrement (inc=releases+genres) et des genres de son album et …
 
+### [src/parsers/mvsep.js](../src/parsers/mvsep.js)
+
+Réponses de l'API MVSEP (https://mvsep.com/en/full_api), séparation voix / instrumental.
+
+- STATES :13 — États de MVSEP → états utiles ici (gros fichiers : distributing puis merging).
+- STEM_WORDS :24 — Mots qui désignent une piste : groupe 1 = sans la voix, sinon la voix.
+- MVSEP_HOST :25
+- asObject() :36
+- asText() :40
+- **parseMvsepCreate()** :47 — Réponse à la création d'une séparation.
+- parseFile() :60 — Nom d'une piste : `download`, sinon la fin de l'adresse.
+- **parseMvsepStatus()** :76 — Réponse au suivi d'une séparation.
+- **pickStems()** :96 — Reconnaît la voix et l'instrumental d'après le nom des pistes.
+  - kindOf() :98
+- **isMvsepUrl()** :113 — Adresse HTTPS de mvsep.com ou d'un de ses sous-domaines (seules adresses téléchargées).
+
 ### [src/parsers/naming.js](../src/parsers/naming.js)
 
 Nommage des dossiers et fichiers d'une chanson.
@@ -559,10 +581,11 @@ Tags ReplayGain d'un fichier audio : gain (dB) et crête (amplitude, 1 = 0 dBFS)
 - **class UnsupportedTagError** :230 — Tag ID3 que l'écrivain ne sait pas modifier sans risque.
   - constructor() :235
 - **audioContainer()** :249 — Conteneur réel d'un fichier « .mp3 », d'après ses premiers octets après le tag ID3v2.
-- **formatGain()** :260 — « -2.54 dB », « +1.20 dB » (format des tags REPLAYGAIN_*_GAIN).
-- sizeBytes() :269 — Taille sur 4 octets, normale (v2.3) ou « synchsafe » (v2.4).
-- txxxFrame() :281 — Cadre TXXX « description = valeur » (texte latin1 : les valeurs sont en ASCII).
-- **buildId3WithReplayGain()** :302 — Nouveau tag ID3v2 avec les valeurs ReplayGain données : les autres cadres (titre, pochette…) sont recopiés oc…
+- **isMp3Data()** :261 — Vrai début de MP3 : tag ID3v2, ou synchronisation d'une trame MPEG (11 bits à 1).
+- **formatGain()** :270 — « -2.54 dB », « +1.20 dB » (format des tags REPLAYGAIN_*_GAIN).
+- sizeBytes() :279 — Taille sur 4 octets, normale (v2.3) ou « synchsafe » (v2.4).
+- txxxFrame() :291 — Cadre TXXX « description = valeur » (texte latin1 : les valeurs sont en ASCII).
+- **buildId3WithReplayGain()** :312 — Nouveau tag ID3v2 avec les valeurs ReplayGain données : les autres cadres (titre, pochette…) sont recopiés oc…
 
 ### [src/parsers/songDifficulty.js](../src/parsers/songDifficulty.js)
 
@@ -669,7 +692,7 @@ Types d'avertissement réglables dans les préférences (« Avertissements ») :
 
 Routes de l'API.
 
-- **createApiRouter()** :52
+- **createApiRouter()** :53
 
 ### [src/server.js](../src/server.js)
 
@@ -839,6 +862,31 @@ Appel de ffmpeg / ffprobe, programmes externes (pas une dépendance npm).
 - **replaceFile()** :121 — Remplace `target` par `source` (même dossier).
 - **deleteFileWithBackup()** :160 — Efface un fichier de la bibliothèque après l'avoir copié dans le dossier de sauvegardes (même emplacement que…
 
+### [src/services/instrumentalCreateService.js](../src/services/instrumentalCreateService.js)
+
+Création de la piste instrumentale d'une chanson avec MVSEP, en tâche de fond.
+
+- MTIME_TOLERANCE_MS :34 — Écart toléré sur la date de modification du .txt, en ms.
+- MP3_HEAD_BYTES :36 — Octets lus pour reconnaître un MP3.
+- exists() :77
+- fileKey() :84
+- isMp3File() :87
+- targetExists() :98
+- describeError() :105 — Code et variables d'une erreur, pour l'interface.
+- **createInstrumentalCreator()** :122
+  - trackName() :141 — Nom d'une piste selon les préférences.
+  - sharingAudio() :158 — Chansons du dossier qui utilisent le même audio (solo, duo…).
+  - declaresVocals() :170 — Le .txt déclare-t-il déjà une voix seule (#VOCALS) ? Elle n'est alors jamais remplacée.
+  - checkUnchanged() :173
+  - prepare() :192 — Vérifications et plan (aucune écriture, aucun envoi).
+  - locate() :244 — Retrouve la chanson après la séparation : l'identifiant dépend du chemin, il change si le dossier ou le .txt …
+  - saveTracks() :287 — Télécharge les pistes demandées, les contrôle, puis leur donne leur nom définitif.
+  - declareTracks() :333 — Déclare les pistes dans la version actuelle d'un .txt.
+  - declareEverywhere() :353 — Met à jour les .txt.
+  - run() :384 — Déroulé complet (tâche de fond : les erreurs sont reportées dans le job).
+    - start() :424 — Lance la création (ou la simule avec `dryRun` : rien n'est envoyé).
+    - getJob() :458 — Dernière création de cette chanson (en cours ou terminée), ou null.
+
 ### [src/services/instrumentalMergeService.js](../src/services/instrumentalMergeService.js)
 
 Fusion des `.txt` instrumentaux (correction en masse, niveau admin) : le `.txt` normal reçoit `#INSTRUMENTAL:…
@@ -869,6 +917,38 @@ Client de l'API MusicBrainz (https://musicbrainz.org/ws/2/), avec `fetch` intég
     - search() :128 — Enregistrements correspondant à un artiste et un titre.
     - suggest() :150 — Valeurs proposées (année, langues, genres) pour un enregistrement choisi.
       - optional() :154 — Compléments facultatifs : une erreur ici ne bloque pas la proposition.
+
+### [src/services/mvsepService.js](../src/services/mvsepService.js)
+
+Client de l'API MVSEP (https://mvsep.com/en/full_api), avec `fetch` intégré à Node.
+
+- API_ROOT :20
+- SEPARATION_TYPE :22 — Modèle BS Roformer (voix, instrumental), réglages par défaut du service.
+- OUTPUT_FORMAT :24 — MP3 320 kb/s.
+- POLL_MS :25
+- MAX_WAIT_MS :26
+- MAX_BYTES :27
+- REQUEST_TIMEOUT_MS :28
+- TRANSFER_TIMEOUT_MS :30 — Envoi et téléchargement : fichiers de plusieurs Mo, connexion parfois lente.
+- MAX_RETRY_AFTER_MS :31
+- MAX_REDIRECTS :32
+- DOWNLOAD_ATTEMPTS :33
+- MAX_NOT_FOUND :35 — Réponses « not_found » de suite avant d'abandonner (séparation à peine créée).
+- ERROR_STATUS :38 — Statut HTTP renvoyé au navigateur pour chaque code d'erreur.
+- **class MvsepError** :50 — Erreur de MVSEP (clé absente ou refusée, réseau, séparation échouée…).
+  - constructor() :56
+- sleep() :66
+- retryDelay() :73 — Attente demandée par une réponse 429 (en-tête Retry-After, en secondes), sinon `fallback`.
+- limitSize() :84 — Laisse passer les données jusqu'à `maxBytes`, puis échoue.
+- **createMvsep()** :107
+  - send() :121 — Requête réseau ; une coupure devient MVSEP_UNAVAILABLE.
+  - refusal() :135 — Erreur portant la raison donnée par MVSEP (sans la clé, au cas où il la répéterait).
+  - readStatus() :145 — Une lecture de l'état : null si la réponse est inutilisable (on réessaiera).
+  - openDownload() :160 — Ouvre une adresse de MVSEP en vérifiant chaque redirection.
+  - downloadOnce() :182
+    - submit() :209 — Envoie un fichier audio à séparer.
+    - waitForResult() :247 — Suit une séparation jusqu'à la fin.
+    - download() :272 — Télécharge une piste (nouvel essai après une coupure).
 
 ### [src/services/networkService.js](../src/services/networkService.js)
 
@@ -1016,8 +1096,8 @@ Modification des en-têtes d'une chanson (ARTIST, TITLE, EDITION, TAGS, CREATOR,
     - migrateFormat() :467 — Passe le fichier au format 1.1.0 (voir parsers/formatMigration.js) et l'enregistre en UTF-8 sans BOM, encodag…
     - setVideoFile() :502 — Remplace le fichier vidéo référencé (#VIDEO), après une conversion vidéo.
     - setAudioFile() :522 — Remplace le fichier audio référencé, après l'extraction du MP3 d'une vidéo.
-    - setInstrumentalFile() :552 — Ajoute (ou remplace) la piste instrumentale #INSTRUMENTAL, lors de la fusion d'un .txt instru dans la version…
-    - editHeaders() :575 — Modifie des en-têtes d'une chanson.
+    - setInstrumentalFile() :552 — Ajoute (ou remplace) la piste instrumentale #INSTRUMENTAL (fusion d'un .txt instru, ou création avec MVSEP), …
+    - editHeaders() :576 — Modifie des en-têtes d'une chanson.
 
 ### [src/services/usdxService.js](../src/services/usdxService.js)
 
@@ -1132,54 +1212,56 @@ Accès à l'API du serveur.
 - **addSongToPlaylist()** :277 — Ajoute une chanson à une playlist (niveau écriture).
 - **removeSongFromPlaylist()** :286 — Retire une chanson d'une playlist (niveau écriture).
 - **facetImageUrl()** :299 — URL de l'image d'une valeur de facette.
-- **getSongDetails()** :362
-- **getSongLyrics()** :380
-- **updateSongHeaders()** :402 — Modifie des en-têtes d'une chanson (niveau écriture).
-- **convertSongToUtf8()** :415 — Convertit le fichier d'une chanson en UTF-8 sans BOM (niveau écriture).
-- **repairSongText()** :426 — Répare les caractères mal encodés d'une chanson (« Ã© » → « é »), niveau écriture.
-- **migrateSongFormat()** :437 — Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
-- **bulkConvertToUtf8()** :466 — Conversion en masse en UTF-8 sans BOM (niveau écriture).
-- **bulkMigrateFormat()** :487 — Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon application sur les élém…
-- **bulkMergeInstrumental()** :521 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
-- **bulkRename()** :546 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
-- **bulkRepairPlaylists()** :607 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
-- **convertSongVideo()** :616 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
-- **extractSongAudio()** :626 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
-- **convertSongAudio()** :644 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
-- **songReplayGain()** :654 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
-- **getVideoJob()** :662 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
-- **bulkConvertVideos()** :696 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getVideoBatch()** :699
-- **stopVideoBatch()** :702
-- **bulkExtractAudio()** :721 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
-- **getAudioBatch()** :724
-- **stopAudioBatch()** :727
-- **bulkConvertMp3()** :757 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
-- **getMp3Batch()** :760
-- **stopMp3Batch()** :763
-- **bulkReplayGain()** :791 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
-- **getReplayGainBatch()** :794
-- **stopReplayGainBatch()** :797
-- **searchMusicBrainz()** :827 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
-- **getMusicBrainzSuggestion()** :835 — Valeurs proposées pour l'enregistrement choisi.
-- **searchDiscogs()** :852 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
-- **getDiscogsSuggestion()** :860 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
-- **getSettings()** :873
-- **saveSettings()** :880 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
-- **previewRename()** :922 — Simulation du renommage du dossier d'une chanson (niveau écriture).
-- **applyRename()** :933 — Applique le renommage simulé.
-- **undoRename()** :941 — Annule un renommage.
-- **previewSongDelete()** :958 — Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
-- **deleteSong()** :968 — Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
-- **rescanCatalog()** :975 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
-- **videoUrl()** :982 — URL du fichier vidéo d'une chanson.
-- **backgroundUrl()** :993 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
-- **audioUrl()** :1003 — URL du fichier audio d'une chanson.
-- **instrumentalUrl()** :1012 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
-- **coverPreviewUrl()** :1021 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
-- **setSongCover()** :1031 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
-- COVER_VERSION_KEY :1044 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
-- **coverUrl()** :1052 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
+- **getSongDetails()** :363
+- **getSongLyrics()** :381
+- **updateSongHeaders()** :403 — Modifie des en-têtes d'une chanson (niveau écriture).
+- **convertSongToUtf8()** :416 — Convertit le fichier d'une chanson en UTF-8 sans BOM (niveau écriture).
+- **repairSongText()** :427 — Répare les caractères mal encodés d'une chanson (« Ã© » → « é »), niveau écriture.
+- **migrateSongFormat()** :438 — Passage d'une chanson au format 1.1.0 (niveau écriture), enregistrée en UTF-8 sans BOM.
+- **bulkConvertToUtf8()** :467 — Conversion en masse en UTF-8 sans BOM (niveau écriture).
+- **bulkMigrateFormat()** :488 — Passage au format 1.1.0 en masse (niveau écriture) : simulation avec `dryRun`, sinon application sur les élém…
+- **bulkMergeInstrumental()** :522 — Fusion des `.txt` instrumentaux (niveau admin) : simulation avec `dryRun`, sinon application sur les paires d…
+- **bulkRename()** :547 — Renommage en masse selon les normes (niveau écriture) : simulation avec `dryRun`, sinon application (au plus …
+- **bulkRepairPlaylists()** :608 — Réparation des playlists (niveau écriture) : simulation avec `dryRun`, sinon application.
+- **convertSongVideo()** :617 — Conversion de la vidéo en MP4 H.264 (niveau écriture).
+- **extractSongAudio()** :627 — Crée le MP3 d'une chanson dont la vidéo sert aussi de musique, et met à jour #AUDIO / #MP3 (niveau écriture).
+- **convertSongAudio()** :645 — Convertit la musique d'une chanson en MP3 (niveau écriture) ; `dryRun` : plan seulement.
+- **songReplayGain()** :655 — ReplayGain d'une chanson (niveau écriture) : mesure avec ffmpeg (`{ dryRun: true }`, rien n'est écrit), puis …
+- **createInstrumental()** :688 — Crée la piste instrumentale avec MVSEP (niveau écriture) ; `dryRun` : plan seulement, rien n'est envoyé.
+- **getInstrumentalJob()** :696 — État de la dernière création d'instrumental d'une chanson (niveau écriture).
+- **getVideoJob()** :704 — État de la dernière conversion vidéo d'une chanson (niveau écriture).
+- **bulkConvertVideos()** :738 — Conversion vidéo en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getVideoBatch()** :741
+- **stopVideoBatch()** :744
+- **bulkExtractAudio()** :763 — Création des MP3 en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (a…
+- **getAudioBatch()** :766
+- **stopAudioBatch()** :769
+- **bulkConvertMp3()** :799 — Conversion en MP3 en masse (niveau écriture) : simulation avec `dryRun`, sinon lot lancé en tâche de fond.
+- **getMp3Batch()** :802
+- **stopMp3Batch()** :805
+- **bulkReplayGain()** :833 — ReplayGain en masse (niveau écriture) : simulation avec `{ dryRun: true }`, sinon lancement d'un lot (au plus…
+- **getReplayGainBatch()** :836
+- **stopReplayGainBatch()** :839
+- **searchMusicBrainz()** :869 — Recherche MusicBrainz de la chanson (artiste + titre), niveau écriture.
+- **getMusicBrainzSuggestion()** :877 — Valeurs proposées pour l'enregistrement choisi.
+- **searchDiscogs()** :894 — Recherche Discogs de la chanson (disques contenant le titre), niveau écriture.
+- **getDiscogsSuggestion()** :902 — Valeurs proposées pour le disque Discogs choisi (« master:123 » ou « release:456 »).
+- **getSettings()** :915
+- **saveSettings()** :922 — Enregistre les préférences (niveau admin) ; la bibliothèque est relue.
+- **previewRename()** :964 — Simulation du renommage du dossier d'une chanson (niveau écriture).
+- **applyRename()** :975 — Applique le renommage simulé.
+- **undoRename()** :983 — Annule un renommage.
+- **previewSongDelete()** :1000 — Simulation de la suppression d'une chanson (niveau admin) : rien n'est supprimé.
+- **deleteSong()** :1010 — Supprime le .txt seul (« song ») ou tout le dossier (« folder »), avec sauvegarde.
+- **rescanCatalog()** :1017 — Relit tous les fichiers .txt de la bibliothèque (niveau écriture).
+- **videoUrl()** :1024 — URL du fichier vidéo d'une chanson.
+- **backgroundUrl()** :1035 — URL de l'image de fond (#BACKGROUND) d'une chanson, ou null si elle n'en a pas.
+- **audioUrl()** :1045 — URL du fichier audio d'une chanson.
+- **instrumentalUrl()** :1054 — URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
+- **coverPreviewUrl()** :1063 — Aperçu d'une pochette proposée, relayé par le serveur (CSP : images du site seulement).
+- **setSongCover()** :1073 — Enregistre la pochette choisie (nom selon la norme, ancienne image du même nom sauvegardée) et met à jour #CO…
+- COVER_VERSION_KEY :1086 — Préfixe des numéros de version de pochette (remplacée sous le même nom).
+- **coverUrl()** :1094 — URL de la pochette d'une chanson, ou null si elle n'en a pas.
 
 ### [public/js/authView.js](../public/js/authView.js)
 
@@ -1517,6 +1599,36 @@ Cœur de l'internationalisation : fonctions pures, sans DOM ni réseau.
 - **interpolate()** :80 — Remplace les variables `{nom}` d'un texte.
 - **translate()** :99 — Traduit une clé.
 - **flattenKeys()** :120 — Liste toutes les clés finales d'un arbre (« status.ok », « songs.count.one »…).
+
+### [public/js/instrumentalPanel.js](../public/js/instrumentalPanel.js)
+
+Création de la piste instrumentale depuis la fiche « info » (niveau écriture) : simulation, confirmation (l'a…
+
+- POLL_MS :20 — Intervalle de suivi (ms).
+- **isInstrumentalOffered()** :29 — Le bouton « Créer l'instrumental » est-il proposé ?
+- **stepText()** :39 — Texte de l'étape en cours.
+- **createJobFollower()** :55 — Suivi de la tâche de fond (sans DOM).
+  - finish() :64
+  - refresh() :75 — État actuel d'une tâche.
+  - schedule() :80
+  - poll() :85
+  - follow() :104
+    - resume() :120 — Page rechargée ou autre appareil : reprend une tâche en cours, ou annonce son échec.
+- el() :136
+- button() :149
+- **createInstrumentalPanel()** :163
+    - onStep() :173
+  - preview() :184 — Simulation : le serveur dit ce qu'il va faire, rien n'est envoyé.
+  - start() :205
+  - progressPanel() :227
+  - planDetails() :242
+  - vocalsOption() :262
+  - confirmPanel() :279
+    - cancel() :295
+    - close() :305 — Ferme la confirmation (la tâche en cours reste suivie).
+    - openButton() :320 — Bouton « Créer l'instrumental ».
+      - open() :322
+    - render() :339 — Panneau de confirmation ou de suivi, null s'il n'y a rien à montrer.
 
 ### [public/js/inviteView.js](../public/js/inviteView.js)
 
@@ -2008,99 +2120,102 @@ Suppression d'une chanson depuis la fiche « info » (niveau admin) : simulation
 
 Fenêtre « info » d'une chanson : pochette, informations, synchronisation, fichiers, avertissements et autres …
 
-- ICONS :37
-- PLACEHOLDER_COVER :38
-- SHOWN_HEADERS :41 — En-têtes déjà présentés ailleurs dans la fenêtre (le reste va dans « Autres en-têtes »).
-- ENCODING_WARNINGS :78 — Avertissements corrigeables par une conversion en UTF-8.
-- VIDEO_WARNINGS :80 — Avertissements corrigés par la conversion vidéo.
-- VIDEO_POLL_MS :82 — Intervalle de suivi d'une conversion vidéo (ms).
-- CODEC_LABELS :84 — Noms lisibles des codecs vidéo.
-- videoFormat() :96 — « MP4 · H.264 », « AVI · MPEG-4 Part 2 »…
-- EDIT_LABELS :103
-- SEPARATE_TRACKS :128 — Pistes séparées (en-tête, icône, libellé), affichées en lecture seule si déclarées.
-- FILE_FIELDS :133 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
-- TIMING_FIELDS :135 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
-- SINGLE_VALUE_FIELDS :146 — Champs à une seule valeur : saisie simple au lieu des pastilles.
-- IDENTITY_FIELDS :148 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
-- **propagationText()** :155 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
-- el() :177
-- icon() :190 — Icône du sprite Bootstrap Icons.
-- copyText() :207 — Copie un texte dans le presse-papiers.
-- number() :238
-- time() :247
-- audioDuration() :265
-      - done() :272
-- **createSongDetailsView()** :313
-    - onDeleted() :442
-  - openRename() :457 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
-  - openMusicBrainz() :465 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
-  - section() :500 — Section avec titre et liste de lignes « libellé : valeur ».
-  - collapsible() :528 — Rend une catégorie repliable : son titre devient un bouton précédé d'un triangle.
-    - update() :540
-  - chips() :559 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
-  - fileState() :586 — État d'un fichier référencé : présent, manquant, ou non renseigné.
-  - separateTrackRows() :610 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
-  - renderHeader() :625
-  - messageBlock() :653 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
-  - headerLabel() :664 — Libellé d'un en-tête modifiable.
-  - namingItem() :671 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
-  - convertButton() :697
-  - convertEncoding() :711 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
-  - repairBlock() :739 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
-    - action() :742
-  - previewTextRepair() :781 — 1.
-  - applyTextRepair() :801 — 2.
-  - formatBlock() :831 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
-    - action() :834
-  - previewFormatMigration() :879 — 1.
-  - applyFormatMigration() :899 — 2.
-  - renameButton() :928 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
-  - musicBrainzButton() :942 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
-  - replayGainBlock() :961 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
-    - action() :968
-  - measureReplayGain() :1009 — 1.
-  - writeReplayGain() :1025 — 2.
-  - audioBlock() :1057 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
-  - audioConversionBlock() :1109 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
-  - proposeAudioConversion() :1164 — 1.
-  - convertAudio() :1184 — 2.
-  - proposeAudioExtraction() :1212 — 1.
-  - extractAudio() :1232 — 2.
-  - videoRunning() :1264 — Conversion de la chanson affichée, en cours ?
-  - videoProgressText() :1267 — Texte de progression (« Conversion… 42 % »).
-  - videoBlock() :1275 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
-  - proposeVideoConversion() :1342 — 1.
-  - startVideoConversion() :1362 — 2.
-  - pollVideoJob() :1383 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
-  - updateVideoProgress() :1404 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
-  - videoJobFinished() :1415
-  - errorText() :1454 — Traduit une erreur d'API en message.
-  - valuesOf() :1467 — Valeurs actuelles d'un en-tête modifiable.
-    - one() :1469
-  - startEdit() :1504 — Passe un champ en modification (double-clic ou crayon).
-  - cancelEdit() :1512
-  - editableValue() :1524 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
-  - renderInlineEditor() :1554 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
-  - createFileSelect() :1606 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
-    - option() :1615
-    - getValues() :1634
-  - createSingleInput() :1658 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
-    - getValues() :1674
-  - saveEdit() :1700 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
-  - replayGainText() :1753 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
-    - db() :1756
-    - part() :1758
-  - videoRows() :1785 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
-  - difficultyBlock() :1817 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
-    - svgEl() :1823
-    - ring() :1831
-    - label() :1832
-  - renderBody() :1906
-    - medleyBeat() :1962 — Beat du medley : « 0:42 (beat 395) ».
-  - folderValue() :2161 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
-  - ultrastarSection() :2192 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
-  - openDetails() :2216 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
-    - refresh() :2270 — Retraduit la fenêtre ouverte après un changement de langue.
+- ICONS :38
+- PLACEHOLDER_COVER :39
+- SHOWN_HEADERS :42 — En-têtes déjà présentés ailleurs dans la fenêtre (le reste va dans « Autres en-têtes »).
+- ENCODING_WARNINGS :79 — Avertissements corrigeables par une conversion en UTF-8.
+- VIDEO_WARNINGS :81 — Avertissements corrigés par la conversion vidéo.
+- VIDEO_POLL_MS :83 — Intervalle de suivi d'une conversion vidéo (ms).
+- CODEC_LABELS :85 — Noms lisibles des codecs vidéo.
+- videoFormat() :97 — « MP4 · H.264 », « AVI · MPEG-4 Part 2 »…
+- EDIT_LABELS :104
+- SEPARATE_TRACKS :129 — Pistes séparées (en-tête, icône, libellé), affichées en lecture seule si déclarées.
+- FILE_FIELDS :134 — Fichiers : choix dans une liste des fichiers du dossier (bon type).
+- TIMING_FIELDS :136 — Synchronisation : saisie d'un nombre, valeur brute de l'en-tête (unité dans le libellé).
+- SINGLE_VALUE_FIELDS :147 — Champs à une seule valeur : saisie simple au lieu des pastilles.
+- IDENTITY_FIELDS :149 — Artiste et titre : aussi appliqués aux autres .txt du dossier et aux playlists.
+- **propagationText()** :156 — Phrase « aussi mis à jour : … » après un changement d'artiste ou de titre ('' sinon).
+- el() :178
+- icon() :191 — Icône du sprite Bootstrap Icons.
+- copyText() :208 — Copie un texte dans le presse-papiers.
+- number() :239
+- time() :248
+- audioDuration() :266
+      - done() :273
+- **createSongDetailsView()** :314
+    - onDeleted() :443
+  - offersInstrumental() :478
+  - instrumentalFinished() :490 — Fin de la création (la fiche peut être fermée ou montrer une autre chanson) : la grille est mise à jour pour …
+  - instrumentalDoneText() :526
+  - openRename() :534 — Ferme la fenêtre info puis ouvre la fenêtre de renommage.
+  - openMusicBrainz() :542 — Ferme la fenêtre info puis ouvre la fenêtre MusicBrainz.
+  - section() :577 — Section avec titre et liste de lignes « libellé : valeur ».
+  - collapsible() :605 — Rend une catégorie repliable : son titre devient un bouton précédé d'un triangle.
+    - update() :617
+  - chips() :636 — Pastilles de valeurs (avec l'image de la catégorie quand elle existe).
+  - fileState() :663 — État d'un fichier référencé : présent, manquant, ou non renseigné.
+  - separateTrackRows() :687 — Pistes séparées #VOCALS / #INSTRUMENTAL (lecture seule), affichées seulement si le fichier .txt les déclare :…
+  - renderHeader() :702
+  - messageBlock() :730 — Bandeau de message (succès, erreur, information) en haut de la fenêtre.
+  - headerLabel() :741 — Libellé d'un en-tête modifiable.
+  - namingItem() :748 — Avertissement de nommage regroupé : détail de chaque nom, puis bouton de renommage.
+  - convertButton() :774
+  - convertEncoding() :788 — Convertit le fichier en UTF-8 sans BOM (sauvegarde datée côté serveur).
+  - repairBlock() :816 — Bloc sous l'avertissement ENCODING_MOJIBAKE.
+    - action() :819
+  - previewTextRepair() :858 — 1.
+  - applyTextRepair() :878 — 2.
+  - formatBlock() :908 — Bloc sous l'avertissement FORMAT_OUTDATED : « Voir la conversion », puis aperçu des lignes d'en-tête modifiée…
+    - action() :911
+  - previewFormatMigration() :956 — 1.
+  - applyFormatMigration() :976 — 2.
+  - renameButton() :1005 — Bouton « Renommer » à droite du titre « Fichiers » (niveau écriture) : toujours présent, pour renommer à la m…
+  - musicBrainzButton() :1019 — Bouton « MusicBrainz » à droite du titre « Informations » (niveau écriture).
+  - replayGainBlock() :1038 — Bloc sous l'avertissement REPLAYGAIN_MISSING.
+    - action() :1045
+  - measureReplayGain() :1086 — 1.
+  - writeReplayGain() :1102 — 2.
+  - audioBlock() :1134 — Bloc sous l'avertissement VIDEO_IS_AUDIO : bouton, puis confirmation.
+  - audioConversionBlock() :1186 — Bloc sous l'avertissement AUDIO_NOT_MP3 : bouton, puis confirmation.
+  - proposeAudioConversion() :1241 — 1.
+  - convertAudio() :1261 — 2.
+  - proposeAudioExtraction() :1289 — 1.
+  - extractAudio() :1309 — 2.
+  - videoRunning() :1341 — Conversion de la chanson affichée, en cours ?
+  - videoProgressText() :1344 — Texte de progression (« Conversion… 42 % »).
+  - videoBlock() :1352 — Bloc sous l'avertissement vidéo : bouton, confirmation ou progression.
+  - proposeVideoConversion() :1419 — 1.
+  - startVideoConversion() :1439 — 2.
+  - pollVideoJob() :1460 — Relit l'état de la conversion ; continue même fenêtre fermée pour mettre la grille à jour.
+  - updateVideoProgress() :1481 — Met à jour seulement la barre (pas de re-rendu : une saisie en cours est préservée).
+  - videoJobFinished() :1492
+  - errorText() :1531 — Traduit une erreur d'API en message.
+  - valuesOf() :1544 — Valeurs actuelles d'un en-tête modifiable.
+    - one() :1546
+  - startEdit() :1581 — Passe un champ en modification (double-clic ou crayon).
+  - cancelEdit() :1589
+  - editableValue() :1601 — Valeur d'une ligne modifiable : double-clic ou crayon pour la modifier sur place.
+  - renderInlineEditor() :1631 — Champ à pastilles en place, avec ✓ (enregistrer) et ✕ (annuler).
+  - createFileSelect() :1683 — Choix d'un fichier du dossier (musique, vidéo, pochette, fond) ; « aucun » retire l'en-tête (sauf pour la mus…
+    - option() :1692
+    - getValues() :1711
+  - createSingleInput() :1735 — Saisie simple (année, nom d'un chanteur) : Entrée = enregistrer, Échap = annuler.
+    - getValues() :1751
+  - saveEdit() :1777 — Enregistre un champ : sauvegarde datée + écriture côté serveur, puis réaffichage.
+  - replayGainText() :1830 — « Piste −10,27 dB · crête 1,208 · Album … » (tags ReplayGain du fichier audio).
+    - db() :1833
+    - part() :1835
+  - videoRows() :1862 — Lignes « Format vidéo » et « Résolution » de la section Fichiers.
+  - difficultyBlock() :1894 — Radar de difficulté (5 axes) et, à sa droite, la valeur mesurée et le rang de chaque axe.
+    - svgEl() :1900
+    - ring() :1908
+    - label() :1909
+  - renderBody() :1983
+    - medleyBeat() :2039 — Beat du medley : « 0:42 (beat 395) ».
+  - folderValue() :2251 — Dossier de la chanson, avec un bouton qui copie son chemin absolu (niveau écriture).
+  - ultrastarSection() :2282 — Partie « UltraStar Deluxe » : nombre de passages et meilleurs scores (Ultrastar.db).
+  - openDetails() :2306 — Ouvre la fenêtre pour une chanson (le détail arrive ensuite du serveur).
+    - refresh() :2369 — Retraduit la fenêtre ouverte après un changement de langue.
 
 ### [public/js/songDuplicates.js](../public/js/songDuplicates.js)
 
@@ -2264,6 +2379,15 @@ Faux ffmpeg pour les tests : écrit un petit MP4 H.264 synthétique au lieu de c
     - analyzeReplayGain() :37
     - extractAudioToMp3() :43
 - **waitFor()** :55 — Attend qu'une condition soit vraie (tâche de fond).
+
+### [test/helpers/fakeMvsep.js](../test/helpers/fakeMvsep.js)
+
+Faux client MVSEP pour les tests : aucune requête, pistes écrites sur le disque.
+
+- **createFakeMvsep()** :19
+    - submit() :31
+    - waitForResult() :36
+    - download() :42
 
 ### [test/helpers/httpClient.js](../test/helpers/httpClient.js)
 

@@ -44,12 +44,18 @@ export const SLOW_DETAILS_MS = 2000;
  * @param {number} [options.slowMs]  Seuil de lenteur (ms), réglable pour les tests.
  * @param {import('../services/facetImageService.js').FacetImages} [options.facetImages]
  *   Pochettes des catégories, relues avec la bibliothèque (bouton « Actualiser »).
+ * @param {() => boolean} [options.canCreateInstrumental]  Clé MVSEP configurée ?
  */
 export function createSongsController(
   catalog,
   editor,
   videos,
-  { logger = console, slowMs = SLOW_DETAILS_MS, facetImages } = {},
+  {
+    logger = console,
+    slowMs = SLOW_DETAILS_MS,
+    facetImages,
+    canCreateInstrumental = () => false,
+  } = {},
 ) {
   /**
    * Répond 503 si le catalogue n'est pas prêt.
@@ -187,7 +193,14 @@ export function createSongsController(
       res.json({
         data: {
           song,
-          details: { ...details, video, replayGain: song.replayGain, ffmpeg, folderPath },
+          details: {
+            ...details,
+            video,
+            replayGain: song.replayGain,
+            ffmpeg,
+            folderPath,
+            canCreateInstrumental: canCreateInstrumental(),
+          },
         },
       });
     },

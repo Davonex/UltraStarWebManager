@@ -44,9 +44,14 @@ describe('instrumentalController', () => {
     };
     const catalog = /** @type {any} */ ({ getStatus: () => ({ state: 'ready' }) });
     const errors = [];
-    const controller = createInstrumentalController(catalog, /** @type {any} */ (merger), {
-      error: (/** @type {unknown} */ e) => errors.push(e),
-    });
+    const controller = createInstrumentalController(
+      catalog,
+      /** @type {any} */ (merger),
+      /** @type {any} */ (null),
+      {
+        error: (/** @type {unknown} */ e) => errors.push(e),
+      },
+    );
     const res = fakeResponse();
     const ids = ['locked', 'crash', 'encoding', 'ok'];
     await controller.merge(
