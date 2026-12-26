@@ -17,6 +17,7 @@ import { createFacetImagesController } from '../controllers/facetImagesControlle
 import { getHealth } from '../controllers/healthController.js';
 import { createInstrumentalController } from '../controllers/instrumentalController.js';
 import { createMusicBrainzController } from '../controllers/musicBrainzController.js';
+import { createNetworkController } from '../controllers/networkController.js';
 import { createPlaylistsController } from '../controllers/playlistsController.js';
 import { createRenameController } from '../controllers/renameController.js';
 import { createReplayGainController } from '../controllers/replayGainController.js';
@@ -43,6 +44,7 @@ import { requireRole } from '../middlewares/auth.js';
  * @param {ReturnType<typeof import('../services/instrumentalMergeService.js').createInstrumentalMerger>} deps.instrumentals
  * @param {import('../services/audioConvertService.js').AudioConverter} deps.audio
  * @param {import('../services/usdxService.js').Usdx} deps.usdx
+ * @param {import('../services/networkService.js').Network} deps.network
  * @returns {import('express').Router}
  */
 export function createApiRouter({
@@ -61,9 +63,10 @@ export function createApiRouter({
   instrumentals,
   audio,
   usdx,
+  network,
 }) {
   const router = Router();
-  const songs = createSongsController(catalog, editor, videos);
+  const songs = createSongsController(catalog, editor, videos, { facetImages });
   const video = createVideoController(catalog, videos);
   const bulk = createBulkController(catalog, editor, videos, replayGain, playlists, usdx, audio);
   const images = createFacetImagesController(facetImages);
@@ -78,6 +81,7 @@ export function createApiRouter({
   const usdxCtl = createUsdxController(usdx);
   const instrumentalCtl = createInstrumentalController(catalog, instrumentals);
   const session = createAuthController(auth);
+  const networkCtl = createNetworkController(network);
   const read = requireRole('read');
 
   // Publiques : santé et connexion
@@ -92,6 +96,7 @@ export function createApiRouter({
   router.get('/songs/:id/cover', read, songs.getCover);
   router.get('/songs/:id/background', read, songs.getBackground);
   router.get('/songs/:id/audio', read, songs.getAudio);
+  router.get('/songs/:id/instrumental', read, songs.getInstrumental);
   router.get('/songs/:id/video', read, songs.getVideo);
   router.get('/songs/:id/lyrics', read, songs.getLyrics);
   router.get('/facet-images', read, images.listImages);
@@ -100,6 +105,8 @@ export function createApiRouter({
   router.get('/facet-images/:facet/:value', read, images.getImage);
   router.get('/playlists', read, playlistsCtl.listPlaylists);
   router.get('/settings', read, preferences.get);
+  // Adresses réseau pour le QR code d'invitation
+  router.get('/network/addresses', read, networkCtl.getAddresses);
 
   // Écriture
   const write = requireRole('write');

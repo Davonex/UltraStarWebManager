@@ -8,7 +8,8 @@
  *   covers/ABBA.jpg              → édition « ABBA » (catégorie #EDITION d'UltraStar)
  *   covers/tag/love_song.jpg     → tag « Love Song » (« _ » = espace)
  *
- * Seuls les noms de fichiers sont lus au démarrage ; ce service ne modifie jamais ce dossier.
+ * Seuls les noms de fichiers sont lus, au démarrage puis à chaque « Actualiser » (bouton ↻) ;
+ * ce service ne modifie jamais ce dossier.
  *
  * @module services/facetImageService
  */

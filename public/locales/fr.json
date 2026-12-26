@@ -37,6 +37,7 @@
     "sortAdded": "Ajoutées récemment",
     "sortRecent": "Modifiées récemment",
     "duetOnly": "Duos",
+    "instrumentalOnly": "Instrumental",
     "reset": "Réinitialiser",
     "searchIn": "Rechercher dans {facet}…",
     "clearFacet": "Tout désélectionner",
@@ -65,6 +66,7 @@
     "unknownArtist": "Artiste inconnu",
     "coverAlt": "Pochette de {title} par {artist}",
     "duet": "Duo",
+    "hasInstrumental": "Piste instrumentale disponible",
     "hasVideo": "Vidéo disponible",
     "warningsFlag": {
       "one": "{count} avertissement :",
@@ -96,6 +98,7 @@
     "COVER_NOT_FOUND": "Pochette introuvable",
     "BACKGROUND_NOT_FOUND": "Image de fond introuvable",
     "AUDIO_NOT_FOUND": "Cette chanson n’a pas de fichier audio.",
+    "INSTRUMENTAL_NOT_FOUND": "La piste instrumentale de cette chanson est introuvable.",
     "AUTH_REQUIRED": "Veuillez vous connecter",
     "FORBIDDEN_ROLE": "Votre niveau d'accès ne permet pas cette action",
     "INVALID_KEY": "Clé d'accès invalide",
@@ -1147,6 +1150,8 @@
     "choose": "Éditer une playlist…"
   },
   "lyrics": {
+    "instrumental": "Instrumental",
+    "instrumentalHint": "Jouer la piste instrumentale (sans la voix)",
     "video": "Vidéo",
     "videoOffset": "Décalage vidéo testé :",
     "videoApply": "Appliquer au VIDEOGAP",
@@ -1177,5 +1182,17 @@
     "server": "Serveur",
     "tagline": "Un gestionnaire web pour votre bibliothèque de karaoké UltraStar : parcourir, écouter et corriger vos chansons depuis n’importe quel navigateur du PC ou du réseau local.",
     "menu": "À propos"
+  },
+  "invite": {
+    "title": "Inviter des amis",
+    "hint": "Scannez ce code avec l’appareil photo du téléphone. Le téléphone doit être sur le même réseau Wi-Fi que ce PC.",
+    "addressLabel": "Adresse réseau",
+    "qrLabel": "QR code de {url}",
+    "closed": "Le serveur n’accepte que ce PC : les téléphones ne peuvent pas se connecter. Pour l’ouvrir au réseau local, mettez HOST=0.0.0.0 dans .env, puis redémarrez le serveur.",
+    "noAddress": "Aucune adresse réseau trouvée sur ce PC : est-il connecté au Wi-Fi ou par câble ?",
+    "keyNeeded": "La consultation demande la clé de lecture : donnez-la à vos invités.",
+    "tooLong": "Cette adresse est trop longue pour un QR code.",
+    "loadError": "Impossible d’obtenir les adresses réseau du serveur.",
+    "firewall": "Rien ne s’ouvre ? Autorisez Node.js dans le pare-feu Windows pour les réseaux privés."
   }
 }

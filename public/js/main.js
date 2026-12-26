@@ -31,6 +31,7 @@ import { createCardPlaylistPopup } from './cardPlaylistPopup.js';
 import { difficultyRanks, withDifficultyLevels } from './difficulty.js';
 import { createFiltersView } from './filtersView.js';
 import { getLanguage, initI18n, onLanguageChange, t } from './i18n.js';
+import { createInviteView } from './inviteView.js';
 import { createJukebox } from './jukebox.js';
 import { createJukeboxDialog } from './jukeboxDialog.js';
 import { createJukeboxScreen } from './jukeboxScreen.js';
@@ -774,6 +775,9 @@ videoSwitch.addEventListener('change', () => {
   renderPlayerBar(player.getState());
 });
 
+/** Inviter des amis : QR code de l'adresse réseau. */
+const inviteView = createInviteView({ modal: byId('invite-modal') });
+
 /** Journal d'UltraStar Deluxe : « Ouvrir la chanson » affiche sa fiche. */
 const usdxLogView = createUsdxLogView(
   {
@@ -868,13 +872,13 @@ for (const item of mainMenu.querySelectorAll('[data-preferences-section]')) {
   );
 }
 
-/** Bouton « Actualiser » : relit les fichiers .txt puis recharge la liste. */
+/** Bouton « Actualiser » : relit les fichiers .txt et les pochettes des catégories, puis recharge. */
 rescanButton.addEventListener('click', async () => {
   rescanButton.disabled = true;
   rescanButton.classList.add('is-busy');
   try {
     const { data } = await rescanCatalog();
-    await loadCatalog();
+    await Promise.all([loadCatalog(), loadFacetImages()]);
     resultsCount.textContent = `${resultsCount.textContent} · ${t('catalog.rescanned', {
       seconds: (data.durationMs / 1000).toLocaleString(getLanguage(), {
         minimumFractionDigits: 1,
@@ -932,6 +936,7 @@ async function init() {
     playlistMenu.refresh();
     preferencesView.refresh();
     usdxLogView.refresh();
+    inviteView.refresh();
     renderStatus();
     applyFilters();
     renderPlayerBar(player.getState());

@@ -35,6 +35,7 @@ const song = (overrides) => ({
   creators: [],
   tags: [],
   isDuet: false,
+  hasInstrumental: false,
   previewStart: null,
   previewSource: null,
   videoGap: 0,
@@ -54,6 +55,7 @@ const SONGS = [
     languages: ['French'],
     editions: ['Amir'],
     tags: ['Love Songs'],
+    hasInstrumental: true,
     modifiedAt: 3,
   }),
   song({
@@ -144,6 +146,10 @@ describe('filterSongs', () => {
       'Zen',
     ]);
     assert.deepEqual(titles(filterSongs(SONGS, criteria({ duet: true }))), ['Idées noires']);
+  });
+
+  it('garde seulement les chansons avec piste instrumentale', () => {
+    assert.deepEqual(titles(filterSongs(SONGS, criteria({ instrumental: true }))), ['Rétine']);
   });
 });
 
@@ -334,12 +340,13 @@ describe('critères ↔ URL', () => {
       decade: ['1990'],
       tag: ['90s'],
       duet: true,
+      instrumental: true,
       sort: 'title',
     });
     const params = criteriaToParams(c);
     assert.equal(
       params.toString(),
-      'q=zen&language=French&language=English&decade=1990&tag=90s&duet=1&sort=title',
+      'q=zen&language=French&language=English&decade=1990&tag=90s&duet=1&instrumental=1&sort=title',
     );
     assert.deepEqual(criteriaFromParams(params), c);
     assert.equal(criteriaToParams(defaultCriteria()).toString(), '');
@@ -356,6 +363,7 @@ describe('critères ↔ URL', () => {
     assert.equal(hasActiveFilter(criteria({ sort: 'title' })), false);
     assert.equal(hasActiveFilter(criteria({ genre: ['Pop'] })), true);
     assert.equal(hasActiveFilter(criteria({ q: '  ' })), false);
+    assert.equal(hasActiveFilter(criteria({ instrumental: true })), true);
   });
 });
 

@@ -27,6 +27,7 @@
  * @property {string[]} playlist   Playlists .upl (noms)
  * @property {string[]} difficulty Niveaux « easy », « medium », « hard » (tiers de la bibliothèque).
  * @property {boolean} duet        Uniquement les duos.
+ * @property {boolean} instrumental Uniquement les chansons avec piste instrumentale (#INSTRUMENTAL).
  * @property {string[]} warning   Types d'avertissement (« * » = au moins un avertissement).
  * @property {SortKey} sort
  */
@@ -74,6 +75,7 @@ export function defaultCriteria() {
     playlist: [],
     difficulty: [],
     duet: false,
+    instrumental: false,
     warning: [],
     sort: 'artist',
   };
@@ -204,6 +206,7 @@ export function matchesCriteria(song, criteria, ignoredFacet = null) {
     if (!words.every((word) => haystack.includes(word))) return false;
   }
   if (criteria.duet && !song.isDuet) return false;
+  if (criteria.instrumental && !song.hasInstrumental) return false;
   return FACET_KEYS.every((key) => key === ignoredFacet || matchesFacet(song, key, criteria[key]));
 }
 
@@ -345,6 +348,7 @@ export function criteriaFromParams(params) {
   criteria.playlist = list('playlist');
   criteria.difficulty = list('difficulty').filter((v) => DIFFICULTY_ORDER.includes(v));
   criteria.duet = params.get('duet') === '1';
+  criteria.instrumental = params.get('instrumental') === '1';
   // Anciens liens « warning=NAMING_COVER »… : catégorie « NAMING » regroupée.
   criteria.warning = [
     ...new Set(list('warning').map((v) => (v.startsWith('NAMING_') ? NAMING_WARNING : v))),
@@ -369,6 +373,7 @@ export function criteriaToParams(criteria) {
     for (const value of criteria[key]) params.append(key, value);
   }
   if (criteria.duet) params.set('duet', '1');
+  if (criteria.instrumental) params.set('instrumental', '1');
   if (criteria.sort !== 'artist') params.set('sort', criteria.sort);
   return params;
 }
@@ -380,6 +385,9 @@ export function criteriaToParams(criteria) {
  */
 export function hasActiveFilter(criteria) {
   return (
-    criteria.q.trim() !== '' || criteria.duet || FACET_KEYS.some((key) => criteria[key].length > 0)
+    criteria.q.trim() !== '' ||
+    criteria.duet ||
+    criteria.instrumental ||
+    FACET_KEYS.some((key) => criteria[key].length > 0)
   );
 }

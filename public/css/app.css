@@ -2027,3 +2027,20 @@ summary.details-heading {
     transition: none;
   }
 }
+
+/* --- Inviter des amis : QR code ------------------------------------------------------- */
+
+.invite-qr {
+  width: min(280px, 80vw);
+}
+
+.invite-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.invite-address {
+  word-break: break-all;
+}

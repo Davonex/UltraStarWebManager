@@ -14,15 +14,17 @@ framework, aucune étape de build).
 ## Fonctionnalités
 
 - **Grille des chansons** avec pochettes : artiste, titre et année en haut de chaque pochette,
-  icônes rondes pour les vidéos, les avertissements (icône outils) et les duos, et boutons pour la
-  fenêtre Info et les playlists.
+  icônes rondes pour les vidéos, les avertissements (icône outils), les duos et les pistes
+  instrumentales (`#INSTRUMENTAL`, note de musique), et boutons pour la fenêtre Info et les
+  playlists.
 - **Vue tableau** : les mêmes chansons en liste à lignes alternées (mini-pochette, artiste, titre,
   année, icônes, actions), triées d'un clic sur les en-têtes de colonnes ; le choix est mémorisé.
 - **Filtres rapides** (dans le navigateur) : recherche par artiste/titre (sans tenir compte des
   accents), puis fenêtres à choix multiples **Langue, Décennie, Genre, Édition, Tags** avec le
   nombre de chansons et les images de catégories d'UltraStar, plus les filtres **Duos**,
-  **Difficulté** (Facile / Moyen / Difficile : tiers de votre bibliothèque selon la difficulté à
-  chanter) et **Avertissements** (par type). Les filtres sont gardés dans l'adresse.
+  **Instrumental** (chansons avec une piste `#INSTRUMENTAL`), **Difficulté** (Facile / Moyen /
+  Difficile : tiers de votre bibliothèque selon la difficulté à chanter) et **Avertissements** (par
+  type). Les filtres sont gardés dans l'adresse.
 - **Extrait audio** : 30 secondes à partir de `#PREVIEWSTART` (ou du medley, ou de 30 % de la
   chanson), avec fondu, barre de progression cliquable et volume mémorisé.
 - **Vidéo muette** synchronisée avec l'extrait, décalée de `#VIDEOGAP` comme UltraStar Deluxe.
@@ -113,7 +115,10 @@ framework, aucune étape de build).
 - **Paroles synchronisées** : toutes les phrases de la chanson, la syllabe chantée en surbrillance
   au rythme de la musique, pour repérer un décalage ; tester un décalage de ± 10 / 50 ms, puis
   l'appliquer à `#GAP` (niveau écriture).
-- Bouton **Actualiser** pour relire la bibliothèque sans redémarrer le serveur.
+- Bouton **Actualiser** pour relire la bibliothèque et les images des catégories (décennies,
+  éditions, langues, tags) sans redémarrer le serveur.
+- **Inviter des amis** : un QR code de l'adresse réseau du serveur, à scanner avec l'appareil photo
+  d'un téléphone pendant une soirée karaoké.
 - **Niveaux d'accès** pour le partage sur le réseau local : lecture (peut être publique) <
   écriture < admin.
 - Interface **anglaise et française**, adaptée au téléphone : barre du haut compacte (logo et menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres avec la langue, connexion / déconnexion), bouton « Filtres » qui déplie les
@@ -169,19 +174,19 @@ Si `SONG_DIR` est vide, l'outil prend `SongDir1` du `config.ini` d'UltraStar Del
 ## Utilisation de l'interface
 
 **Barre du haut** — Le menu ☰ à gauche regroupe **À propos** (état du serveur, niveau d'accès et
-version, aussi ouvert par le logo à droite), **Corrections en masse**, le **journal d'UltraStar
-Deluxe** et les **Paramètres** (normes de nommage, sauvegardes, avertissements, langue), plus la
-connexion / déconnexion. Un point rouge sur le menu signale un serveur injoignable ou des playlists
-à réparer. Le champ de recherche est au milieu.
+version, aussi ouvert par le logo à droite), **Inviter des amis** (QR code), **Corrections en
+masse**, le **journal d'UltraStar Deluxe** et les **Paramètres** (normes de nommage, sauvegardes,
+avertissements, langue), plus la connexion / déconnexion. Un point rouge sur le menu signale un
+serveur injoignable ou des playlists à réparer. Le champ de recherche est au milieu.
 
 ![Le menu ☰ : À propos, Corrections en masse, journal d'UltraStar Deluxe, Paramètres et langue](img/menu.png)
 
 **Filtres** — Les puces ouvrent une fenêtre de tuiles (toucher pour choisir plusieurs valeurs).
 Plusieurs valeurs d'une même puce se combinent avec OU, des puces différentes avec ET : _French OU
-English, ET années 1990_. **Duos** et **Avertissements** s'activent ou se désactivent ;
-**Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule **Vignettes |
-Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton **Actualiser** (niveau
-écriture).
+English, ET années 1990_. **Duos**, **Instrumental** et **Avertissements** s'activent ou se
+désactivent ; **Réinitialiser** efface tout sauf le tri. À côté du menu de tri : la bascule
+**Vignettes | Tableau**, l'interrupteur **Vidéos**, le bouton **Juke box** et le bouton
+**Actualiser** (niveau écriture).
 **Tri** : artiste, titre, année, **Ajoutées récemment** (date de création du dossier : un dossier
 copié prend la date de la copie, même si ses fichiers gardent leurs anciennes dates), **Modifiées
 récemment** (dernière modification du `.txt`, y compris par cet outil) ou **Les plus chantées**
@@ -219,11 +224,11 @@ pas `.avi`, `.mkv`, `.mpg` ni l'ancien MPEG-4 Part 2 : pas de vidéo pour ces ch
 
 **Vue tableau** — La bascule **Vignettes | Tableau** à côté du menu de tri affiche les mêmes
 chansons dans un tableau à lignes alternées : bouton de lecture, mini-pochette, artiste, titre,
-année, icônes vidéo / avertissements / duo et boutons Info et playlists. Cliquer sur l'en-tête
-**Artiste**, **Titre** ou **Année** trie la liste (le menu de tri et l'adresse suivent) ; les autres
-tris restent dans le menu. Les filtres, le chargement par pages et la chanson en lecture sont
-conservés au changement de vue. Le choix est retenu par le navigateur. Sur téléphone, la colonne
-Année est masquée.
+année, icônes vidéo / avertissements / duo / instrumental et boutons Info et playlists. Cliquer sur
+l'en-tête **Artiste**, **Titre** ou **Année** trie la liste (le menu de tri et l'adresse suivent) ;
+les autres tris restent dans le menu. Les filtres, le chargement par pages et la chanson en lecture
+sont conservés au changement de vue. Le choix est retenu par le navigateur. Sur téléphone, la
+colonne Année est masquée.
 
 **Juke box** (niveau lecture) — Le bouton **Juke box** enchaîne les chansons sans que personne ne
 touche à rien. Choisir quoi jouer (les **chansons affichées**, après filtres et dans l'ordre du tri,
@@ -271,6 +276,8 @@ L'interrupteur **Vidéo** affiche la vidéo de la chanson au-dessus des paroles,
 comme dans UltraStar Deluxe (temps vidéo = temps de la musique + `#VIDEOGAP`) : son propre
 **décalage testé** (−0,5, −0,1, +0,1, +0,5 s) la déplace en direct, et **Appliquer au VIDEOGAP**
 (niveau écriture) enregistre la nouvelle valeur, avec sauvegarde avant.
+L'interrupteur **Instrumental** (chansons avec une piste `#INSTRUMENTAL`) joue la version sans la
+voix, au même instant de la chanson, pour chanter dessus ; le choix est gardé pour la chanson suivante.
 
 ![Fenêtre Paroles : la phrase chantée en gras, sa syllabe en cours en surbrillance](img/Lyrics.png)
 
@@ -506,6 +513,15 @@ L'outil est fait pour **ce PC ou un réseau local (intranet)**, jamais pour Inte
    connexion et saisissent une clé. Un lien de connexion `http://<adresse>:3000/login?key=…` peut
    aussi être ouvert une fois sur un téléphone : la clé est échangée contre un cookie de session
    et retirée de la barre d'adresse.
+4. **Inviter des amis** (menu ☰, ou le bouton de **À propos**) : un grand QR code de l'adresse
+   réseau, à scanner avec l'appareil photo du téléphone (même Wi-Fi). Les invités arrivent en
+   lecture ; le QR code ne contient jamais de clé. Avec plusieurs cartes réseau, une liste permet
+   de choisir ; les cartes virtuelles (WSL, Hyper-V, VirtualBox…) passent en dernier et les
+   adresses auto-attribuées `169.254.x.x` sont écartées. Si le serveur n'accepte que ce PC
+   (`HOST=127.0.0.1`), la fenêtre explique comment l'ouvrir.
+
+Sur le PC du serveur lui-même, ouvrir `http://127.0.0.1:3000` plutôt que l'adresse réseau : c'est
+seulement ainsi qu'il est reconnu comme **ce PC** (admin sans clé).
 
 | Niveau       | Permet                                                                             |
 | ------------ | ---------------------------------------------------------------------------------- |
@@ -521,7 +537,9 @@ L'outil est fait pour **ce PC ou un réseau local (intranet)**, jamais pour Inte
 - L'API ne répond qu'à l'application elle-même : les requêtes envoyées par d'autres sites sont
   refusées (contrôles `Sec-Fetch-Site` / `Origin` ; les écritures exigent du JSON et l'en-tête
   `X-USM-Request`).
-- Les en-têtes `Host` inconnus sont refusés (protection contre le DNS rebinding).
+- Les en-têtes `Host` inconnus sont refusés (protection contre le DNS rebinding). Les adresses du
+  PC sont relues quand une adresse inconnue arrive : une nouvelle IP (autre Wi-Fi) marche sans
+  redémarrer.
 - Politique de sécurité du contenu (CSP) stricte, sans script en ligne ni ressource externe :
   Bootstrap est servi localement, l'outil fonctionne aussi hors ligne.
 - Tout chemin venant du navigateur est vérifié pour rester dans les dossiers configurés.

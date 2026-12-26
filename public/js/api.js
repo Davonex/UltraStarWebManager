@@ -29,9 +29,11 @@
  * @property {string[]} creators
  * @property {string[]} tags
  * @property {boolean} isDuet
+ * @property {boolean} hasInstrumental  Piste instrumentale (#INSTRUMENTAL) présente.
  * @property {number | null} previewStart  Début de preview (s), null = automatique.
  * @property {'tag' | 'medley' | null} previewSource
- * @property {{ audio: string | null, cover: string | null, background: string | null, video: string | null }} files
+ * @property {{ audio: string | null, cover: string | null, background: string | null,
+ *   video: string | null, instrumental?: string | null }} files
  * @property {{ container: string, codec: string | null, width: number | null, height: number | null,
  *   modifiedAt: number | null } | null} video  Format et date de la vidéo (null sans vidéo).
  * @property {number} videoGap   #VIDEOGAP en secondes.
@@ -132,6 +134,16 @@ export const logout = () => postJson('/auth/logout', {});
 
 /** @returns {Promise<{ status: string, version: string | null }>} */
 export const getHealth = () => getJson('/health');
+
+/**
+ * @typedef {object} NetworkAddresses
+ * @property {boolean} isOpen      false : serveur réservé à ce PC.
+ * @property {string[]} urls       Adresses à donner aux invités, la plus probable en tête.
+ * @property {boolean} publicRead  false : les invités devront saisir la clé de lecture.
+ */
+
+/** @returns {Promise<{ data: NetworkAddresses }>} */
+export const getNetworkAddresses = () => getJson('/network/addresses');
 
 /**
  * @returns {Promise<{ data: Song[], meta: { count: number, scannedAt: string } }>}
@@ -962,6 +974,15 @@ export function backgroundUrl(song) {
  */
 export function audioUrl(song) {
   return `/api/songs/${encodeURIComponent(song.id)}/audio?v=${Math.trunc(song.modifiedAt)}`;
+}
+
+/**
+ * URL de la piste instrumentale d'une chanson (#INSTRUMENTAL).
+ * @param {Song} song
+ * @returns {string}
+ */
+export function instrumentalUrl(song) {
+  return `/api/songs/${encodeURIComponent(song.id)}/instrumental?v=${Math.trunc(song.modifiedAt)}`;
 }
 
 /**

@@ -1,7 +1,8 @@
 // @ts-check
 
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../../src/app.js';
@@ -16,9 +17,9 @@ const silentLogger = { info() {}, warn() {}, error() {} };
  * Démarre l'application sur un port libre.
  * @param {import('../../src/services/catalogService.js').Catalog} catalog
  * @param {NodeJS.ProcessEnv} [env]
+ * @param {import('../../src/services/facetImageService.js').FacetImages} [facetImages]
  */
-async function startApp(catalog, env = {}) {
-  const facetImages = createFacetImages({ dir: null });
+async function startApp(catalog, env = {}, facetImages = createFacetImages({ dir: null })) {
   const server = createApp(loadConfig(env), { catalog, facetImages }).listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
@@ -126,6 +127,36 @@ describe('POST /api/catalog/rescan', () => {
     } finally {
       await app.close();
       await library.cleanup();
+    }
+  });
+});
+
+describe('POST /api/catalog/rescan — images des catégories', () => {
+  it('relit aussi les pochettes de décennie et d’édition ajoutées après le démarrage', async () => {
+    const library = await createSongLibrary(SAMPLE_LIBRARY);
+    const covers = await mkdtemp(path.join(os.tmpdir(), 'usm-covers-'));
+    await mkdir(path.join(covers, 'Decade'));
+    const catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+    const facetImages = createFacetImages({ dir: covers, logger: silentLogger });
+    await facetImages.load();
+    const app = await startApp(catalog, {}, facetImages);
+    try {
+      await writeFile(path.join(covers, 'Decade', '1990.jpg'), 'jpg');
+      await writeFile(path.join(covers, 'ABBA.jpg'), 'jpg');
+      const res = await fetch(`${app.baseUrl}/api/catalog/rescan`, {
+        method: 'POST',
+        headers: { 'X-USM-Request': '1', 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      assert.equal(res.status, 200);
+      const { data } = await (await fetch(`${app.baseUrl}/api/facet-images`)).json();
+      assert.ok(data.decade.includes('1990'), 'décennie 1990');
+      assert.ok(data.edition.includes('ABBA'), 'édition ABBA');
+    } finally {
+      await app.close();
+      await library.cleanup();
+      await rm(covers, { recursive: true, force: true });
     }
   });
 });
@@ -332,6 +363,75 @@ describe('GET /api/songs — catalogue indisponible', () => {
       const res = await fetch(`${app.baseUrl}/api/songs`);
       assert.equal(res.status, 503);
       assert.equal((await res.json()).error.code, 'CATALOG_UNAVAILABLE');
+    } finally {
+      await app.close();
+    }
+  });
+});
+
+describe('GET /api/songs/:id/instrumental', () => {
+  /** @type {Awaited<ReturnType<typeof createSongLibrary>>} */
+  let library;
+  /** @type {import('../../src/services/catalogService.js').Catalog} */
+  let catalog;
+
+  before(async () => {
+    library = await createSongLibrary({
+      'A - Avec/A - Avec.txt': songTxt({
+        TITLE: 'Avec',
+        ARTIST: 'A',
+        MP3: 'A - Avec.mp3',
+        INSTRUMENTAL: 'A - Avec [INSTR].mp3',
+        BPM: '300',
+      }),
+      'A - Avec/A - Avec.mp3': 'voix',
+      'A - Avec/A - Avec [INSTR].mp3': 'ID3-instru',
+      'C - Sans/C - Sans.txt': songTxt({ TITLE: 'Sans', ARTIST: 'C', MP3: 'C.mp3', BPM: '300' }),
+      'C - Sans/C.mp3': '',
+    });
+    catalog = createCatalog({ songDir: library.root, logger: silentLogger });
+    await catalog.load();
+  });
+
+  after(() => library.cleanup());
+
+  /** @param {string} title */
+  const idOf = (title) => catalog.getSongs().find((s) => s.title === title)?.id;
+
+  it('sert la piste instrumentale, requêtes partielles comprises', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Avec')}/instrumental`, {
+        headers: { Range: 'bytes=4-8' },
+      });
+      assert.equal(res.status, 206);
+      assert.equal(res.headers.get('content-type'), 'audio/mpeg');
+      assert.equal(await res.text(), 'instr');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('404 INSTRUMENTAL_NOT_FOUND sans piste instrumentale', async () => {
+    const app = await startApp(catalog);
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Sans')}/instrumental`);
+      assert.equal(res.status, 404);
+      assert.equal((await res.json()).error.code, 'INSTRUMENTAL_NOT_FOUND');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('lecture protégée par une clé : 401 sans connexion', async () => {
+    const app = await startApp(catalog, {
+      READ_KEY: 'lecture-1234567',
+      WRITE_KEY: 'ecriture-123456',
+      TRUST_LOCALHOST: 'false',
+    });
+    try {
+      const res = await fetch(`${app.baseUrl}/api/songs/${idOf('Avec')}/instrumental`);
+      assert.equal(res.status, 401);
     } finally {
       await app.close();
     }

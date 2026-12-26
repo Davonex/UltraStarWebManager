@@ -81,3 +81,13 @@ export function formatSecondsOffset(seconds, locale) {
   if (value === 0) return '0 s';
   return `${seconds > 0 ? '+' : '−'}${value.toLocaleString(locale, { maximumFractionDigits: 3 })} s`;
 }
+
+/**
+ * Piste à jouer : l'instrumentale si elle est demandée et présente, sinon l'audio complet.
+ * @param {{ files: { instrumental?: string | null } }} song
+ * @param {boolean} wantsInstrumental  Interrupteur « Instrumental » de la fenêtre.
+ * @returns {'audio' | 'instrumental'}
+ */
+export function lyricsTrack(song, wantsInstrumental) {
+  return wantsInstrumental && song.files.instrumental ? 'instrumental' : 'audio';
+}

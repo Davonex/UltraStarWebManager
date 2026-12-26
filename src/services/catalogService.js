@@ -45,6 +45,7 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  * @property {string | null} cover
  * @property {string | null} background
  * @property {string | null} video
+ * @property {string | null} [instrumental]  Piste instrumentale (#INSTRUMENTAL).
  */
 
 /**
@@ -62,6 +63,7 @@ const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
  * @property {string[]} creators
  * @property {string[]} tags
  * @property {boolean} isDuet
+ * @property {boolean} hasInstrumental  Piste instrumentale #INSTRUMENTAL présente dans le dossier.
  * @property {number | null} previewStart  Début de la preview en secondes (null = au choix du lecteur).
  * @property {'tag' | 'medley' | null} previewSource  #PREVIEWSTART, ou début du medley.
  * @property {string | null} formatVersion #VERSION, null = ancien format.
@@ -258,6 +260,9 @@ export function buildSong({
     coverGuessed = files.cover !== null;
   }
 
+  const instrumental = findFile(filesByKey, parsed.headers.INSTRUMENTAL);
+  files.instrumental = instrumental;
+
   // Nommage des dossiers et fichiers (« Artiste - Titre [suffixe] », voir parsers/naming.js).
   for (const problem of checkNaming(
     {
@@ -270,7 +275,6 @@ export function buildSong({
       files: {
         ...files,
         vocals: findFile(filesByKey, parsed.headers.VOCALS),
-        instrumental: findFile(filesByKey, parsed.headers.INSTRUMENTAL),
       },
     },
     naming,
@@ -302,6 +306,7 @@ export function buildSong({
     creators: splitList(meta.creator),
     tags: splitList(parsed.headers.TAGS),
     isDuet: stats.isDuet,
+    hasInstrumental: instrumental !== null,
     ...previewOf(meta),
     formatVersion: meta.version,
     files,
